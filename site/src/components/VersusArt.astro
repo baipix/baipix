@@ -1,7 +1,7 @@
 ---
 /**
  * The top of a comparison page: a skater rolling by, a logo held up in each hand, the other
- * editor's behind and ours in front. It is a Baipix file (art/piskel-and-baipix.baipix, or aseprite-and-baipix:
+ * editor's behind and ours in front. It is a Baipix file (art/piskel-and-baipix.baipix, aseprite-and-baipix or pixilart-and-baipix:
  * four frames, four layers), rendered at build time. Its ink follows the theme. With reduced motion, the first
  * frame stays.
  */
@@ -11,14 +11,21 @@ import { renderGeometry, toSvg } from '../../../src/engine/export/svg';
 import { fileFromJson } from '../../../src/storage/fileFormat';
 import aseprite from '../art/aseprite-and-baipix.baipix?raw';
 import piskel from '../art/piskel-and-baipix.baipix?raw';
+import pixilart from '../art/pixilart-and-baipix.baipix?raw';
 
 interface Props {
   /** The other editor, whose logo the skater holds. */
-  other: 'Piskel' | 'Aseprite';
+  other: 'Piskel' | 'Aseprite' | 'Pixilart';
 }
 const { other } = Astro.props;
 
-const [doc] = fileFromJson(other === 'Aseprite' ? aseprite : piskel);
+const [doc] = fileFromJson({ Piskel: piskel, Aseprite: aseprite, Pixilart: pixilart }[other]);
+/** Each page has its own skater. */
+const outfit = {
+  Piskel: 'a green t-shirt and jeans',
+  Aseprite: 'a cap, an orange t-shirt and jean shorts',
+  Pixilart: 'a beanie, a yellow t-shirt and jeans',
+}[other];
 const frames = Array.from({ length: frameCount(doc) }, (_, f) => ({
   svg: toSvg(
     flattenFrame(doc, f, { includeBackground: false }),
@@ -35,7 +42,7 @@ const frames = Array.from({ length: frameCount(doc) }, (_, f) => ({
 <div
   class="versus-art"
   role="img"
-  aria-label={`A skater in a green t-shirt and jeans rolls by, holding up the ${other} logo in one hand and the Baipix logo in the other.`}
+  aria-label={`A skater in ${outfit} rolls by, holding up the ${other} logo in one hand and the Baipix logo in the other.`}
   data-versus
   data-durations={JSON.stringify(frames.map((f) => f.duration))}
 >
