@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Import a sprite sheet with its JSON (Aseprite, TexturePacker, or Baipix's own export): pick both files, or the JSON from the dialog, and each frame is cut where the JSON says and keeps its own duration, instead of one for all. ([#PR](https://github.com/baipix/baipix/pull/PR))
 - Skew, with the Move tool: Cmd/Ctrl-drag a side of the frame to slant the selection or the layer in whole pixels, with no blur, and Shift snaps to 2:1, 1:1 or 1:2. Skew in the tool's options has the common slants in one click, and a way to slant with the sides without the key, on a tablet. ([#931](https://github.com/baipix/baipix/pull/931))
 - On a tablet held upright, the palette is a strip along the bottom, under the timeline and the tool's options: a tap picks the color drawn with, a long press the one behind, and the two colors at its start open the picker. A long palette scrolls sideways. ([#930](https://github.com/baipix/baipix/pull/930))
 - Duplicate, in the Move tool's options: the selection copied onto a new layer just above, in the same place and the same shape, or without a selection the layer, ready to drag, flip or turn. On a tablet, the Move tool's buttons have their names under them. ([#929](https://github.com/baipix/baipix/pull/929))

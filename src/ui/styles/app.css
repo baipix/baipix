@@ -4730,3 +4730,12 @@ body.is-dragging-swatch * {
     inset 0 0 0 2px var(--glow),
     inset 0 0 0 4px var(--panel);
 }
+
+/* The sprite sheet's data file: its button, or the way back to the grid. */
+.sprite-sheet-json {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}

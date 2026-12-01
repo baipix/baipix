@@ -835,6 +835,10 @@ export const it: Record<MessageKey, string> = {
   'toast.layersPasted': '{count} livelli incollati.',
   'toast.layerCopied': 'Livello copiato.',
   'toast.pixelsRecovered': 'Pixel recuperati: {w} × {h}, da un’immagine ingrandita ×{scale}.',
+  'spriteSheet.fromJsonButton': 'Fotogrammi da un file JSON…',
+  'spriteSheet.fromJson': '{count} fotogrammi da {name}, con le loro durate · {w} × {h} px',
+  'spriteSheet.useGrid': 'Usa la griglia',
+  'spriteSheet.jsonUnreadable': 'Questo JSON non descrive fotogrammi di questa immagine.',
   'spriteSheet.title': 'Importa sprite sheet',
   'spriteSheet.hint':
     'Scegli la dimensione della cella o il numero di colonne e righe per trasformare ogni cella in un fotogramma, oppure importa come immagine singola.',

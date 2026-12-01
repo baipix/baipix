@@ -838,6 +838,10 @@ export const fr: Record<MessageKey, string> = {
   'toast.layersPasted': '{count} calques collés.',
   'toast.layerCopied': 'Calque copié.',
   'toast.pixelsRecovered': 'Pixels retrouvés : {w} × {h}, depuis une image agrandie ×{scale}.',
+  'spriteSheet.fromJsonButton': 'Frames depuis un fichier JSON…',
+  'spriteSheet.fromJson': '{count} frames d’après {name}, avec leurs durées · {w} × {h} px',
+  'spriteSheet.useGrid': 'Découper en grille plutôt',
+  'spriteSheet.jsonUnreadable': 'Ce JSON ne décrit pas de frames sur cette image.',
   'spriteSheet.title': 'Importer une feuille de sprites',
   'spriteSheet.hint':
     'Choisis la taille de cellule ou le nombre de colonnes et de lignes pour transformer chaque cellule en frame, ou importe en image unique.',

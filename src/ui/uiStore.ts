@@ -1,6 +1,7 @@
 import type { CodeLanguage } from '../engine/export/code';
 import type { Color } from '../engine/color';
 import type { OnionSkin } from '../engine/frames';
+import type { SheetSlice } from '../engine/import/sheetJson';
 import type { PixelBlock } from '../engine/region';
 import type { PixelGrid } from '../engine/upscale';
 import { createStore } from './store';
@@ -30,6 +31,12 @@ export type DialogState =
       image: PixelBlock;
       onSlice: (cellWidth: number, cellHeight: number, cols: number, rows: number, duration: number) => void;
       onSingleImage: () => void;
+      /** The sheet's data file, read when it was picked with the picture. */
+      json?: { name: string; slice: SheetSlice };
+      /** Reads a data file for this sheet: null when it doesn't describe frames on it. */
+      readJson: (file: File) => Promise<SheetSlice | null>;
+      /** Imports the frames the data file gives, with their durations. */
+      onFrames: (slice: SheetSlice) => void;
     };
 
 export interface PreviewWindow {

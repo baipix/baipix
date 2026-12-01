@@ -832,6 +832,10 @@ export const pt: Record<MessageKey, string> = {
   'toast.layerPasted': 'Camada colada.',
   'toast.layersPasted': '{count} camadas coladas.',
   'toast.pixelsRecovered': 'Pixels recuperados: {w} × {h}, de uma imagem ampliada em ×{scale}.',
+  'spriteSheet.fromJsonButton': 'Quadros de um arquivo JSON…',
+  'spriteSheet.fromJson': '{count} quadros de {name}, com suas durações · {w} × {h} px',
+  'spriteSheet.useGrid': 'Usar a grade',
+  'spriteSheet.jsonUnreadable': 'Este JSON não descreve quadros desta imagem.',
   'spriteSheet.title': 'Importar folha de sprites',
   'spriteSheet.hint':
     'Escolha o tamanho da célula ou o número de colunas e linhas para transformar cada célula em um quadro, ou importe como imagem única.',
