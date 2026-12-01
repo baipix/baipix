@@ -14,6 +14,7 @@ export const GET: APIRoute = ({ site }) => {
     `${base}pixel-art-animation/`,
     `${base}piskel-alternative/`,
     `${base}aseprite-alternative/`,
+    `${base}pixilart-alternative/`,
     `${base}docs/`,
     ...DOC_PAGES.map((p) => `${base}docs/${p.slug}/`),
     ...(posts.length ? [`${base}blog/`, ...posts.map((p) => p.url)] : []),

@@ -1,0 +1,375 @@
+---
+import Cta from '../components/Cta.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import GuideHero from '../components/GuideHero.astro';
+import Logo from '../components/Logo.astro';
+import Nav from '../components/Nav.astro';
+import SectionHead from '../components/SectionHead.astro';
+import VersusArt from '../components/VersusArt.astro';
+import Base from '../layouts/Base.astro';
+import '../styles/guide.css';
+
+const base = import.meta.env.BASE_URL;
+
+/** Pixilart's logo, its pixel heart, one square for each of its 4-pixel blocks. */
+const pixilartLogo = ['.rr.rr.', 'rrrrrrr', 'rrrrrrr', '.rrrrr.', '..rrr..', '...r...'];
+
+/** Pixilart's side comes from pixilart.com, its editor, help, app and PRO pages, read in November 2026. */
+const rows: [string, string, string][] = [
+  ['Price', 'Free with ads, PRO at $4.99 a month for no ads, cloud storage and no watermark', 'Free, no ads'],
+  ['Account', 'Needed for some features, like saving to your gallery', 'None'],
+  ['Runs on', 'The browser, and a mobile app', 'The browser, offline once opened, installs as an app'],
+  ['License', 'Closed source', 'Open source (MIT)'],
+  [
+    'Your drawings',
+    'Autosaved in the browser, saved online to your gallery, synced across devices with PRO',
+    'Saved in the browser, never sent anywhere',
+  ],
+  ['Canvas size', 'Up to 1024 × 1024', 'Up to 512 × 512, and several boards in a file'],
+  ['Layers', 'Blend modes, clipping masks, filters', 'Groups, blend modes, plus outline, shadow and glow'],
+  ['Animation', 'Frames, onion skin, adjustable speed', 'Frames with their own duration, onion skin'],
+  [
+    'Colors',
+    'Over 65,000 palettes shared by the community',
+    'Palette presets, any Lospec palette, and remapping a drawing to another palette',
+  ],
+  [
+    'Community',
+    'A gallery, contests, daily challenges, stamps and drawing bases',
+    'None, it is only the editor',
+  ],
+  [
+    'Exports',
+    'PNG, GIF, WebP, sprite sheet, video with sound (MP4, WebM), .pixil',
+    'PNG, GIF, PNG sequence, sprite sheet with JSON, SVG, Aseprite, tilesets, code',
+  ],
+  ['Opens', 'Its .pixil files, and photos', 'Images, GIFs, sprite sheets and Aseprite files'],
+];
+
+const faq = [
+  {
+    q: 'Is Baipix a free Pixilart alternative?',
+    a: "If what you want is the editor, yes: layers, frames, onion skin and GIF export, free, with no ads and no account. Pixilart is also a community, with a gallery, contests and daily challenges. Baipix doesn't have that, it's only the editor.",
+  },
+  {
+    q: 'Do I need an account to use Baipix?',
+    a: 'No. Open baipix.app and draw. Your drawings are saved in your browser and never sent anywhere, and it works offline once opened.',
+  },
+  {
+    q: 'Can Baipix open my .pixil files?',
+    a: 'Not yet. Download your drawing from Pixilart as a PNG, or as a sprite sheet for an animation, and open it in Baipix: with Import sprite sheet, an animation comes in as frames.',
+  },
+  {
+    q: 'Does Baipix work on a phone or a tablet?',
+    a: 'Yes, in the browser, with no app to install. It takes touch gestures (two fingers to pan and zoom, a long press to pick a color), and with a pen the pen draws while fingers move the canvas.',
+  },
+  {
+    q: 'Is Baipix good for kids and beginners?',
+    a: "It's free, there's no account, no ads and nothing to share, so there's nothing to set up or watch over. Pixilart has more around the drawing for beginners: tutorials, drawing bases to color in, and a moderated community.",
+  },
+];
+---
+
+<Base
+  title="A free Pixilart alternative, no account, no ads · Baipix"
+  description="Baipix next to Pixilart, line by line: what Pixilart does well, what Baipix adds (no account, no ads, open source, offline, clean SVG), and how to bring your drawings over."
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }}
+>
+  <Nav />
+
+  <main class="guide" data-tone="start">
+    <GuideHero
+      eyebrow="Baipix and Pixilart"
+      title="A free Pixilart alternative"
+      more={{ href: '#compare', text: 'Side by side' }}
+    >
+      Pixilart is where a lot of people draw their first pixel art, and share it. Baipix is only the editor:
+      free, with no account and no ads, and your drawings stay on your device.
+      <VersusArt slot="art" other="Pixilart" />
+    </GuideHero>
+
+    <section id="pixilart" class="cards container">
+      <SectionHead label="Pixilart" />
+      <h2>What Pixilart does well.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Community</h3>
+          <p class="muted">
+            A big gallery, contests and daily challenges, comments and followers: a place to show your
+            drawings and get feedback.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Easy to start</h3>
+          <p class="muted">
+            Drawing bases to color in, stamps, tutorials, and pages for teachers and parents.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Palettes</h3>
+          <p class="muted">Over 65,000 palettes shared by its users, to pick from in the editor.</p>
+        </article>
+        <article class="card">
+          <h3>Videos</h3>
+          <p class="muted">
+            An animation can be exported as a video with sound, at sizes ready for Instagram or TikTok.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="compare" class="cards container">
+      <SectionHead label="Side by side" />
+      <h2>Pixilart and Baipix, line by line.</h2>
+      <div class="vs-scroll">
+        <table class="vs">
+          <thead>
+            <tr>
+              <th scope="col">
+                <span class="sr-only">What</span>
+              </th>
+              <th scope="col">
+                <span class="vs-name">
+                  <svg
+                    viewBox="0 0 7 7"
+                    width="20"
+                    height="20"
+                    shape-rendering="crispEdges"
+                    aria-hidden="true"
+                  >
+                    {pixilartLogo.map((row, y) =>
+                      [...row].map((c, x) =>
+                        c === '.' ? null : <rect x={x} y={y + 0.5} width="1" height="1" fill="#ff315a" />,
+                      ),
+                    )}
+                  </svg>
+                  Pixilart
+                </span>
+              </th>
+              <th scope="col">
+                <span class="vs-name">
+                  <Logo size={20} />
+                  Baipix
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([what, pixilart, baipix]) => (
+              <tr>
+                <th scope="row">{what}</th>
+                <td>{pixilart}</td>
+                <td>{baipix}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted guide-more">
+        Pixilart's column comes from <a href="https://www.pixilart.com/">its website</a>, its editor and its
+        PRO page, read in November 2026. If a line is wrong or out of date,{' '}
+        <a href="https://github.com/baipix/baipix/issues">tell us</a> and we fix it.
+      </p>
+    </section>
+
+    <section id="more" class="cards container">
+      <SectionHead label="Baipix" />
+      <h2>What Baipix adds.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>No account, no ads</h3>
+          <p class="muted">
+            Open it and draw. Your drawings stay in your browser, it works offline once opened, and it's open
+            source.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Tools for pixel art</h3>
+          <p class="muted">
+            Gradients that dither in your palette's colors, shading along a color ramp, and a drawing remapped
+            to another palette in one go. See <a href={`${base}draw/`}>Draw</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Boards and components</h3>
+          <p class="muted">
+            Several boards side by side in one file, and sprites you draw once and place many times.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Clean SVG</h3>
+          <p class="muted">
+            One path per color, pasted straight into Figma or Illustrator. See{' '}
+            <a href={`${base}pixel-art-to-svg/`}>Pixel art to SVG</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Isometric</h3>
+          <p class="muted">
+            A 2:1 grid, and boxes, cylinders, stairs and ramps drawn in one drag, already shaded. See{' '}
+            <a href={`${base}isometric-pixel-art/`}>Isometric pixel art</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>For games</h3>
+          <p class="muted">
+            Sprite sheets with their JSON, tilesets for Godot and Tiled, and Aseprite files. See{' '}
+            <a href={`${base}pixel-art-animation/`}>Pixel art animation</a>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="both" class="steps container">
+      <SectionHead label="Using both" />
+      <h2>Bring your drawings over.</h2>
+      <ol class="step-list">
+        <li>
+          <span class="step-n">1</span>
+          <div>
+            <h3>Download it from Pixilart</h3>
+            <p class="muted">
+              In Pixilart, download the drawing as a PNG, or as a sprite sheet for an animation. A bigger size
+              is fine too.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">2</span>
+          <div>
+            <h3>Open it in Baipix</h3>
+            <p class="muted">
+              Drop the PNG on Baipix, or use File › Import sprite sheet for an animation, which comes in as
+              frames. An enlarged drawing comes back to its real pixels. The layers arrive merged into one.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">3</span>
+          <div>
+            <h3>Share it where you like</h3>
+            <p class="muted">Export a PNG or a GIF from Baipix and post it on Pixilart, or anywhere else.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <Faq items={faq} />
+
+    <Cta />
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .vs-scroll {
+    margin-top: 40px;
+    overflow-x: auto;
+    border: 2px solid var(--line-strong);
+  }
+  .vs {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 15px;
+    text-align: left;
+  }
+  .vs th,
+  .vs td {
+    padding: 14px 16px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  .vs tbody tr:last-child th,
+  .vs tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .vs thead th {
+    font-weight: 600;
+    border-bottom: 2px solid var(--line-strong);
+  }
+  .vs-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .vs tbody th {
+    width: 22%;
+    font-weight: 600;
+  }
+  .vs td {
+    width: 39%;
+    color: var(--muted);
+  }
+  .vs td:last-child {
+    color: var(--text);
+  }
+  /* On a phone the two columns would not fit side by side with the labels: each label goes on its own
+     line, the two answers under it, and the names stay on top while the table scrolls by. */
+  @media (max-width: 700px) {
+    .vs-scroll {
+      overflow: visible;
+    }
+    .vs,
+    .vs thead,
+    .vs tbody {
+      display: block;
+      min-width: 0;
+    }
+    .vs tr {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .vs thead {
+      position: sticky;
+      top: calc(var(--header-height) + 1px);
+      z-index: 1;
+      background: var(--bg);
+    }
+    .vs thead th:first-child {
+      display: none;
+    }
+    .vs th,
+    .vs td {
+      width: auto;
+      padding: 12px;
+    }
+    .vs tbody th {
+      grid-column: 1 / -1;
+      width: auto;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .vs tbody td {
+      padding-top: 6px;
+    }
+    .vs tbody tr:not(:last-child) td {
+      border-bottom: 1px solid var(--line);
+    }
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .card a,
+  .guide-more a {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .guide-more {
+    margin-top: 32px;
+  }
+</style>
