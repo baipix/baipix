@@ -111,6 +111,6 @@ On a phone, or in a narrow window, the interface folds up around the drawing:
 
 ## On a tablet
 
-On a tablet, the tools stand in a rail down the left edge, under your thumb, with **Undo** and **Redo** at its foot, and the tool's options sit at the bottom. A family of tools (the selections, the shapes, the fills) opens from the small arrow in its button's corner.
+On a tablet, the tools stand in a rail down the left edge, under your thumb, with **Undo** and **Redo** at its foot, and the tool's options sit at the bottom. A family of tools (the selections, the shapes, the fills) opens from the small arrow in its button's corner. The Move tool's buttons, **Duplicate**, the flips and the turns, have their names under them.
 
 Held upright, the drawing gets the whole width: the panels are closed, and the two buttons before the film one in the top bar open the layers and the properties over the drawing. A tap beside closes them. Turned sideways, both panels stay open, as on a computer.

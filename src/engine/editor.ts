@@ -4374,7 +4374,35 @@ export class Editor {
       return;
     }
     if (!block) return;
-    this.edit((doc) => {
+    this.edit(() => this.placeBlock(block, name));
+    this.notice({ type: 'pasted' });
+  }
+
+  /**
+   * The Move tool's Duplicate, Alt-drag without a keyboard: the selected pixels copied onto a new
+   * layer right above, in the same place and the same shape, or without a selection the selected
+   * layers. The copy is what the Move tool then moves, flips or turns.
+   */
+  duplicate(): void {
+    const { width, height } = this.doc;
+    const sel = this.active.selection ? clipSelection(this.active.selection, width, height) : null;
+    if (this.active.selection && !sel) return;
+    if (!sel) {
+      this.duplicateLayer();
+      return;
+    }
+    const source = activeLayer(this.doc);
+    const block = maskBlock(extractBlock(source.pixels, width, height, sel), sel);
+    this.edit(() => {
+      this.placeBlock(block, this.labels.copyOf(source.name));
+      if (sel.mask) this.active.selection = sel;
+    });
+  }
+
+  /** A block on a new layer above the active one, where the selection starts or else centered. */
+  private placeBlock(block: PixelBlock, name: string): void {
+    const doc = this.doc;
+    {
       const sel = this.active.selection;
       const x = sel ? clamp(sel.x, 0, doc.width - 1) : Math.max(0, Math.floor((doc.width - block.width) / 2));
       const y = sel
@@ -4401,8 +4429,7 @@ export class Editor {
         h: Math.min(block.height, doc.height - y),
       };
       this.tool = 'move';
-    });
-    this.notice({ type: 'pasted' });
+    }
   }
 
   /* ------------------------------------------------------------------ strokes */

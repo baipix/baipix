@@ -9,6 +9,8 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   shortcut?: string;
   iconSize?: number;
   pressed?: boolean;
+  /** A short name under the icon, shown on a tablet, where there's no hover for the tooltip. */
+  text?: string;
 }
 
 export function IconButton({
@@ -17,6 +19,7 @@ export function IconButton({
   shortcut,
   iconSize = 16,
   pressed,
+  text,
   className = 'icon-btn',
   ...rest
 }: IconButtonProps) {
@@ -31,6 +34,7 @@ export function IconButton({
       {...rest}
     >
       <Icon name={icon} size={iconSize} />
+      {text && <span className="icon-btn-text">{text}</span>}
     </button>
   );
 }

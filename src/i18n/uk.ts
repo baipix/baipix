@@ -493,6 +493,12 @@ export const uk: Record<MessageKey, string> = {
   'hint.select': 'Ctrl+C, Ctrl+X, Ctrl+V. Delete очищує виділення.',
   'hint.moveSelection':
     'Перетягніть, щоб перемістити виділення. Стрілки клавіатури зміщують на 1 px, Shift — на 8 px.',
+  'move.duplicate': 'Дублювати',
+  'move.duplicateHint': 'Дублювати виділення або шар, щоб перемістити копію',
+  'move.rotateLeft': 'Ліворуч',
+  'move.rotate': 'Праворуч',
+  'move.flipH': 'Дзеркально H',
+  'move.flipV': 'Дзеркально V',
   'hint.moveLayer':
     'Перетягніть піксель, щоб перемістити його шар; клацніть поруч, щоб прибрати рамку; Cmd/Ctrl переміщує активний шар. Стрілки клавіатури зміщують на 1 px, Shift — на 8 px.',
 

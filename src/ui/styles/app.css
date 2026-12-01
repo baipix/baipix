@@ -2757,7 +2757,7 @@ body.is-dragging-swatch * {
     overflow-y: auto;
     transform: none;
   }
-  .toolbar-divider {
+  .toolbar > .toolbar-divider {
     width: 20px;
     height: 1px;
     margin: 4px 0;
@@ -4621,4 +4621,24 @@ body.is-dragging-swatch * {
 }
 .timeline-cel.is-active .timeline-dot {
   color: var(--glow-ink);
+}
+/* A short name under an icon, on a tablet only: there's no hover there to show the tooltip. */
+.icon-btn-text {
+  display: none;
+}
+@media (min-width: 700px) and (pointer: coarse) {
+  .tool-options .icon-btn:has(.icon-btn-text) {
+    width: auto;
+    min-width: var(--tool);
+    height: auto;
+    padding: 4px 8px;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .icon-btn-text {
+    display: block;
+    font-size: 11px;
+    line-height: 14px;
+    white-space: nowrap;
+  }
 }

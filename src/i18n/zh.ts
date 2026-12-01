@@ -478,6 +478,12 @@ export const zh: Record<MessageKey, string> = {
   'hint.picker': '左键取主颜色，右键取次要颜色。',
   'hint.select': 'Ctrl+C、Ctrl+X、Ctrl+V。Delete 清除选区。',
   'hint.moveSelection': '拖动移动选区。方向键移动 1 px，Shift 移动 8 px。',
+  'move.duplicate': '复制',
+  'move.duplicateHint': '复制选区或图层，再移动副本',
+  'move.rotateLeft': '向左旋转',
+  'move.rotate': '向右旋转',
+  'move.flipH': '水平翻转',
+  'move.flipV': '垂直翻转',
   'hint.moveLayer':
     '拖动像素就能挪动它所在的图层，点旁边空白处放下选框，Cmd/Ctrl 拖的是当前图层。方向键一次 1 px，按住 Shift 一次 8 px。',
 

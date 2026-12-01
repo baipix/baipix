@@ -495,6 +495,12 @@ export const es: Record<MessageKey, string> = {
   'hint.select': 'Ctrl+C, Ctrl+X y Ctrl+V. Pulsa Supr para borrar la selección.',
   'hint.moveSelection':
     'Arrastra para mover la selección. Las flechas del teclado la desplazan 1 px; Mayús, 8 px.',
+  'move.duplicate': 'Duplicar',
+  'move.duplicateHint': 'Duplicar la selección, o la capa, para mover la copia',
+  'move.rotateLeft': 'Girar a la izq.',
+  'move.rotate': 'Girar a la der.',
+  'move.flipH': 'Voltear H',
+  'move.flipV': 'Voltear V',
   'hint.moveLayer':
     'Arrastra un píxel para mover su capa y haz clic fuera para quitar el marco. Cmd/Ctrl permite mover la capa activa. Las flechas del teclado desplazan 1 px; Mayús, 8 px.',
 

@@ -15,6 +15,7 @@ With the Move tool (<kbd>V</kbd>), the layer you'll move is framed, with handles
 
 - **Click a pixel** to grab its layer, and drag. Hold <kbd>Ctrl</kbd> to move the active layer wherever you click.
 - **Arrow keys** nudge it by 1 pixel, with <kbd>Shift</kbd> by 8.
+- **Duplicate**, in the tool's options, copies the selection onto a new layer just above, in the same place, or the layer itself when nothing is selected. Drag, flip or turn the copy: a face copied and flipped for the other side of a head, without a keyboard.
 - **Click an empty spot**, or press <kbd>Escape</kbd>, to let go of the frame.
 - A layer dragged out of every board stays there, beside them: see [Boards](../../boards/boards/).
 
@@ -26,7 +27,7 @@ With the Move tool (<kbd>V</kbd>), the layer you'll move is framed, with handles
 
 ## Flip, turn, align
 
-In the Image menu, for the selection or the layer:
+In the Image menu, for the selection or the layer, and as buttons in the Move tool's options:
 
 - **Flip horizontally** (<kbd>Shift</kbd>+<kbd>H</kbd>) and **vertically** (<kbd>Shift</kbd>+<kbd>V</kbd>).
 - **Rotate 90°** clockwise (<kbd>Shift</kbd>+<kbd>R</kbd>) or counterclockwise (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>).

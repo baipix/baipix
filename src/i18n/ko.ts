@@ -548,6 +548,12 @@ export const ko: Record<MessageKey, string> = {
   'hint.picker': '좌클릭하면 기본 색상으로, 우클릭하면 보조 색상으로 추출합니다.',
   'hint.select': 'Ctrl+C 복사, Ctrl+X 잘라내기, Ctrl+V 붙여넣기. Delete는 선택 영역을 지웁니다.',
   'hint.moveSelection': '드래그하여 선택 영역을 이동합니다. 방향키는 1px, Shift+방향키는 8px 이동합니다.',
+  'move.duplicate': '복제',
+  'move.duplicateHint': '선택 영역이나 레이어를 복제해 사본을 이동',
+  'move.rotateLeft': '왼쪽으로 회전',
+  'move.rotate': '오른쪽으로 회전',
+  'move.flipH': '좌우 반전',
+  'move.flipV': '상하 반전',
   'hint.moveLayer':
     '픽셀을 드래그하여 해당 레이어를 이동하고, 바깥을 클릭하여 프레임을 배치합니다. Cmd/Ctrl 키를 누르면 활성 레이어를 이동합니다. 방향키 1px, Shift 8px.',
 

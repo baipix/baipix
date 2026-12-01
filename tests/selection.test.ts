@@ -124,6 +124,32 @@ describe('shaped selections in the editor', () => {
     expect(pasted.filter((c) => c === RED)).toHaveLength(2);
   });
 
+  it("duplicates the selected pixels onto a new layer, in place and in the selection's shape", () => {
+    const { e, click, px } = setup();
+    click(1, 1);
+    e.duplicate();
+    const { doc, selection, tool } = e.getState();
+    expect(doc.layers).toHaveLength(2);
+    expect(doc.activeLayer).toBe(1);
+    expect(doc.layers[1].name).toBe(`${doc.layers[0].name} copy`);
+    const copy = doc.layers[1].pixels;
+    expect([copy[W + 1], copy[W + 5], copy[W + 3]]).toEqual([RED, RED, 0]);
+    expect([px(1, 1), px(5, 1), px(3, 1)]).toEqual([RED, RED, BLUE]);
+    expect(selection!.mask).toBeDefined();
+    expect(tool).toBe('move');
+    e.undo();
+    expect(e.getState().doc.layers).toHaveLength(1);
+  });
+
+  it('duplicates the layer when nothing is selected', () => {
+    const { e } = setup();
+    e.duplicate();
+    const { doc } = e.getState();
+    expect(doc.layers).toHaveLength(2);
+    expect(doc.activeLayer).toBe(1);
+    expect(doc.layers[1].pixels).toEqual(doc.layers[0].pixels);
+  });
+
   it('keeps the pencil inside the shape', () => {
     const { e, click, px } = setup();
     click(1, 1);
