@@ -1,5 +1,6 @@
 import { bayerOn, ditherSecond } from '../dither';
-import type { Color } from '../color';
+import { pressureRangeValue } from '../pressure';
+import { alpha, type Color } from '../color';
 import type { Point } from '../math';
 import { brush, isDoubledCorner } from '../raster';
 import {
@@ -39,10 +40,41 @@ function paint(s: Stroke, p: Point, fill = s.options.lassoFill): void {
     s.trail.push(p);
   }
   const level = s.options.dither && !s.customBrush ? pressureDitherLevel(s) : null;
-  if (s.customBrush) stampBrush(s, p, c1, c2);
+  if (s.options.mix && !s.customBrush) mixAt(s, p, c1);
+  else if (s.customBrush) stampBrush(s, p, c1, c2);
   else if (level !== null) stampDensity(s, p, c1, level);
   else stamp(s, p.x, p.y, c1, c2, s.options.dither);
   if (fill) ((s.scratch.path as Point[] | undefined) ?? (s.scratch.path = [])).push(p);
+}
+
+/**
+ * Mix: like watercolor, the color goes into each pixel under the brush by the strength, once per
+ * stroke (painting over again goes further), and the result is a color of the palette, the one
+ * closest to the mix and on the way. On an empty pixel, the color is laid as it is.
+ */
+function mixAt(s: Stroke, p: Point, color: Color): void {
+  // With pen pressure, like dithering: the brush keeps its size and pressing harder mixes more,
+  // from a tenth of the way up to the strength set.
+  const { mixStrength, pressureEnabled, pressureCurve } = s.options;
+  const strength =
+    pressureEnabled && s.pressureActive
+      ? pressureRangeValue(10, mixStrength, s.pressure ?? 0.5, pressureCurve / 100)
+      : mixStrength;
+  brush(
+    p.x,
+    p.y,
+    s.options.size,
+    (x, y) => {
+      for (const m of mirrorsOf(s, x, y)) {
+        const i = pixelIndex(s, m.x, m.y);
+        if (i < 0 || s.visited[i]) continue;
+        s.visited[i] = 1;
+        const under = s.base[i];
+        s.layer.pixels[i] = alpha(under) ? s.palette.mix(under, color, strength / 100) : color;
+      }
+    },
+    s.options.roundTip,
+  );
 }
 
 /**

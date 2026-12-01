@@ -25,7 +25,14 @@ After a pressure-capable pen reports changing pressure:
 - **Stylus pressure** appears in the options for Pencil, Eraser, Shade, Lighten and Blur. It is off by default: turn it on to vary the brush size from 1 pixel up to the selected size. The same setting is shared by these tools.
 - **Pressure response** adjusts how quickly the size grows; 50% is linear. Pens that report only the browser's default pressure keep the selected size.
 - For pressure to affect brush size, choose a size greater than 1 pixel.
+- With **Mix** on, the pencil keeps its size too, and the pressure sets how much it mixes.
 - With **Dithering** on, the pencil keeps its size and the pressure sets how much of the pattern it lays, like shading with a pencil on paper: a light touch puts down 1 pixel in 4, in an even grid, and pressing harder fills it in, up to solid. Only the main color is laid, the pixels in between stay as they are, and going over again only adds.
+
+## Mix
+
+**Mix**, in the pencil's options, paints like watercolor that stays in your palette. Each pass mixes the color into the pixels under the brush, by the **Strength** (10 to 90%), and the result is the palette color closest to that mix, on the way from one to the other. Going over again goes further, a step at a time, so you can glaze a shadow into a light or blend two areas without any color that isn't in the palette. On an empty pixel, the color goes down as it is.
+
+A stroke mixes each pixel once, even if it goes back over it. With a pressure-capable pen and **Stylus pressure** on, the brush keeps its size and pressing harder mixes more.
 
 ## Clean lines
 

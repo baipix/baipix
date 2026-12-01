@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Mix, in the pencil's options: each pass mixes the color into the pixels under the brush by a strength, and lands on the closest color of the palette on the way, so going over again blends a step further without leaving the palette. With a pen, pressure sets how much it mixes. ([#943](https://github.com/baipix/baipix/pull/943))
 - Import a sprite sheet with its JSON (Aseprite, TexturePacker, or Baipix's own export): pick both files, or the JSON from the dialog, and each frame is cut where the JSON says and keeps its own duration, instead of one for all. ([#935](https://github.com/baipix/baipix/pull/935))
 - Skew, with the Move tool: Cmd/Ctrl-drag a side of the frame to slant the selection or the layer in whole pixels, with no blur, and Shift snaps to 2:1, 1:1 or 1:2. Skew in the tool's options has the common slants in one click, and a way to slant with the sides without the key, on a tablet. ([#931](https://github.com/baipix/baipix/pull/931))
 - On a tablet held upright, the palette is a strip along the bottom, under the timeline and the tool's options: a tap picks the color drawn with, a long press the one behind, and the two colors at its start open the picker. A long palette scrolls sideways. ([#930](https://github.com/baipix/baipix/pull/930))

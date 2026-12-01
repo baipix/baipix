@@ -335,6 +335,8 @@ export const pt: Record<MessageKey, string> = {
   'options.tipSquare': 'Ponta quadrada',
   'options.tipRound': 'Ponta redonda',
   'options.pixelPerfect': 'Pixel perfect',
+  'options.mix': 'Misturar',
+  'options.mixStrength': 'Quanto cada passada mistura em direção à cor',
   'options.perfectAngles': 'Ângulos perfeitos',
   'options.dither': 'Pontilhado',
   'dither.none': 'Sem pontilhado',

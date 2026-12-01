@@ -382,6 +382,24 @@ export function ToolOptionsBar() {
             onChange={set('pixelPerfect')}
             label={t('options.pixelPerfect')}
           />
+          {/* Mix: each pass blends the color into what's under it, staying in the palette. */}
+          <Checkbox checked={options.mix} onChange={set('mix')} label={t('options.mix')} />
+          {options.mix && (
+            <Row label={t('options.strength')}>
+              <NumberField
+                slider
+                value={options.mixStrength}
+                min={10}
+                max={90}
+                label="◐"
+                suffix="%"
+                ariaLabel={t('options.mixStrength')}
+                scrubHint={t('common.dragToAdjust')}
+                sensitivity={2}
+                onChange={(v) => editor.setOption('mixStrength', v)}
+              />
+            </Row>
+          )}
           {more(['dither', 'lassoFill', 'blend'], true)}
         </>
       );
