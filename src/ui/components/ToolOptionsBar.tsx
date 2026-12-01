@@ -978,6 +978,31 @@ export function ToolOptionsBar() {
             onClick={() => editor.duplicate()}
           />
           {flips}
+          <IconButton
+            icon="skew"
+            label={t('skew.hint')}
+            text={t('skew.title')}
+            className="icon-btn large"
+            aria-haspopup="menu"
+            pressed={options.skewSides}
+            onClick={(e) =>
+              openMenu(e.currentTarget, [
+                {
+                  label: t('skew.sides'),
+                  checked: options.skewSides,
+                  onSelect: () => editor.setOption('skewSides', !options.skewSides),
+                },
+                '-',
+                { label: t('skew.up', { ratio: '2:1' }), onSelect: () => editor.skew('y', -0.5) },
+                { label: t('skew.down', { ratio: '2:1' }), onSelect: () => editor.skew('y', 0.5) },
+                { label: t('skew.up', { ratio: '1:1' }), onSelect: () => editor.skew('y', -1) },
+                { label: t('skew.down', { ratio: '1:1' }), onSelect: () => editor.skew('y', 1) },
+                '-',
+                { label: t('skew.leanRight', { ratio: '1:2' }), onSelect: () => editor.skew('x', 0.5, true) },
+                { label: t('skew.leanLeft', { ratio: '1:2' }), onSelect: () => editor.skew('x', -0.5, true) },
+              ])
+            }
+          />
           <div className="toolbar-divider" />
           {aligns}
         </>
