@@ -334,6 +334,8 @@ export const ja: Record<MessageKey, string> = {
   'options.tipSquare': '四角い先端',
   'options.tipRound': '丸い先端',
   'options.pixelPerfect': 'ピクセルパーフェクト',
+  'options.mix': '混ぜる',
+  'options.mixStrength': '1回ごとに色へ混ぜる強さ',
   'options.perfectAngles': '角度スナップ',
   'options.dither': 'ディザリング',
   'dither.none': 'ディザリングなし',

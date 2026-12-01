@@ -333,6 +333,8 @@ export const en = {
   'options.tipSquare': 'Square tip',
   'options.tipRound': 'Round tip',
   'options.pixelPerfect': 'Pixel perfect',
+  'options.mix': 'Mix',
+  'options.mixStrength': 'How far each pass mixes toward the color',
   'options.perfectAngles': 'Perfect angles',
   'options.dither': 'Dithering',
   'dither.none': 'No dithering',

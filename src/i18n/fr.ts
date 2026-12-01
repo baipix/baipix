@@ -334,6 +334,8 @@ export const fr: Record<MessageKey, string> = {
   'options.tipSquare': 'Pointe carrée',
   'options.tipRound': 'Pointe ronde',
   'options.pixelPerfect': 'Pixel perfect',
+  'options.mix': 'Mélanger',
+  'options.mixStrength': 'Jusqu’où chaque passage mélange vers la couleur',
   'options.perfectAngles': 'Angles parfaits',
   'options.dither': 'Tramage',
   'dither.none': 'Sans tramage',

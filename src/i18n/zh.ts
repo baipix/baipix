@@ -330,6 +330,8 @@ export const zh: Record<MessageKey, string> = {
   'options.tipSquare': '方形笔尖',
   'options.tipRound': '圆形笔尖',
   'options.pixelPerfect': '像素完美',
+  'options.mix': '混合',
+  'options.mixStrength': '每次涂抹向该颜色混合的程度',
   'options.perfectAngles': '完美角度',
   'options.dither': '抖动',
   'dither.none': '不抖动',

@@ -69,6 +69,13 @@ export interface ToolOptions {
   roundTip: boolean;
   /** Semi-transparent colors mix with what's underneath instead of replacing it. */
   blend: boolean;
+  /**
+   * Pencil: each pass mixes the color into the pixel under it by `mixStrength`, and the result is
+   * brought back to the palette, like watercolor that stays in it.
+   */
+  mix: boolean;
+  /** Pencil, Mix: how far a pass goes toward the brush's color, 10 to 90%. */
+  mixStrength: number;
   /** Freehand strokes follow the pointer on a string this many pixels long (0: off), to smooth wobbles. */
   stabilizer: number;
   /** Pencil: when the stroke ends, close it and fill the shape it draws (lasso fill). */
@@ -159,6 +166,8 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
   pressureCurve: 50,
   roundTip: false,
   blend: false,
+  mix: false,
+  mixStrength: 50,
   stabilizer: 0,
   lassoFill: false,
   customBrush: null,

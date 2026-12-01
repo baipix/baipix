@@ -235,6 +235,48 @@ export class PaletteIndex {
   }
 
   /**
+   * Mixing `from` toward `to` by `amount` (0 to 1), kept in the palette: the palette color closest
+   * to the mix. A pass always gets somewhere: when that is `from` itself (the palette has nothing
+   * in between that close), it's the closest color that is nearer to `to` than `from` is.
+   */
+  mix(from: Color, to: Color, amount: number): Color {
+    const a = toOklab(from);
+    const b = toOklab(to);
+    const target: Lab = [
+      a[0] + (b[0] - a[0]) * amount,
+      a[1] + (b[1] - a[1]) * amount,
+      a[2] + (b[2] - a[2]) * amount,
+    ];
+    if (!this.entries.length) return from;
+    const dist = (x: Lab, y: Lab) => (x[0] - y[0]) ** 2 + (x[1] - y[1]) ** 2 + (x[2] - y[2]) ** 2;
+    const span = dist(a, b);
+    let best: { color: Color; lab: Lab } | null = null;
+    let bestDistance = Infinity;
+    for (const e of this.entries) {
+      // Only colors on the way: closer to where it's going than where it starts.
+      if (opaque(e.color) !== opaque(from) && dist(e.lab, b) >= span) continue;
+      const d = dist(e.lab, target);
+      if (d < bestDistance) {
+        bestDistance = d;
+        best = e;
+      }
+    }
+    if (best && opaque(best.color) === opaque(from) && opaque(from) !== opaque(to)) {
+      best = null;
+      bestDistance = Infinity;
+      for (const e of this.entries) {
+        if (dist(e.lab, b) >= span) continue;
+        const d = dist(e.lab, target);
+        if (d < bestDistance) {
+          bestDistance = d;
+          best = e;
+        }
+      }
+    }
+    return best ? withAlpha(best.color, alpha(from)) : from;
+  }
+
+  /**
    * Next lighter (dir = 1) or darker (dir = -1) palette color, or null when there is none.
    * `ramp` stays in the color's family; `palette` takes the closest in hue and chroma.
    */

@@ -372,6 +372,8 @@ export const ko: Record<MessageKey, string> = {
   'options.tipSquare': '사각형 브러시',
   'options.tipRound': '원형 브러시',
   'options.pixelPerfect': '픽셀 퍼펙트',
+  'options.mix': '섞기',
+  'options.mixStrength': '한 번 칠할 때 색으로 섞는 정도',
   'options.perfectAngles': '각도 맞춤',
   'options.dither': '디더링',
 

@@ -334,6 +334,8 @@ export const uk: Record<MessageKey, string> = {
   'options.tipSquare': 'Квадратний кінчик',
   'options.tipRound': 'Круглий кінчик',
   'options.pixelPerfect': 'Піксельна точність',
+  'options.mix': 'Змішувати',
+  'options.mixStrength': 'Наскільки кожен прохід змішує з кольором',
   'options.perfectAngles': 'Точні кути',
   'options.dither': 'Дизеринг',
   'dither.none': 'Без дизерингу',
