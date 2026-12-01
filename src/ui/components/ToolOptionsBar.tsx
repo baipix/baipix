@@ -220,6 +220,7 @@ export function ToolOptionsBar() {
       <IconButton
         icon="rotateLeft"
         label={t('menu.rotateLeft')}
+        text={t('move.rotateLeft')}
         shortcut="Alt+Shift+R"
         className="icon-btn large"
         onClick={() => editor.rotate(false)}
@@ -227,6 +228,7 @@ export function ToolOptionsBar() {
       <IconButton
         icon="rotate"
         label={t('menu.rotate')}
+        text={t('move.rotate')}
         shortcut="Shift+R"
         className="icon-btn large"
         onClick={() => editor.rotate()}
@@ -234,12 +236,14 @@ export function ToolOptionsBar() {
       <IconButton
         icon="flipH"
         label={t('menu.flipH')}
+        text={t('move.flipH')}
         className="icon-btn large"
         onClick={() => editor.flip(true)}
       />
       <IconButton
         icon="flipV"
         label={t('menu.flipV')}
+        text={t('move.flipV')}
         className="icon-btn large"
         onClick={() => editor.flip(false)}
       />
@@ -966,6 +970,13 @@ export function ToolOptionsBar() {
               <div className="toolbar-divider" />
             </>
           )}
+          <IconButton
+            icon="duplicate"
+            label={t('move.duplicateHint')}
+            text={t('move.duplicate')}
+            className="icon-btn large"
+            onClick={() => editor.duplicate()}
+          />
           {flips}
           <div className="toolbar-divider" />
           {aligns}

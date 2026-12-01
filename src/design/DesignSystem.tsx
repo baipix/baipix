@@ -421,7 +421,7 @@ function ButtonsBlock() {
         </Specimen>
         <Specimen
           label="Icon button"
-          use="Compact actions with a tooltip. Always has a label for screen readers."
+          use="Compact actions with a tooltip. Always has a label for screen readers. In a tool's options, text adds a short name under the icon on a tablet, where there's no hover for the tooltip."
         >
           <IconButton icon="plus" label="New layer" />
           <IconButton icon="eye" label="Hide" />

@@ -492,6 +492,12 @@ export const pt: Record<MessageKey, string> = {
   'hint.picker': 'Clique esquerdo para a cor primária, clique direito para a secundária.',
   'hint.select': 'Ctrl+C, Ctrl+X, Ctrl+V. Delete limpa a seleção.',
   'hint.moveSelection': 'Arraste para mover a seleção. Setas para 1 px, Shift para 8 px.',
+  'move.duplicate': 'Duplicar',
+  'move.duplicateHint': 'Duplicar a seleção, ou a camada, para mover a cópia',
+  'move.rotateLeft': 'Girar à esq.',
+  'move.rotate': 'Girar à dir.',
+  'move.flipH': 'Espelhar H',
+  'move.flipV': 'Espelhar V',
   'hint.moveLayer':
     'Arraste um pixel para mover a camada dele, clique ao lado para soltar o quadro, Cmd/Ctrl para mover a ativa. Setas para 1 px, Shift para 8 px.',
 

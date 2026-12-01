@@ -493,6 +493,12 @@ export const fr: Record<MessageKey, string> = {
   'hint.picker': 'Clic gauche pour la couleur principale, clic droit pour la secondaire.',
   'hint.select': 'Ctrl+C, Ctrl+X, Ctrl+V. Suppr efface la sélection.',
   'hint.moveSelection': 'Glisse pour déplacer la sélection. Flèches du clavier pour 1 px, Maj pour 8 px.',
+  'move.duplicate': 'Dupliquer',
+  'move.duplicateHint': 'Dupliquer la sélection, ou le calque, pour déplacer la copie',
+  'move.rotateLeft': 'Pivoter à gauche',
+  'move.rotate': 'Pivoter à droite',
+  'move.flipH': 'Retourner H',
+  'move.flipV': 'Retourner V',
   'hint.moveLayer':
     'Glisse un pixel pour déplacer son calque, clique à côté pour enlever le cadre, Cmd/Ctrl pour déplacer le calque actif. Flèches du clavier pour 1 px, Maj pour 8 px.',
 

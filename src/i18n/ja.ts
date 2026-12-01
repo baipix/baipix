@@ -489,6 +489,12 @@ export const ja: Record<MessageKey, string> = {
   'hint.picker': '左クリックでメインカラー、右クリックでサブカラーにします。',
   'hint.select': 'Ctrl+C、Ctrl+X、Ctrl+V。Deleteで選択範囲を消去します。',
   'hint.moveSelection': 'ドラッグで選択範囲を移動します。矢印キーで1px、Shiftで8px動きます。',
+  'move.duplicate': '複製',
+  'move.duplicateHint': '選択範囲かレイヤーを複製して、コピーを移動',
+  'move.rotateLeft': '左に回転',
+  'move.rotate': '右に回転',
+  'move.flipH': '左右反転',
+  'move.flipV': '上下反転',
   'hint.moveLayer':
     'ピクセルをドラッグすると、そのレイヤーを移動します。ピクセルのない所をクリックすると枠を外します。Cmd/Ctrlを押すと選択中のレイヤーを移動します。矢印キーで1px、Shiftで8px動きます。',
 

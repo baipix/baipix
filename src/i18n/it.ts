@@ -492,6 +492,12 @@ export const it: Record<MessageKey, string> = {
   'hint.picker': 'Clic sinistro per il colore primario, clic destro per il secondario.',
   'hint.select': 'Ctrl+C, Ctrl+X, Ctrl+V. Canc cancella la selezione.',
   'hint.moveSelection': 'Trascina per spostare la selezione. Tasti freccia per 1 px, Maiusc per 8 px.',
+  'move.duplicate': 'Duplica',
+  'move.duplicateHint': 'Duplica la selezione, o il livello, per spostare la copia',
+  'move.rotateLeft': 'Ruota a sin.',
+  'move.rotate': 'Ruota a des.',
+  'move.flipH': 'Rifletti O',
+  'move.flipV': 'Rifletti V',
   'hint.moveLayer':
     'Trascina un pixel per spostarne il livello, fai clic a lato per togliere il riquadro, Cmd/Ctrl per spostare il livello attivo. Tasti freccia per 1 px, Maiusc per 8 px.',
 

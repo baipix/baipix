@@ -489,6 +489,12 @@ export const en = {
   'hint.picker': 'Left click for the primary color, right click for the secondary.',
   'hint.select': 'Ctrl+C, Ctrl+X, Ctrl+V. Delete clears the selection.',
   'hint.moveSelection': 'Drag to move the selection. Arrow keys for 1 px, Shift for 8 px.',
+  'move.duplicate': 'Duplicate',
+  'move.duplicateHint': 'Duplicate the selection, or the layer, to move the copy',
+  'move.rotateLeft': 'Rotate left',
+  'move.rotate': 'Rotate right',
+  'move.flipH': 'Flip H',
+  'move.flipV': 'Flip V',
   'hint.moveLayer':
     'Drag a pixel to move its layer, click beside to drop the frame, Cmd/Ctrl to move the active one. Arrow keys for 1 px, Shift for 8 px.',
 
