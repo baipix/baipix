@@ -8,6 +8,7 @@ import { flatten, flattenFrame } from '../../engine/composite';
 import { frameCount, onionFrames, stillUnder } from '../../engine/frames';
 import type { Point, Rect } from '../../engine/math';
 import { pixelBounds } from '../../engine/region';
+import { SKEW_SLOPES, slopeName, type SkewAxis } from '../../engine/skew';
 import { clipSelection, type Selection } from '../../engine/selection';
 import { findGroup, isShown } from '../../engine/groups';
 import { hasBackground, isBoard, isEmptyBoard, type Layer, type PixelDoc } from '../../engine/document';
@@ -915,6 +916,35 @@ export function CanvasView() {
     let scaleDrag: { from: Rect; corner: number } | null = null;
     // Rotating by dragging outside a corner: the center it turns around and the pointer's start angle.
     let rotateDrag: { center: Point; start: number } | null = null;
+    // Skewing by a side handle (Move tool, with Cmd/Ctrl or Skew on): the frame, the side held, and
+    // where the pointer started, in art pixels.
+    let skewDrag: { from: Rect; side: number; start: Point } | null = null;
+    /** A side handle slants instead of resizing: Cmd/Ctrl held, or Skew on in the Move tool's options. */
+    const skews = (mods: { metaKey: boolean; ctrlKey: boolean }) =>
+      mods.metaKey || mods.ctrlKey || editor.getState().options.skewSides;
+    /**
+     * The slant while dragging a side: its axis, how many pixels each column (or row) slides, and
+     * which edge stays (the one across from the side held). Shift snaps to 2:1, 1:1 or 1:2.
+     */
+    const skewOf = (
+      drag: { from: Rect; side: number; start: Point },
+      l: { x: number; y: number },
+      shift: boolean,
+    ): { axis: SkewAxis; slope: number; fromEnd: boolean } => {
+      const p = artPoint(l);
+      // The right or left side slides the columns up or down; the top or bottom one the rows.
+      const axis: SkewAxis = drag.side === 5 || drag.side === 7 ? 'y' : 'x';
+      const d = axis === 'y' ? p.y - drag.start.y : p.x - drag.start.x;
+      const span = Math.max(1, (axis === 'y' ? drag.from.w : drag.from.h) - 1);
+      let slope = Math.round(d) / span;
+      if (shift) {
+        const k = [0, ...SKEW_SLOPES].reduce((a, c) =>
+          Math.abs(c - Math.abs(slope)) < Math.abs(a - Math.abs(slope)) ? c : a,
+        );
+        slope = Math.sign(slope) * k;
+      }
+      return { axis, slope, fromEnd: drag.side === 7 || drag.side === 4 };
+    };
     let scaleNote: string | null = null;
     /** Corners of a rectangle, in the order top-left, top-right, bottom-left, bottom-right. */
     const cornersOf = (r: Rect): Point[] => [
@@ -1283,6 +1313,15 @@ export function CanvasView() {
       }
       if (e.button === 0) {
         const handle = handleAt(l);
+        const side = handle && handle.corner >= 4 && skews(e) && !editor.getState().referenceSelected;
+        const slanted = side && editor.beginSkew();
+        if (handle && slanted) {
+          skewDrag = { from: slanted, side: handle.corner, start: artPoint(l) };
+          scaleNote = '0';
+          request();
+          cancelPendingTouchGesture(e);
+          return;
+        }
         const from = handle && editor.beginScale();
         if (handle && from) {
           scaleDrag = { from, corner: handle.corner };
@@ -1440,6 +1479,15 @@ export function CanvasView() {
         request();
         return;
       }
+      if (skewDrag) {
+        const { axis, slope, fromEnd } = skewOf(skewDrag, local(e), e.shiftKey);
+        const clean = [0, ...SKEW_SLOPES].includes(Math.abs(slope));
+        const span = (axis === 'y' ? skewDrag.from.w : skewDrag.from.h) - 1;
+        scaleNote = clean ? slopeName(axis, slope) : `${Math.round(slope * span)} px`;
+        editor.previewSkew(axis, slope, fromEnd);
+        request();
+        return;
+      }
       if (scaleDrag) {
         editor.previewScale(scaleRect(scaleDrag.from, scaleDrag.corner, local(e), e));
         request();
@@ -1481,18 +1529,21 @@ export function CanvasView() {
           !!handle && (handle.corner === 1 || handle.corner === 2),
         ),
       );
+      // A side that slants slides the other way: the cursor says which.
+      const slants = !!handle && handle.corner >= 4 && skews(e);
+      const across = (a: number, b: number) => !!handle && (handle.corner === a || handle.corner === b);
       canvas.classList.toggle(
         'on-handle-ns',
         corner(
           !!side && (side.top || side.bottom) && !side.left && !side.right,
-          !!handle && (handle.corner === 4 || handle.corner === 6),
+          slants ? across(5, 7) : across(4, 6),
         ),
       );
       canvas.classList.toggle(
         'on-handle-ew',
         corner(
           !!side && (side.left || side.right) && !side.top && !side.bottom,
-          !!handle && (handle.corner === 5 || handle.corner === 7),
+          slants ? across(4, 6) : across(5, 7),
         ),
       );
       canvas.classList.toggle('on-rotate', !editor.isStroking && !handle && rotateZoneAt(lastLocal) !== null);
@@ -1609,10 +1660,11 @@ export function CanvasView() {
         refDrag = null;
         return;
       }
-      if (scaleDrag || rotateDrag) {
+      if (scaleDrag || rotateDrag || skewDrag) {
         editor.endScale();
         scaleDrag = null;
         rotateDrag = null;
+        skewDrag = null;
         scaleNote = null;
         request();
         return;
@@ -1667,9 +1719,10 @@ export function CanvasView() {
       guideDrag = null;
       if (refDrag) editor.updateReference(refDrag.rect);
       refDrag = null;
-      if (scaleDrag || rotateDrag) editor.cancelScale();
+      if (scaleDrag || rotateDrag || skewDrag) editor.cancelScale();
       scaleDrag = null;
       rotateDrag = null;
+      skewDrag = null;
       scaleNote = null;
     };
 

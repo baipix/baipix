@@ -495,6 +495,14 @@ export const es: Record<MessageKey, string> = {
   'hint.select': 'Ctrl+C, Ctrl+X y Ctrl+V. Pulsa Supr para borrar la selección.',
   'hint.moveSelection':
     'Arrastra para mover la selección. Las flechas del teclado la desplazan 1 px; Mayús, 8 px.',
+  'skew.title': 'Inclinar',
+  'skew.hint':
+    'Inclinar píxel a píxel, sin desenfoque. Cmd/Ctrl y arrastra un lado del marco; Mayús, para 2:1, 1:1 o 1:2.',
+  'skew.sides': 'Inclinar con los lados del marco',
+  'skew.up': 'Subir en {ratio}',
+  'skew.down': 'Bajar en {ratio}',
+  'skew.leanRight': 'Inclinar a la derecha {ratio}',
+  'skew.leanLeft': 'Inclinar a la izquierda {ratio}',
   'move.duplicate': 'Duplicar',
   'move.duplicateHint': 'Duplicar la selección, o la capa, para mover la copia',
   'move.rotateLeft': 'Girar a la izq.',

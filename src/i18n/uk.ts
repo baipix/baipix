@@ -493,6 +493,14 @@ export const uk: Record<MessageKey, string> = {
   'hint.select': 'Ctrl+C, Ctrl+X, Ctrl+V. Delete очищує виділення.',
   'hint.moveSelection':
     'Перетягніть, щоб перемістити виділення. Стрілки клавіатури зміщують на 1 px, Shift — на 8 px.',
+  'skew.title': 'Нахилити',
+  'skew.hint':
+    'Нахиляє цілими пікселями, без розмиття. Cmd/Ctrl і перетягніть бік рамки, Shift — для 2:1, 1:1 або 1:2.',
+  'skew.sides': 'Нахиляти боками рамки',
+  'skew.up': 'Угору {ratio}',
+  'skew.down': 'Униз {ratio}',
+  'skew.leanRight': 'Нахилити праворуч {ratio}',
+  'skew.leanLeft': 'Нахилити ліворуч {ratio}',
   'move.duplicate': 'Дублювати',
   'move.duplicateHint': 'Дублювати виділення або шар, щоб перемістити копію',
   'move.rotateLeft': 'Ліворуч',

@@ -86,6 +86,8 @@ export interface ToolOptions {
   pixelPerfect: boolean;
   /** Line: every line snaps to the clean slopes, as with Shift, and Shift draws a free one. */
   perfectAngles: boolean;
+  /** Move: dragging a side of the frame slants it, as with Cmd/Ctrl (on a tablet, without the key). */
+  skewSides: boolean;
   dither: boolean;
   /** Which dithering pattern `dither` uses. */
   ditherPattern: DitherPattern;
@@ -166,6 +168,7 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
   liquifyStrength: 50,
   pixelPerfect: true,
   perfectAngles: false,
+  skewSides: false,
   dither: false,
   ditherPattern: 'checker',
   filled: false,
