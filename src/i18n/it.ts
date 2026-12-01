@@ -346,6 +346,7 @@ export const it: Record<MessageKey, string> = {
   'dither.linesV': 'Dithering: linee verticali',
   'dither.diagonal': 'Dithering: diagonali',
   'options.lassoFillMenu': 'Riempi la forma alla fine del tratto',
+  'options.outlinePaintMenu': 'Contorna mentre dipingi, con una tinta più scura',
   'options.blendMenu': 'Fondi i colori semitrasparenti',
   'options.more': 'Altre opzioni',
   'brush.normal': 'Pennello: punta normale',

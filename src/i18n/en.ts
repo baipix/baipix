@@ -345,6 +345,7 @@ export const en = {
   'dither.linesV': 'Dithering: vertical lines',
   'dither.diagonal': 'Dithering: diagonals',
   'options.lassoFillMenu': 'Fill the shape when the stroke ends',
+  'options.outlinePaintMenu': 'Outline as you paint, in a darker shade',
   'options.blendMenu': 'Blend semi-transparent colors',
   'options.more': 'More options',
   'brush.normal': 'Brush: normal tip',

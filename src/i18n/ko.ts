@@ -386,6 +386,7 @@ export const ko: Record<MessageKey, string> = {
   'dither.diagonal': '디더링: 대각선',
 
   'options.lassoFillMenu': '획이 끝날 때 도형 채우기',
+  'options.outlinePaintMenu': '칠하면서 더 어두운 색으로 외곽선',
   'options.blendMenu': '반투명 색상 혼합',
   'options.more': '추가 옵션',
 

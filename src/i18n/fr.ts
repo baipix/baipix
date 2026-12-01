@@ -346,6 +346,7 @@ export const fr: Record<MessageKey, string> = {
   'dither.linesV': 'Tramage : lignes verticales',
   'dither.diagonal': 'Tramage : diagonales',
   'options.lassoFillMenu': 'Remplir la forme à la fin du trait',
+  'options.outlinePaintMenu': 'Contourer en peignant, d’une teinte plus sombre',
   'options.blendMenu': 'Mélanger les couleurs semi-transparentes',
   'options.more': "Plus d'options",
   'brush.normal': 'Pinceau : pointe normale',

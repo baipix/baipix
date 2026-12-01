@@ -35,6 +35,7 @@ export const ALIGNS = [
 
 const MORE_LABELS = {
   lassoFill: 'options.lassoFillMenu',
+  outlinePaint: 'options.outlinePaintMenu',
   blend: 'options.blendMenu',
 } as const;
 
@@ -188,7 +189,7 @@ export function ToolOptionsBar() {
     })),
     '-' as const,
   ];
-  const more = (keys: ('dither' | 'lassoFill' | 'blend')[], withBrushes = false) => {
+  const more = (keys: ('dither' | 'lassoFill' | 'outlinePaint' | 'blend')[], withBrushes = false) => {
     const anyOn = keys.some((k) => options[k]) || (withBrushes && !!options.customBrush);
     return (
       <IconButton
@@ -400,7 +401,7 @@ export function ToolOptionsBar() {
               />
             </Row>
           )}
-          {more(['dither', 'lassoFill', 'blend'], true)}
+          {more(['dither', 'lassoFill', 'outlinePaint', 'blend'], true)}
         </>
       );
       break;

@@ -347,6 +347,7 @@ export const pt: Record<MessageKey, string> = {
   'dither.linesV': 'Pontilhado: linhas verticais',
   'dither.diagonal': 'Pontilhado: diagonais',
   'options.lassoFillMenu': 'Preencher a forma ao terminar o traço',
+  'options.outlinePaintMenu': 'Contornar ao pintar, num tom mais escuro',
   'options.blendMenu': 'Mesclar cores semitransparentes',
   'options.more': 'Mais opções',
   'brush.normal': 'Pincel: ponta normal',

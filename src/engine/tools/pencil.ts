@@ -1,5 +1,6 @@
 import { bayerOn, ditherSecond } from '../dither';
 import { pressureRangeValue } from '../pressure';
+import { shiftLightness } from '../palette';
 import { alpha, type Color } from '../color';
 import type { Point } from '../math';
 import { brush, isDoubledCorner } from '../raster';
@@ -7,6 +8,7 @@ import {
   followPointer,
   mirrorsOf,
   pixelIndex,
+  pressureAdjustedValue,
   pressureDitherLevel,
   setPixel,
   stamp,
@@ -18,6 +20,11 @@ import type { Stroke, Tool } from './types';
 /** Paints at `p`; with `fill` (or the lassoFill option), also records the path to fill at the end. */
 function paint(s: Stroke, p: Point, fill = s.options.lassoFill): void {
   const [c1, c2] = strokeColors(s);
+  if (s.options.outlinePaint && !s.customBrush) {
+    outlineAt(s, p, c1);
+    if (fill) ((s.scratch.path as Point[] | undefined) ?? (s.scratch.path = [])).push(p);
+    return;
+  }
   if (s.options.pixelPerfect && s.options.size === 1 && !s.customBrush) {
     const n = s.trail.length;
     if (n && s.trail[n - 1].x === p.x && s.trail[n - 1].y === p.y) return;
@@ -45,6 +52,60 @@ function paint(s: Stroke, p: Point, fill = s.options.lassoFill): void {
   else if (level !== null) stampDensity(s, p, c1, level);
   else stamp(s, p.x, p.y, c1, c2, s.options.dither);
   if (fill) ((s.scratch.path as Point[] | undefined) ?? (s.scratch.path = [])).push(p);
+}
+
+/** The outline's color: the next darker one of the color's ramp in the palette, or a darker shade. */
+function outlineColor(s: Stroke, color: Color): Color {
+  return (
+    (s.scratch.outlineColor as Color | undefined) ??
+    (s.scratch.outlineColor =
+      s.palette.shade(color, -1, 'ramp') ??
+      s.palette.shade(color, -1, 'palette') ??
+      shiftLightness(color, -1, 2, true))
+  );
+}
+
+/**
+ * Outline as you paint: the brush lays its color, and the pixels touching the stroke on a side,
+ * that the stroke hasn't covered, take a darker shade, like the Outline effect on the stroke as it
+ * grows. Where the stroke goes over its own outline, the color covers it.
+ */
+function outlineAt(s: Stroke, p: Point, color: Color): void {
+  const { width, height } = s.doc;
+  const painted = (s.scratch.painted ??= new Uint8Array(width * height)) as Uint8Array;
+  const edge = outlineColor(s, color);
+  const laid: number[] = [];
+  brush(
+    p.x,
+    p.y,
+    pressureAdjustedValue(s, s.options.size),
+    (x, y) => {
+      for (const m of mirrorsOf(s, x, y)) {
+        const i = pixelIndex(s, m.x, m.y);
+        if (i < 0 || painted[i]) continue;
+        painted[i] = 1;
+        s.layer.pixels[i] = color;
+        laid.push(i);
+      }
+    },
+    s.options.roundTip,
+  );
+  for (const i of laid) {
+    const x = i % width;
+    const y = (i - x) / width;
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const j = ny * width + nx;
+      if (!painted[j]) s.layer.pixels[j] = edge;
+    }
+  }
 }
 
 /**

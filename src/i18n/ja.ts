@@ -346,6 +346,7 @@ export const ja: Record<MessageKey, string> = {
   'dither.linesV': 'ディザリング：縦線',
   'dither.diagonal': 'ディザリング：斜線',
   'options.lassoFillMenu': 'ストロークの終わりで図形を塗りつぶす',
+  'options.outlinePaintMenu': '塗りながら暗い色で縁取る',
   'options.blendMenu': '半透明の色を合成する',
   'options.more': 'その他のオプション',
   'brush.normal': 'ブラシ：通常の先端',

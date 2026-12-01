@@ -346,6 +346,7 @@ export const uk: Record<MessageKey, string> = {
   'dither.linesV': 'Дизеринг: вертикальні лінії',
   'dither.diagonal': 'Дизеринг: діагоналі',
   'options.lassoFillMenu': 'Зафарбувати фігуру після завершення контуру',
+  'options.outlinePaintMenu': 'Обводити під час малювання темнішим відтінком',
   'options.blendMenu': 'Змішати напівпрозорі кольори',
   'options.more': 'Більше параметрів',
   'brush.normal': 'Пензель: звичайний кінчик',

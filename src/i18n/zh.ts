@@ -342,6 +342,7 @@ export const zh: Record<MessageKey, string> = {
   'dither.linesV': '抖动：垂直线',
   'dither.diagonal': '抖动：斜线',
   'options.lassoFillMenu': '描边结束时填充形状',
+  'options.outlinePaintMenu': '边画边描边，用更深的颜色',
   'options.blendMenu': '混合半透明颜色',
   'options.more': '更多选项',
   'brush.normal': '画笔：普通笔尖',
