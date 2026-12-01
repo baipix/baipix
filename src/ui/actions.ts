@@ -926,8 +926,13 @@ export function createActions(editor: Editor) {
 
     /** Same size as the canvas: added as a layer (unless `asNewFile`). Otherwise: a new file. */
     async importImage(file?: File | null, asNewFile = false) {
-      const f = file ?? (await pickFile('image/*'));
+      // Aseprite files are offered too: it's where people look for them (they open as a new file).
+      const f = file ?? (await pickFile('image/*,.ase,.aseprite'));
       if (!f) return;
+      if (isAsepriteFile(f)) {
+        await openAsepriteFile(f);
+        return;
+      }
 
       if (/\.(hex|gpl)$/i.test(f.name)) {
         await importPalette(f);
