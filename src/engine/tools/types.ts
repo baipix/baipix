@@ -80,6 +80,8 @@ export interface ToolOptions {
   stabilizer: number;
   /** Pencil: when the stroke ends, close it and fill the shape it draws (lasso fill). */
   lassoFill: boolean;
+  /** Pencil: the stroke is outlined as it goes, 1 pixel around it, in a darker shade of its color. */
+  outlinePaint: boolean;
   /** Pencil: id of the custom brush to paint with, or null for the normal tip. */
   customBrush: string | null;
   /** Custom brush: paint with its own colors (true) or as a stencil in the current color. */
@@ -170,6 +172,7 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
   mixStrength: 50,
   stabilizer: 0,
   lassoFill: false,
+  outlinePaint: false,
   customBrush: null,
   brushOwnColors: true,
   liquifyMode: 'push',
