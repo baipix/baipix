@@ -145,6 +145,20 @@ test('opens an Aseprite file', async ({ page }) => {
   expect((await getLayerNames(page)).sort()).toEqual(['a', 'b', 'c', 'd']);
 });
 
+test('opens an Aseprite file from Import an image too', async ({ page }) => {
+  await createNewFile(page);
+
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await clickMenuItem(page, 'File', 'Import an image…');
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles(
+    fileURLToPath(new URL('../../tests/fixtures/aseprite/abcd.aseprite', import.meta.url)),
+  );
+
+  await expect(page.locator('.menubar-file input')).toHaveValue('abcd');
+  await expect.poll(() => getLayerNames(page)).toHaveLength(4);
+});
+
 test('imports a sprite sheet as animation frames from File menu', async ({ page }) => {
   await createNewFile(page);
 
