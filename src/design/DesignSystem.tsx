@@ -326,7 +326,8 @@ function SizesTable() {
         (or 820 px of window with a mouse): one bar of tools under the thumb and the panels as bottom sheets.
         A tablet, a wider touch screen: the tools in a rail down the left edge with Undo and Redo at its foot,
         the tool's options at the bottom; held upright, the panels are closed and open over the drawing from
-        their buttons in the top bar. A computer: the toolbar at the bottom and both panels open.
+        their buttons in the top bar, and the palette is a strip along the bottom. A computer: the toolbar at
+        the bottom and both panels open.
       </p>
       <table className="ds-table">
         <thead>

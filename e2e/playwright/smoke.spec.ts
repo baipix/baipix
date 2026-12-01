@@ -55,6 +55,20 @@ test.describe('on a tablet held upright', () => {
     await page.locator('.canvas-wrap').click({ position: { x: 400, y: 300 } });
     await expect(page.locator('.panel-left')).toBeHidden();
   });
+
+  test('the palette is a strip at the bottom: a tap picks a color', async ({ page }) => {
+    await createNewFile(page);
+
+    const strip = page.getByRole('toolbar', { name: 'Colors' });
+    await expect(strip).toBeVisible();
+    const swatch = strip.locator('.color-strip-swatch').nth(3);
+    await swatch.tap();
+    await expect(swatch).toHaveClass(/is-primary/);
+    // The tool options stay above it.
+    const options = await page.locator('.tool-options').boundingBox();
+    const bar = await strip.boundingBox();
+    expect(options!.y + options!.height).toBeLessThanOrEqual(bar!.y);
+  });
 });
 
 test.describe('on a phone', () => {
