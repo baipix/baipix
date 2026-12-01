@@ -7,3 +7,5 @@
  */
 export const PHONE_QUERY = '(max-width: 699px), (max-width: 820px) and (pointer: fine)';
 export const TABLET_QUERY = '(min-width: 700px) and (pointer: coarse)';
+/** A tablet held upright: the panels are closed, and the palette is a strip along the bottom. */
+export const TABLET_PORTRAIT_QUERY = `${TABLET_QUERY} and (orientation: portrait)`;
