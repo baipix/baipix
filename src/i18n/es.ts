@@ -839,6 +839,10 @@ export const es: Record<MessageKey, string> = {
   'toast.layerPasted': 'Capa pegada.',
   'toast.layersPasted': '{count} capas pegadas.',
   'toast.pixelsRecovered': 'Píxeles recuperados: {w} × {h}, a partir de una imagen ampliada ×{scale}.',
+  'spriteSheet.fromJsonButton': 'Fotogramas desde un archivo JSON…',
+  'spriteSheet.fromJson': '{count} fotogramas según {name}, con sus duraciones · {w} × {h} px',
+  'spriteSheet.useGrid': 'Usar la cuadrícula',
+  'spriteSheet.jsonUnreadable': 'Este JSON no describe fotogramas de esta imagen.',
   'spriteSheet.title': 'Importar hoja de sprites',
   'spriteSheet.hint':
     'Elige el tamaño de celda o el número de columnas y filas para convertir cada celda en un fotograma, o importa como una sola imagen.',

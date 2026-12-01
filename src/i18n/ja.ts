@@ -827,6 +827,10 @@ export const ja: Record<MessageKey, string> = {
   'toast.layerPasted': 'レイヤーを貼り付けました。',
   'toast.layersPasted': '{count}個のレイヤーを貼り付けました。',
   'toast.pixelsRecovered': 'ピクセルを復元しました（{w} × {h}、{scale}倍に拡大された画像から）。',
+  'spriteSheet.fromJsonButton': 'JSONファイルからフレーム…',
+  'spriteSheet.fromJson': '{name}から{count}フレーム、それぞれの長さつき · {w} × {h} px',
+  'spriteSheet.useGrid': 'グリッドで分ける',
+  'spriteSheet.jsonUnreadable': 'このJSONはこの画像のフレームを表していません。',
   'spriteSheet.title': 'スプライトシートを読み込む',
   'spriteSheet.hint':
     'セルのサイズまたは列数と行数を指定して各セルをフレームに変換するか、1枚の画像として読み込みます。',

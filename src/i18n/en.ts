@@ -823,6 +823,10 @@ export const en = {
   'toast.layerPasted': 'Layer pasted.',
   'toast.layersPasted': '{count} layers pasted.',
   'toast.pixelsRecovered': 'Pixels recovered: {w} × {h}, from an image scaled up ×{scale}.',
+  'spriteSheet.fromJsonButton': 'Frames from a JSON file…',
+  'spriteSheet.fromJson': '{count} frames from {name}, with their durations · {w} × {h} px',
+  'spriteSheet.useGrid': 'Use the grid instead',
+  'spriteSheet.jsonUnreadable': 'This JSON doesn’t describe frames on this picture.',
   'spriteSheet.title': 'Import sprite sheet',
   'spriteSheet.hint':
     'Pick the cell size or number of columns and rows to turn each cell into a frame, or import as a single image.',

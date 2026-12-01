@@ -831,6 +831,10 @@ export const uk: Record<MessageKey, string> = {
   'toast.layerPasted': 'Шар вставлено.',
   'toast.layersPasted': 'Вставлено шарів: {count}.',
   'toast.pixelsRecovered': 'Пікселі відновлено: {w} × {h}, зі зображення, збільшеного у {scale} разів.',
+  'spriteSheet.fromJsonButton': 'Кадри з файлу JSON…',
+  'spriteSheet.fromJson': '{count} кадрів із {name}, з їхньою тривалістю · {w} × {h} px',
+  'spriteSheet.useGrid': 'Розрізати сіткою',
+  'spriteSheet.jsonUnreadable': 'Цей JSON не описує кадрів на цьому зображенні.',
   'spriteSheet.title': 'Імпортувати спрайт-лист',
   'spriteSheet.hint':
     'Виберіть розмір клітинки або кількість стовпців і рядків, щоб перетворити кожну клітинку на кадр, або імпортуйте як одне зображення.',
