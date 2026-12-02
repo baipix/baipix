@@ -1711,7 +1711,8 @@ body.is-dragging-swatch * {
 }
 .menu {
   position: fixed;
-  z-index: 60;
+  /* Above the first-launch tour's ring and bubble (66, 67): a menu opened is what's being used. */
+  z-index: 68;
   min-width: 220px;
   /* Long menus (the palettes) scroll instead of leaving the window: what shows of it on a phone,
      where the browser's bars take part of the height (dvh). */
