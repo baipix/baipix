@@ -88,6 +88,7 @@ export const SHORTCUT_GROUPS: { title: MessageKey; items: [MessageKey, string][]
       ['menu.tile', 'Shift+T'],
       ['shortcuts.mirror', 'Shift+X / Shift+Y'],
       ['menu.preview', 'Shift+P'],
+      ['menu.grayscale', 'Shift+B'],
       ['menu.hideUi', 'Tab / @'],
       ['panel.fold', 'Ctrl+Shift+\\'],
       ['menu.commandPalette', 'Ctrl+K'],

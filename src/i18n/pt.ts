@@ -231,6 +231,7 @@ export const pt: Record<MessageKey, string> = {
   'theme.dark': 'Tema escuro',
   'menu.grid': 'Grade de pixels',
   'menu.tile': 'Pré-visualização de blocos repetidos',
+  'menu.grayscale': 'Escala de cinzentos',
   'menu.stylusMode': 'Modo de caneta',
   'menu.hideUi': 'Ocultar a interface',
   'menu.shortcuts': 'Atalhos de teclado',

@@ -230,6 +230,7 @@ export const es: Record<MessageKey, string> = {
   'theme.dark': 'Tema oscuro',
   'menu.grid': 'Cuadrícula de píxeles',
   'menu.tile': 'Mosaico',
+  'menu.grayscale': 'Escala de grises',
   'menu.stylusMode': 'Modo de lápiz óptico',
   'menu.hideUi': 'Ocultar la interfaz',
   'menu.shortcuts': 'Atajos de teclado',

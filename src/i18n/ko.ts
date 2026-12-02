@@ -259,6 +259,7 @@ export const ko: Record<MessageKey, string> = {
 
   'menu.grid': '픽셀 그리드',
   'menu.tile': '타일 미리보기',
+  'menu.grayscale': '회색조',
   'menu.stylusMode': '스타일러스 모드',
   'menu.hideUi': '인터페이스 숨기기',
   'menu.shortcuts': '키보드 단축키',

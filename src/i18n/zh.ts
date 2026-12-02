@@ -226,6 +226,7 @@ export const zh: Record<MessageKey, string> = {
   'theme.dark': '深色主题',
   'menu.grid': '像素网格',
   'menu.tile': '平铺预览',
+  'menu.grayscale': '灰度',
   'menu.stylusMode': '触控笔模式',
   'menu.hideUi': '隐藏界面',
   'menu.shortcuts': '键盘快捷键',

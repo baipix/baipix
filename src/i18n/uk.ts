@@ -230,6 +230,7 @@ export const uk: Record<MessageKey, string> = {
   'theme.dark': 'Темна тема',
   'menu.grid': 'Піксельна сітка',
   'menu.tile': 'Перегляд мозаїки',
+  'menu.grayscale': 'Відтінки сірого',
   'menu.stylusMode': 'Режим стилуса',
   'menu.hideUi': 'Приховати інтерфейс',
   'menu.shortcuts': 'Комбінації клавіш',

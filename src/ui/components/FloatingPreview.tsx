@@ -39,6 +39,7 @@ export function FloatingPreview() {
 }
 
 function Window({ preview }: { preview: PreviewWindow }) {
+  const grayscale = uiStore.use((s) => s.grayscale);
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState('');
@@ -393,7 +394,7 @@ function PreviewCanvas({
   };
 
   return (
-    <div className="preview floating-preview-body">
+    <div className={`preview floating-preview-body${grayscale ? ' is-grayscale' : ''}`}>
       <canvas
         ref={ref}
         className={zoom !== null ? 'is-pannable' : undefined}

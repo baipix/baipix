@@ -1106,6 +1106,10 @@ body.is-resizing * {
     crosshair;
   touch-action: none;
 }
+/* View › Grayscale: the drawing in perceived lightness (the browser's luma), the pixels untouched. */
+.is-grayscale {
+  filter: grayscale(1);
+}
 /* Move tool: the system's arrow. The layer it would take is outlined on the canvas instead. */
 .canvas-wrap[data-tool='move'] .canvas {
   cursor: default;
