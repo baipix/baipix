@@ -39,7 +39,6 @@ export function FloatingPreview() {
 }
 
 function Window({ preview }: { preview: PreviewWindow }) {
-  const grayscale = uiStore.use((s) => s.grayscale);
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState('');
@@ -184,6 +183,7 @@ function PreviewCanvas({
   onFit: () => void;
   onZoom: (zoom: number | null, center: Point | null) => void;
 }) {
+  const grayscale = uiStore.use((s) => s.grayscale);
   const t = useT();
   const editor = useEditor();
   const ref = useRef<HTMLCanvasElement>(null);
