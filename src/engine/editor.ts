@@ -72,6 +72,7 @@ import {
   reverseFrames,
   normalizeFrames,
   onEachFrame,
+  scaleDurations,
   setCels,
   setDuration,
   showFrame,
@@ -2238,6 +2239,12 @@ export class Editor {
   setFrameDuration(ms: number, frames?: number[]): void {
     if (this.framesLocked || !this.doc.frames) return;
     this.edit((doc) => setDuration(doc, ms, frames));
+  }
+
+  /** Scales frames' durations proportionally by `factor`, preserving their relative rhythm. */
+  scaleFrameDurations(factor: number, frames?: number[]): void {
+    if (this.framesLocked || !this.doc.frames || !Number.isFinite(factor) || factor <= 0) return;
+    this.edit((doc) => scaleDurations(doc, factor, frames));
   }
 
   /**

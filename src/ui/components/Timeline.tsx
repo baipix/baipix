@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { alpha } from '../../engine/color';
 import { flattenFrame } from '../../engine/composite';
-import { activeFrame, celOf, DURATION, frameCount, ONION } from '../../engine/frames';
+import { activeFrame, celOf, DURATION, frameCount, ONION, totalDuration } from '../../engine/frames';
 import { useT } from '../../i18n';
 import { useEditor, useEditorState } from '../EditorContext';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -158,6 +158,17 @@ export function Timeline() {
         shortcut: 'Alt+B',
         onSelect: () => editor.addFrame(true),
       },
+      ...(many
+        ? [
+            {
+              label: t('timeline.duration'),
+              items: [0.5, 2].map((factor) => ({
+                label: `${factor}×`,
+                onSelect: () => editor.scaleFrameDurations(factor, selected),
+              })),
+            },
+          ]
+        : []),
       {
         label: many ? t('timeline.copyFrames', { n: selected.length }) : t('timeline.copy'),
         icon: 'duplicate',
@@ -310,6 +321,8 @@ export function Timeline() {
         />
         <span className="timeline-count">
           {shown + 1} / {count}
+          {count > 1 &&
+            ` · ${selected.length > 1 ? `${totalDuration(doc, selected)} / ` : ''}${totalDuration(doc)} ms`}
         </span>
         {duration !== undefined && (
           <div className="timeline-duration">
