@@ -6,7 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
-- View › Grayscale, Shift+B: the canvas and the preview window in grayscale, by perceived lightness, to check whether the foreground stands out and two colors are too close in brightness. The pixels themselves are not changed.
+- View › Grayscale, Shift+B: the canvas and the preview window in grayscale, by perceived lightness, to check whether the foreground stands out and two colors are too close in brightness. The pixels themselves are not changed. ([#945](https://github.com/baipix/baipix/pull/945))
 - Outline as you paint, in the pencil's … menu: the stroke gets a 1-pixel outline as it goes, in the next darker color of its ramp in the palette, and covers its own outline where it comes back over it. A clean outline without drawing it by hand, handy with a finger or a pen. ([#944](https://github.com/baipix/baipix/pull/944))
 - Mix, in the pencil's options: each pass mixes the color into the pixels under the brush by a strength, and lands on the closest color of the palette on the way, so going over again blends a step further without leaving the palette. With a pen, pressure sets how much it mixes. ([#943](https://github.com/baipix/baipix/pull/943))
 - Import a sprite sheet with its JSON (Aseprite, TexturePacker, or Baipix's own export): pick both files, or the JSON from the dialog, and each frame is cut where the JSON says and keeps its own duration, instead of one for all. ([#935](https://github.com/baipix/baipix/pull/935))
@@ -17,6 +17,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 - With a pen and Dithering on, the pencil's pressure sets how much of the pattern it lays: a light touch puts down 1 pixel in 4, pressing harder fills it in, up to solid, at the brush's full size. ([#924](https://github.com/baipix/baipix/pull/924))
 - Perfect angles, in the Line tool's options: every line snaps to the clean pixel art slopes, as with Shift, which then draws a free line. Handy on a tablet without a keyboard. ([#922](https://github.com/baipix/baipix/pull/922))
 - Several drawings at once, in Drawings and in Trash: tick them (or Cmd/Ctrl-click, Shift-click for a range, Select on a phone), then delete, restore or delete them for good in one go, with one Undo for the whole batch. ([#909](https://github.com/baipix/baipix/pull/909))
+- [@jay23606](https://github.com/jay23606) for View › Grayscale, to check the values of a drawing. ([#945](https://github.com/baipix/baipix/pull/945))
 - Stylus pressure: with a pen that senses pressure, pressing harder draws bigger, from 1 pixel up to the size picked, with the pencil, the eraser, Shade, Lighten and Blur, and sprays denser with the spray. It is off to start with, and shows in the tool's options once the pen has sent a pressure; Pressure response sets how fast it grows. ([#873](https://github.com/baipix/baipix/pull/873))
 - Stylus mode: with a pen (Apple Pencil, S Pen), the pen draws and fingers pan and zoom, so a palm or a finger no longer leaves marks. It turns on by itself the first time a pen comes near, and View › Stylus mode turns it off to draw with a finger. ([#871](https://github.com/baipix/baipix/pull/871))
 - The editor in Simplified Chinese (View › Language › 中文 (简体)). ([#774](https://github.com/baipix/baipix/pull/774))
