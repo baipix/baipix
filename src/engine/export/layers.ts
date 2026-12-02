@@ -1,7 +1,7 @@
 import { flatten } from '../composite';
 import type { Layer, PixelDoc } from '../document';
 import { isShown } from '../groups';
-import { composeSpriteSheet } from './spriteSheet';
+import { composeSpriteSheet, type SpriteSheetLayoutOptions } from './spriteSheet';
 
 /** Layers eligible for export, in the document's bottom-to-top order. */
 export function exportableLayers(doc: PixelDoc): Layer[] {
@@ -13,12 +13,14 @@ export function layerSpriteSheet(
   doc: PixelDoc,
   layers = exportableLayers(doc),
   columns: number | null = null,
+  options: SpriteSheetLayoutOptions = {},
 ) {
   const sheet = composeSpriteSheet(
     layers.map((layer) => flatten(doc, { onlyLayer: layer })),
     doc.width,
     doc.height,
     columns,
+    options,
   );
 
   return {
@@ -49,6 +51,7 @@ export function spriteSheetJson(
   sheet: Size,
   version: string,
   durations?: number[],
+  options: Pick<SpriteSheetLayoutOptions, 'spacing' | 'padding'> = {},
 ): string {
   if (durations !== undefined && names.length !== durations.length) {
     throw new RangeError('Every item must have a corresponding duration.');
@@ -58,11 +61,14 @@ export function spriteSheetJson(
     throw new RangeError('Columns must be between 1 and the number of frames.');
   }
 
+  const spacing = options.spacing ?? 0;
+  const padding = options.padding ?? 0;
+
   const frames = Object.fromEntries(
     names.map((name, index) => {
       const frame = {
-        x: (index % columns) * (cell.width + gap),
-        y: Math.floor(index / columns) * (cell.height + gap),
+        x: padding + (index % columns) * (cell.width + gap + spacing),
+        y: padding + Math.floor(index / columns) * (cell.height + gap + spacing),
         w: cell.width,
         h: cell.height,
       };
