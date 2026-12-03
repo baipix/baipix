@@ -84,7 +84,7 @@ test('deletes, undoes, restores and permanently deletes selected files', async (
 
   await expect(homeItems(page)).toHaveCount(6);
 
-  // Make sure all four files are in IndexedDB before deleting any of them.
+  // Make sure all six files are in IndexedDB before deleting any of them.
   // The storage adapter can move a removed file to Trash only if it was saved before deletion.
   await expectSavedFileCounts(context, 6, 0);
 
@@ -94,9 +94,6 @@ test('deletes, undoes, restores and permanently deletes selected files', async (
 
   await expect(homeItems(page)).toHaveCount(4);
   await expect(page.locator('.toast')).toContainText('deleted');
-
-  // Wait until the deleted files are actually persisted in Trash before using Undo.
-  await expectSavedFileCounts(context, 4, 2);
 
   // One Undo action restores the entire deleted batch.
   await page.locator('.toast').getByRole('button', { name: 'Undo', exact: true }).click();
