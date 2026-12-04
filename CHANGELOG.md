@@ -5,6 +5,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 ## [Unreleased]
 
 ### Added
+- Sprite sheet exports have cell spacing, outer padding, and power-of-two PNG sizing, with matching preview dimensions and JSON rectangles. ([#948](https://github.com/baipix/baipix/pull/948))
 
 - Outline as you paint, in the pencil's … menu: the stroke gets a 1-pixel outline as it goes, in the next darker color of its ramp in the palette, and covers its own outline where it comes back over it. A clean outline without drawing it by hand, handy with a finger or a pen. ([#944](https://github.com/baipix/baipix/pull/944))
 - Mix, in the pencil's options: each pass mixes the color into the pixels under the brush by a strength, and lands on the closest color of the palette on the way, so going over again blends a step further without leaving the palette. With a pen, pressure sets how much it mixes. ([#943](https://github.com/baipix/baipix/pull/943))

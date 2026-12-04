@@ -622,6 +622,9 @@ export const fr: Record<MessageKey, string> = {
   'export.layers': 'Calques + planche de sprites (ZIP)',
   'export.frames': 'Images + planche de sprites (ZIP)',
   'export.columns': 'Colonnes',
+  'export.sheetSpacing': 'Espacement des cellules',
+  'export.sheetPadding': 'Marge extérieure',
+  'export.sheetPowerOfTwo': 'Taille en puissance de deux',
   'export.layersHint':
     'Un ZIP contenant un PNG par calque visible et une planche de sprites avec les calques en grille, autant par ligne que de colonnes, et son JSON pour les moteurs de jeu. Utilise la taille des pixels et l’espacement actuels.',
   'export.framesHint':

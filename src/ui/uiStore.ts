@@ -96,6 +96,9 @@ export interface UiState {
   exportTileDrop: boolean;
   /** Sprite sheet export: how many layers or frames go on a row, all of them when null. */
   exportSheetColumns: number | null;
+  exportSheetSpacing: number;
+  exportSheetPadding: number;
+  exportSheetPowerOfTwo: boolean;
   /** Export every board of the file at once, in a .zip. */
   exportAllBoards: boolean;
   /** Ids of the collapsed panel sections. */
@@ -146,6 +149,9 @@ export const uiStore = createStore<UiState>({
   exportTileHeight: 16,
   exportTileDrop: true,
   exportSheetColumns: null,
+  exportSheetSpacing: 0,
+  exportSheetPadding: 0,
+  exportSheetPowerOfTwo: false,
   exportAllBoards: false,
   collapsed: [],
   foldedBoard: null,

@@ -1,4 +1,4 @@
-import { alpha, toHex, type Color } from '../engine/color';
+import { alpha, toCss, toHex, type Color } from '../engine/color';
 import { flatten, flattenFrame } from '../engine/composite';
 import {
   createDocument,
@@ -32,7 +32,7 @@ import { MAX_EXPORT_SIZE, renderGeometry, toLayeredSvg, toSvg } from '../engine/
 import { frameSpriteSheet } from '../engine/export/frames';
 import { cutTiles, tiledMap, tiledTileset } from '../engine/export/tileset';
 import { exportableLayers, layerSpriteSheet, spriteSheetJson } from '../engine/export/layers';
-import { spriteSheetGrid } from '../engine/export/spriteSheet';
+import { spriteSheetGrid, spriteSheetOutputSize } from '../engine/export/spriteSheet';
 import { parsePaletteFile, toGpl, toHexList } from '../engine/palette';
 import { t, type MessageKey } from '../i18n';
 import { copyHtmlAndPng, copyPng, copyText } from '../io/clipboard';
@@ -42,7 +42,7 @@ import { pickFile, pickFiles } from '../io/pickFile';
 import { parseSheetJson, sliceSheetFrames } from '../engine/import/sheetJson';
 import { referenceFromFile } from '../io/reference';
 import { zip } from '../io/zip';
-import { canvasToBlob, renderToCanvas } from '../io/png';
+import { canvasToBlob, padCanvas, renderToCanvas } from '../io/png';
 import { encodeGif } from '../io/gif';
 import { decodeGif } from '../io/gifDecode';
 import { FILE_EXTENSION, fileFromJson, fileToJson } from '../storage/fileFormat';
@@ -243,12 +243,17 @@ export function createActions(editor: Editor) {
     onlyLayer?: PixelDoc['layers'][number],
     quiet = false,
   ): Promise<{ name: string; data: Uint8Array }[] | null> {
-    const grid = spriteSheetGrid(frameCount(d), columns, d.width, d.height);
+    const { exportSheetSpacing: spacing, exportSheetPadding: padding, exportSheetPowerOfTwo } =
+      uiStore.get();
+    const layout = { spacing, padding };
+    const grid = spriteSheetGrid(frameCount(d), columns, d.width, d.height, layout);
 
     const sheetGeometry = renderGeometry(grid.width, grid.height, d.render.pixelSize, d.render.gap);
 
+    const outputSize = spriteSheetOutputSize(sheetGeometry.width, sheetGeometry.height, exportSheetPowerOfTwo);
+
     // Check the final dimensions before allocating the combined pixel buffer.
-    if (sheetGeometry.width > MAX_EXPORT_SIZE || sheetGeometry.height > MAX_EXPORT_SIZE) {
+    if (outputSize.width > MAX_EXPORT_SIZE || outputSize.height > MAX_EXPORT_SIZE) {
       toast(t('toast.exportTooLarge', { size: MAX_EXPORT_SIZE }));
       return null;
     }
@@ -258,6 +263,7 @@ export function createActions(editor: Editor) {
     }
 
     const sheet = frameSpriteSheet(d, grid.columns, {
+      ...layout,
       includeBackground: withBackground && !onlyLayer,
       ...(onlyLayer && { onlyLayer }),
     });
@@ -268,9 +274,28 @@ export function createActions(editor: Editor) {
     // Fill the gaps between pixels with it as well.
     const background = withBackground && !onlyLayer && sheetGeometry.gap > 0 ? d.background : 0;
 
-    const canvas = renderToCanvas(sheet.pixels, sheet.width, sheet.height, sheetGeometry, background);
-
-    const blob = await canvasToBlob(canvas);
+    const hasMargins = spacing > 0 || padding > 0 || exportSheetPowerOfTwo;
+    const canvas = renderToCanvas(
+      sheet.pixels,
+      sheet.width,
+      sheet.height,
+      sheetGeometry,
+      hasMargins ? 0 : background,
+    );
+    if (hasMargins && alpha(background)) {
+      // Fill pixel gaps within frames, not the transparent margins between them.
+      const ctx = canvas.getContext('2d')!;
+      const stride = sheetGeometry.pixelSize + sheetGeometry.gap;
+      ctx.globalCompositeOperation = 'destination-over';
+      ctx.fillStyle = toCss(background);
+      for (let i = 0; i < sheet.durations.length; i++) {
+        const x = (padding + (i % grid.columns) * (d.width + spacing)) * stride;
+        const y = (padding + Math.floor(i / grid.columns) * (d.height + spacing)) * stride;
+        ctx.fillRect(x, y, cellGeometry.width, cellGeometry.height);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    const blob = await canvasToBlob(padCanvas(canvas, outputSize.width, outputSize.height));
 
     const frameNames = sheet.durations.map((_, index) => `frame-${String(index + 1).padStart(4, '0')}.png`);
 
@@ -280,9 +305,10 @@ export function createActions(editor: Editor) {
       grid.columns,
       cellGeometry,
       sheetGeometry.gap,
-      sheetGeometry,
+      outputSize,
       __APP_VERSION__,
       sheet.durations,
+      { ...layout, pixelSize: sheetGeometry.pixelSize },
     );
 
     return [
@@ -703,17 +729,22 @@ export function createActions(editor: Editor) {
       }
 
       const columns = uiStore.get().exportSheetColumns;
-      const grid = spriteSheetGrid(layers.length, columns, d.width, d.height);
+      const { exportSheetSpacing: spacing, exportSheetPadding: padding, exportSheetPowerOfTwo } =
+        uiStore.get();
+      const layout = { spacing, padding };
+      const grid = spriteSheetGrid(layers.length, columns, d.width, d.height, layout);
       const sheetGeometry = renderGeometry(grid.width, grid.height, d.render.pixelSize, d.render.gap);
+
+      const outputSize = spriteSheetOutputSize(sheetGeometry.width, sheetGeometry.height, exportSheetPowerOfTwo);
 
       // renderGeometry stops shrinking at 1×, so the sheet may still exceed the limit.
       // Check dimensions before allocating layer pixel buffers or the combined sprite sheet.
-      if (sheetGeometry.width > MAX_EXPORT_SIZE || sheetGeometry.height > MAX_EXPORT_SIZE) {
+      if (outputSize.width > MAX_EXPORT_SIZE || outputSize.height > MAX_EXPORT_SIZE) {
         toast(t('toast.exportTooLarge', { size: MAX_EXPORT_SIZE }));
         return;
       }
 
-      const sheet = layerSpriteSheet(d, layers, columns);
+      const sheet = layerSpriteSheet(d, layers, columns, layout);
       const layerGeometry = renderGeometry(d.width, d.height, sheetGeometry.pixelSize, sheetGeometry.gap);
 
       if (sheetGeometry.pixelSize !== d.render.pixelSize)
@@ -755,7 +786,7 @@ export function createActions(editor: Editor) {
       }
 
       const sheetCanvas = renderToCanvas(sheet.pixels, sheet.width, sheet.height, sheetGeometry);
-      const sheetBlob = await canvasToBlob(sheetCanvas);
+      const sheetBlob = await canvasToBlob(padCanvas(sheetCanvas, outputSize.width, outputSize.height));
 
       files.push({
         name: sheetName,
@@ -767,8 +798,10 @@ export function createActions(editor: Editor) {
         grid.columns,
         layerGeometry,
         sheetGeometry.gap,
-        sheetGeometry,
+        outputSize,
         __APP_VERSION__,
+        undefined,
+        { ...layout, pixelSize: sheetGeometry.pixelSize },
       );
       files.push({ name: jsonName, data: new TextEncoder().encode(json) });
 
