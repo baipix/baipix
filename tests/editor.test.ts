@@ -7,6 +7,8 @@ import { outlinePixels } from '../src/engine/outline';
 import { documentFromJson, documentToJson } from '../src/storage/fileFormat';
 
 const RED = pack(255, 0, 0);
+const BLUE = pack(0, 0, 255);
+
 const drag = (e: Editor, pts: [number, number][], secondary = false) => {
   e.beginStroke({ x: pts[0][0], y: pts[0][1] }, secondary, { shift: false });
   for (const [x, y] of pts.slice(1)) e.moveStroke({ x, y }, { shift: false });
@@ -14,6 +16,43 @@ const drag = (e: Editor, pts: [number, number][], secondary = false) => {
 };
 const layer = (e: Editor) => e.getState().doc.layers[e.getState().doc.activeLayer].pixels;
 const painted = (e: Editor) => [...layer(e)].filter(Boolean).length;
+
+const DITHER_CASES = [
+  {
+    pattern: 'hatching',
+    rows: ['1000', '0101', '0010', '0101'],
+  },
+  {
+    pattern: 'bricks',
+    rows: ['1111', '1000', '1000', '1111', '0010', '0010'],
+  },
+] as const;
+
+type DitherTestPattern = (typeof DITHER_CASES)[number]['pattern'];
+
+const configureDither = (e: Editor, pattern: DitherTestPattern) => {
+  e.setColor('primary', RED);
+  e.setColor('secondary', BLUE);
+  e.setOption('dither', true);
+  e.setOption('ditherPattern', pattern);
+};
+
+const createDitherEditor = (pattern: DitherTestPattern) => {
+  const e = new Editor();
+  configureDither(e, pattern);
+  return e;
+};
+
+const expectDitherTile = (e: Editor, rows: readonly string[], x0 = 0, y0 = 0) => {
+  const width = e.getState().doc.width;
+  const pixels = layer(e);
+
+  for (let y = 0; y < rows.length; y++) {
+    for (let x = 0; x < rows[y].length; x++) {
+      expect(pixels[(y0 + y) * width + x0 + x]).toBe(rows[y][x] === '1' ? BLUE : RED);
+    }
+  }
+};
 
 describe('Editor', () => {
   it('draws with the pencil and undoes/redoes', () => {
@@ -427,6 +466,133 @@ describe('Editor', () => {
     ]);
     expect(e.getState().options.lassoFill).toBe(false);
     expect(painted(e)).toBe(81);
+  });
+
+  it.each(DITHER_CASES)('paints the $pattern pattern with Pencil', ({ pattern, rows }) => {
+    const e = createDitherEditor(pattern);
+
+    e.setOption('size', 4);
+    drag(e, [[1, 1]]);
+
+    expectDitherTile(e, rows.slice(0, 4));
+  });
+
+  it.each(DITHER_CASES)('fills with the $pattern pattern using Bucket', ({ pattern, rows }) => {
+    const e = createDitherEditor(pattern);
+
+    e.setTool('bucket');
+    drag(e, [[0, 0]]);
+
+    expectDitherTile(e, rows);
+  });
+
+  it.each(DITHER_CASES)('fills a Lasso shape with the $pattern pattern', ({ pattern, rows }) => {
+    const e = createDitherEditor(pattern);
+
+    e.setTool('lassoFill');
+    drag(e, [
+      [4, 4],
+      [20, 4],
+      [20, 20],
+      [4, 20],
+      [4, 5],
+    ]);
+
+    // Both patterns start a new cycle at coordinates (8, 12).
+    expectDitherTile(e, rows, 8, 12);
+  });
+
+  it.each(DITHER_CASES)('uses the $pattern pattern with a custom brush stencil', ({ pattern, rows }) => {
+    const e = new Editor();
+
+    // Create a solid 4×4 brush from the selection.
+    e.setColor('primary', RED);
+    e.setOption('size', 4);
+    drag(e, [[1, 1]]);
+
+    e.setTool('select');
+    drag(e, [
+      [0, 0],
+      [3, 3],
+    ]);
+
+    expect(e.brushFromSelection()).toBe(true);
+    e.deselect();
+
+    // We use the brush as a stencil.
+    configureDither(e, pattern);
+    e.setOption('brushOwnColors', false);
+
+    drag(e, [[9, 13]]);
+
+    expectDitherTile(e, rows.slice(0, 4), 8, 12);
+  });
+
+  it.each(DITHER_CASES)(
+    'preserves the source color when mirroring the $pattern pattern',
+    ({ pattern, rows }) => {
+      const e = createDitherEditor(pattern);
+
+      e.setMirrorAxis('x', 16);
+      e.setView('mirrorX', true);
+
+      drag(e, [[3, 1]]);
+
+      const sourceColor = rows[1][3] === '1' ? BLUE : RED;
+
+      // The mirrored pixel's x-coordinate is 28.
+      // It has a different pattern phase, but its color must come from the source.
+      const mirroredCoordinateColor = rows[1][0] === '1' ? BLUE : RED;
+
+      expect(mirroredCoordinateColor).not.toBe(sourceColor);
+      expect(layer(e)[1 * 32 + 3]).toBe(sourceColor);
+      expect(layer(e)[1 * 32 + 28]).toBe(sourceColor);
+    },
+  );
+
+  it.each(DITHER_CASES)(
+    'keeps Bayer pressure dithering with the $pattern pattern selected',
+    ({ pattern }) => {
+      const e = createDitherEditor(pattern);
+
+      e.setOption('size', 4);
+      e.setOption('pressureEnabled', true);
+
+      e.beginStroke({ x: 1, y: 1 }, false, { shift: false }, undefined, { value: 0, active: true });
+      e.endStroke();
+
+      const pixels = layer(e);
+
+      // Minimum pressure paints 4 out of 16 pixels using a Bayer matrix.
+      expect(pixels.filter((c) => c === RED)).toHaveLength(4);
+      // The secondary color is not used in pressure dithering.
+      expect(pixels).not.toContain(BLUE);
+    },
+  );
+
+  it.each(DITHER_CASES)('wraps a $pattern stroke in tile preview', ({ pattern }) => {
+    const e = new Editor();
+    e.newFile(5, 4);
+    configureDither(e, pattern);
+
+    e.setOption('size', 1);
+    e.setView('tile', true);
+
+    // Draw beyond the right edge of the canvas.
+    drag(e, [
+      [4, 1],
+      [6, 1],
+    ]);
+
+    const pixels = layer(e);
+
+    // Pixels are written at x=4, x=0, and x=1.
+    expect(pixels[1 * 5 + 4]).not.toBe(0);
+    expect(pixels[1 * 5]).not.toBe(0);
+    expect(pixels[1 * 5 + 1]).not.toBe(0);
+
+    expect(pixels[1 * 5 + 2]).toBe(0);
+    expect(painted(e)).toBe(3);
   });
 
   it('resizes the active layer or the selection by its handles', () => {

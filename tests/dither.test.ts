@@ -22,6 +22,8 @@ describe('dithering patterns', () => {
     expect(share('linesH')).toBe(1 / 2);
     expect(share('linesV')).toBe(1 / 2);
     expect(share('diagonal')).toBeCloseTo(1 / 3, 1);
+    expect(share('hatching')).toBe(3 / 8);
+    expect(share('bricks')).toBe(1 / 2);
     expect(DITHER_PATTERNS).toHaveLength(8);
   });
 
@@ -58,5 +60,25 @@ describe('dithering patterns', () => {
     expect(tile(pattern, 4, 6, -4, -6)).toEqual(tile(pattern, 4, 6));
     expect(tile(pattern, 4, 6, 4, 6)).toEqual(tile(pattern, 4, 6));
     expect(tile(pattern, 4, 3)).not.toEqual(tile(pattern, 4, 3, 0, 3));
+  });
+
+  it('repeats new patterns independently along both axes', () => {
+    const patterns = [
+      { pattern: 'hatching', periodX: 4, periodY: 4 },
+      { pattern: 'bricks', periodX: 4, periodY: 6 },
+    ] as const;
+
+    for (const { pattern, periodX, periodY } of patterns) {
+      for (let y = -8; y <= 8; y++) {
+        for (let x = -8; x <= 8; x++) {
+          const expected = ditherSecond(pattern, x, y);
+
+          expect(ditherSecond(pattern, x + periodX, y)).toBe(expected);
+          expect(ditherSecond(pattern, x - periodX, y)).toBe(expected);
+          expect(ditherSecond(pattern, x, y + periodY)).toBe(expected);
+          expect(ditherSecond(pattern, x, y - periodY)).toBe(expected);
+        }
+      }
+    }
   });
 });
