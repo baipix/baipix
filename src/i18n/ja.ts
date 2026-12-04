@@ -230,6 +230,7 @@ export const ja: Record<MessageKey, string> = {
   'theme.dark': 'ダークテーマ',
   'menu.grid': 'ピクセルグリッド',
   'menu.tile': 'タイルプレビュー',
+  'menu.grayscale': 'グレースケール',
   'menu.stylusMode': 'スタイラスモード',
   'menu.hideUi': 'インターフェースを隠す',
   'menu.shortcuts': 'キーボードショートカット',

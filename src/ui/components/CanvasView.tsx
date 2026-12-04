@@ -95,6 +95,7 @@ export function CanvasView() {
   const editor = useEditor();
   const actions = useActions();
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const grayscale = uiStore.use((s) => s.grayscale);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [dropping, setDropping] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -1908,7 +1909,7 @@ export function CanvasView() {
         }
       }}
     >
-      <canvas ref={canvasRef} className="canvas" />
+      <canvas ref={canvasRef} className={grayscale ? 'canvas is-grayscale' : 'canvas'} />
       {/* A file with no board: a word in the middle, and a button to make one. */}
       {noBoard && (
         <div className="no-board">

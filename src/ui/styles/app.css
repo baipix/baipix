@@ -1106,6 +1106,10 @@ body.is-resizing * {
     crosshair;
   touch-action: none;
 }
+/* View › Grayscale: the drawing in perceived lightness (the browser's luma), the pixels untouched. */
+.is-grayscale {
+  filter: grayscale(1);
+}
 /* Move tool: the system's arrow. The layer it would take is outlined on the canvas instead. */
 .canvas-wrap[data-tool='move'] .canvas {
   cursor: default;
@@ -1711,7 +1715,8 @@ body.is-dragging-swatch * {
 }
 .menu {
   position: fixed;
-  z-index: 60;
+  /* Above the first-launch tour's ring and bubble (66, 67): a menu opened is what's being used. */
+  z-index: 68;
   min-width: 220px;
   /* Long menus (the palettes) scroll instead of leaving the window: what shows of it on a phone,
      where the browser's bars take part of the height (dvh). */

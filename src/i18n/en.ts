@@ -229,6 +229,7 @@ export const en = {
   'theme.dark': 'Dark theme',
   'menu.grid': 'Pixel grid',
   'menu.tile': 'Tile preview',
+  'menu.grayscale': 'Grayscale',
   'menu.stylusMode': 'Stylus mode',
   'menu.hideUi': 'Hide the interface',
   'menu.shortcuts': 'Keyboard shortcuts',

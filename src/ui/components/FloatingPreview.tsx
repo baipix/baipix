@@ -183,6 +183,7 @@ function PreviewCanvas({
   onFit: () => void;
   onZoom: (zoom: number | null, center: Point | null) => void;
 }) {
+  const grayscale = uiStore.use((s) => s.grayscale);
   const t = useT();
   const editor = useEditor();
   const ref = useRef<HTMLCanvasElement>(null);
@@ -393,7 +394,7 @@ function PreviewCanvas({
   };
 
   return (
-    <div className="preview floating-preview-body">
+    <div className={`preview floating-preview-body${grayscale ? ' is-grayscale' : ''}`}>
       <canvas
         ref={ref}
         className={zoom !== null ? 'is-pannable' : undefined}
