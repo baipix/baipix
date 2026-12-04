@@ -346,6 +346,8 @@ export const it: Record<MessageKey, string> = {
   'dither.linesH': 'Dithering: linee orizzontali',
   'dither.linesV': 'Dithering: linee verticali',
   'dither.diagonal': 'Dithering: diagonali',
+  'dither.hatching': 'Dithering: tratteggio incrociato',
+  'dither.bricks': 'Dithering: mattoni',
   'options.lassoFillMenu': 'Riempi la forma alla fine del tratto',
   'options.outlinePaintMenu': 'Contorna mentre dipingi, con una tinta più scura',
   'options.blendMenu': 'Fondi i colori semitrasparenti',

@@ -346,6 +346,8 @@ export const fr: Record<MessageKey, string> = {
   'dither.linesH': 'Tramage : lignes horizontales',
   'dither.linesV': 'Tramage : lignes verticales',
   'dither.diagonal': 'Tramage : diagonales',
+  'dither.hatching': 'Tramage : hachures croisées',
+  'dither.bricks': 'Tramage : briques',
   'options.lassoFillMenu': 'Remplir la forme à la fin du trait',
   'options.outlinePaintMenu': 'Contourer en peignant, d’une teinte plus sombre',
   'options.blendMenu': 'Mélanger les couleurs semi-transparentes',

@@ -342,6 +342,8 @@ export const zh: Record<MessageKey, string> = {
   'dither.linesH': '抖动：水平线',
   'dither.linesV': '抖动：垂直线',
   'dither.diagonal': '抖动：斜线',
+  'dither.hatching': '抖动：交叉影线',
+  'dither.bricks': '抖动：砖块',
   'options.lassoFillMenu': '描边结束时填充形状',
   'options.outlinePaintMenu': '边画边描边，用更深的颜色',
   'options.blendMenu': '混合半透明颜色',
