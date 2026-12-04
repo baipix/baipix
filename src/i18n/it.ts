@@ -355,6 +355,13 @@ export const it: Record<MessageKey, string> = {
   'brush.fromSelection': 'Crea un pennello dalla selezione',
   'brush.ownColors': 'Dipingi con i colori del pennello',
   'brush.delete': 'Elimina {name}',
+  'stamp.menu': 'Timbri naturali',
+  'stamp.none': 'Nessun timbro naturale',
+  'stamp.grass': 'Erba',
+  'stamp.leaves': 'Foglie',
+  'stamp.stones': 'Pietre',
+  'stamp.clouds': 'Nuvole',
+  'stamp.densityHint': 'Una densità maggiore avvicina i timbri.',
   'options.stabilizer': 'Stabilizzatore',
   'options.stabilizerHint':
     'Ammorbidisce i tratti tremolanti: la linea segue il puntatore all’estremità di un filo lungo questo numero di pixel. 0 lo disattiva. Trascina per regolare.',

@@ -355,6 +355,13 @@ export const es: Record<MessageKey, string> = {
   'brush.fromSelection': 'Crear un pincel a partir de la selección',
   'brush.ownColors': 'Pintar con los colores del pincel',
   'brush.delete': 'Eliminar {name}',
+  'stamp.menu': 'Sellos naturales',
+  'stamp.none': 'Sin sello natural',
+  'stamp.grass': 'Hierba',
+  'stamp.leaves': 'Hojas',
+  'stamp.stones': 'Piedras',
+  'stamp.clouds': 'Nubes',
+  'stamp.densityHint': 'Una densidad mayor coloca los sellos más cerca.',
   'options.stabilizer': 'Estabilizador',
   'options.stabilizerHint':
     'Suaviza los trazos temblorosos: el trazo sigue al puntero mediante una cuerda de esta longitud, medida en píxeles. 0 lo desactiva. Arrastra para ajustar.',

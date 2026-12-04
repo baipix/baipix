@@ -355,6 +355,13 @@ export const fr: Record<MessageKey, string> = {
   'brush.fromSelection': 'Créer un pinceau à partir de la sélection',
   'brush.ownColors': 'Peindre avec les couleurs du pinceau',
   'brush.delete': 'Supprimer {name}',
+  'stamp.menu': 'Tampons naturels',
+  'stamp.none': 'Aucun tampon naturel',
+  'stamp.grass': 'Herbe',
+  'stamp.leaves': 'Feuilles',
+  'stamp.stones': 'Pierres',
+  'stamp.clouds': 'Nuages',
+  'stamp.densityHint': 'Une densité plus élevée rapproche les tampons.',
   'options.stabilizer': 'Stabilisateur',
   'options.stabilizerHint':
     "Lisse les traits tremblants : le trait suit le pointeur au bout d'une corde de cette longueur, en pixels. 0 le désactive. Glisse pour ajuster.",

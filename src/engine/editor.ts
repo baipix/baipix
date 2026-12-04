@@ -139,6 +139,7 @@ import { volumeColors, type FaceColors } from './isoBox';
 import { RAMP_DIRECTIONS } from './isoRamp';
 import { CYLINDER_AXES, PRESSURE_TOOLS } from './tools/types';
 import { strokeColors } from './tools/paint';
+import { getNatureStampPreset, type NatureStampPreset } from './stampBrushes';
 
 export interface ViewSettings {
   grid: boolean;
@@ -3182,7 +3183,13 @@ export class Editor {
   }
 
   setOption<K extends keyof ToolOptions>(key: K, value: ToolOptions[K]): void {
-    this.options = { ...this.options, [key]: value };
+    const options = { ...this.options, [key]: value };
+
+    if (key === 'natureStamp' && value) options.customBrush = null;
+    if (key === 'customBrush' && value) options.natureStamp = null;
+
+    this.options = options;
+
     if (key.startsWith('gradient')) this.redrawGradient();
     if (key.startsWith('box') || key.startsWith('ramp') || key.startsWith('cylinder')) this.redrawVolume();
     this.commit();
@@ -3310,6 +3317,10 @@ export class Editor {
       const o = { ...DEFAULT_TOOL_OPTIONS, ...p.options };
       this.options = {
         ...o,
+        natureStamp: o.natureStamp && getNatureStampPreset(o.natureStamp) ? o.natureStamp : null,
+        natureStampDensity: Number.isFinite(o.natureStampDensity)
+          ? clamp(Math.round(o.natureStampDensity), 25, 200)
+          : 100,
         gradientStops: cleanStops(o.gradientStops),
         gradientShape: GRADIENT_SHAPES.includes(o.gradientShape) ? o.gradientShape : 'linear',
         gradientDither: GRADIENT_DITHERS.includes(o.gradientDither) ? o.gradientDither : 'bayer',
@@ -3371,8 +3382,17 @@ export class Editor {
   /** The custom brush the Pencil and Lasso fill paint with, if one is chosen. */
   private strokeBrush(): PixelBlock | null {
     if (this.tool !== 'pencil' && this.tool !== 'lassoFill') return null;
+    if (this.options.natureStamp) return null;
+
     const b = this.brushes.find((x) => x.id === this.options.customBrush);
     return b ? { width: b.width, height: b.height, pixels: b.pixels } : null;
+  }
+
+  /** The built-in Nature Stamp preset used by the Pencil, if selected. */
+  private strokeNatureStamp(): NatureStampPreset | null {
+    if (this.tool !== 'pencil' || !this.options.natureStamp) return null;
+
+    return getNatureStampPreset(this.options.natureStamp) ?? null;
   }
 
   /**
@@ -3397,7 +3417,11 @@ export class Editor {
       ...this.brushes,
       { id, name: this.labels.brush(n), width: brush.width, height: brush.height, pixels: brush.pixels },
     ];
-    this.options = { ...this.options, customBrush: id };
+    this.options = {
+      ...this.options,
+      customBrush: id,
+      natureStamp: null,
+    };
     this.tool = this.tool === 'lassoFill' ? 'lassoFill' : 'pencil';
     this.commit();
     return true;
@@ -4559,6 +4583,7 @@ export class Editor {
       mirrorY: this.view.mirrorY,
       wrap: this.view.tile && (tilesIsometric(doc) ? 'iso' : 'rect'),
       customBrush: this.strokeBrush(),
+      natureStamp: this.strokeNatureStamp(),
       selection: this.active.selection,
       visited: new Uint8Array(doc.width * doc.height),
       trail: [],

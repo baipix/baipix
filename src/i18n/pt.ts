@@ -356,6 +356,13 @@ export const pt: Record<MessageKey, string> = {
   'brush.fromSelection': 'Criar um pincel a partir da seleção',
   'brush.ownColors': 'Pintar com as cores do próprio pincel',
   'brush.delete': 'Excluir {name}',
+  'stamp.menu': 'Carimbos naturais',
+  'stamp.none': 'Sem carimbo natural',
+  'stamp.grass': 'Grama',
+  'stamp.leaves': 'Folhas',
+  'stamp.stones': 'Pedras',
+  'stamp.clouds': 'Nuvens',
+  'stamp.densityHint': 'Uma densidade maior aproxima os carimbos.',
   'options.stabilizer': 'Estabilizador',
   'options.stabilizerHint':
     'Suaviza traços trêmulos: a linha segue o ponteiro preso a um fio com este número de pixels de comprimento. 0 desativa. Arraste para ajustar.',

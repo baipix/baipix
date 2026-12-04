@@ -355,6 +355,13 @@ export const uk: Record<MessageKey, string> = {
   'brush.fromSelection': 'Створити пензель із виділення',
   'brush.ownColors': 'Малювати власними кольорами пензля',
   'brush.delete': 'Видалити {name}',
+  'stamp.menu': 'Природні штампи',
+  'stamp.none': 'Без природного штампа',
+  'stamp.grass': 'Трава',
+  'stamp.leaves': 'Листя',
+  'stamp.stones': 'Каміння',
+  'stamp.clouds': 'Хмари',
+  'stamp.densityHint': 'Вища щільність розміщує штампи ближче один до одного.',
   'options.stabilizer': 'Стабілізатор',
   'options.stabilizerHint':
     'Згладжує тремтіння руки: лінія слідує за вказівником на відстані, заданій у пікселях. 0 — вимкнено. Перетягніть, щоб змінити значення.',

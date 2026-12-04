@@ -20,6 +20,7 @@ import { openMenu, type MenuItem } from './Menu';
 import { NumberField } from './NumberField';
 import { Row } from './Section';
 import { SelectField } from './SelectField';
+import { NATURE_STAMP_PRESETS, type NatureStampPreset } from '../../engine/stampBrushes';
 
 /** Options of the active tool, in a small bar right above the toolbar. Hidden for tools without any. */
 /** Options of the "…" menu, with labels that say what they do on their own. */
@@ -38,6 +39,64 @@ const MORE_LABELS = {
   outlinePaint: 'options.outlinePaintMenu',
   blend: 'options.blendMenu',
 } as const;
+
+function NatureStampSample({ preset }: { preset: NatureStampPreset }) {
+  const { variants } = preset;
+  const count = 5;
+
+  const spacing = Math.max(...variants.map((v) => Math.max(v.width, v.height)));
+  const viewBox = `0 0 ${spacing * count} ${spacing}`;
+
+  const renderPixel = (
+    variant: NatureStampPreset['variants'][number],
+    stampIndex: number,
+    pixelIndex: number,
+  ) => {
+    const flipX = stampIndex % 2 === 1;
+    const flipY = stampIndex % 3 === 2;
+
+    const offsetX = stampIndex * spacing + Math.floor((spacing - variant.width) / 2);
+    const offsetY = Math.floor((spacing - variant.height) / 2);
+
+    const x = pixelIndex % variant.width;
+    const y = Math.floor(pixelIndex / variant.width);
+
+    const sourceX = flipX ? variant.width - 1 - x : x;
+    const sourceY = flipY ? variant.height - 1 - y : y;
+
+    const color = variant.pixels[sourceY * variant.width + sourceX];
+    const isTransparent = !(color >>> 24);
+
+    if (isTransparent) {
+      return null;
+    }
+
+    return (
+      <rect
+        key={`${stampIndex}-${pixelIndex}`}
+        x={offsetX + x}
+        y={offsetY + y}
+        width={1}
+        height={1}
+        fill={toCss(color)}
+      />
+    );
+  };
+
+  const stamps = Array.from({ length: count }, (_, stampIndex) => {
+    const variant = variants[stampIndex % variants.length];
+
+    return Array.from({ length: variant.pixels.length }, (_, pixelIndex) =>
+      renderPixel(variant, stampIndex, pixelIndex),
+    );
+  });
+
+  return (
+    <svg width={120} height={24} viewBox={viewBox} shapeRendering="crispEdges">
+      {stamps}
+    </svg>
+  );
+}
 
 export function ToolOptionsBar() {
   const t = useT();
@@ -112,7 +171,7 @@ export function ToolOptionsBar() {
   );
 
   const pressureControls =
-    stylusPressureDetected && !(tool === 'pencil' && options.customBrush) ? (
+    stylusPressureDetected && !(tool === 'pencil' && (options.customBrush || options.natureStamp)) ? (
       <>
         <Checkbox
           checked={options.pressureEnabled}
@@ -148,8 +207,11 @@ export function ToolOptionsBar() {
     return [
       {
         label: t('brush.normal'),
-        checked: !active,
-        onSelect: () => editor.setOption('customBrush', null),
+        checked: !active && !options.natureStamp,
+        onSelect: () => {
+          editor.setOption('natureStamp', null);
+          editor.setOption('customBrush', null);
+        },
       },
       ...brushes.map((b) => ({
         label: t('brush.item', { name: b.name, w: b.width, h: b.height }),
@@ -177,6 +239,21 @@ export function ToolOptionsBar() {
       '-' as const,
     ];
   };
+
+  const natureStampItems = (): MenuItem[] => [
+    {
+      label: t('stamp.none'),
+      checked: !options.natureStamp,
+      onSelect: () => editor.setOption('natureStamp', null),
+    },
+    ...NATURE_STAMP_PRESETS.map((preset) => ({
+      label: t(preset.labelKey),
+      checked: options.natureStamp === preset.id,
+      preview: <NatureStampSample preset={preset} />,
+      onSelect: () => editor.setOption('natureStamp', preset.id),
+    })),
+  ];
+
   const ditherItems = (): MenuItem[] => [
     { label: t('dither.none'), checked: !options.dither, onSelect: () => editor.setOption('dither', false) },
     ...DITHER_PATTERNS.map((p) => ({
@@ -189,8 +266,17 @@ export function ToolOptionsBar() {
     })),
     '-' as const,
   ];
-  const more = (keys: ('dither' | 'lassoFill' | 'outlinePaint' | 'blend')[], withBrushes = false) => {
-    const anyOn = keys.some((k) => options[k]) || (withBrushes && !!options.customBrush);
+  const more = (
+    keys: ('dither' | 'lassoFill' | 'outlinePaint' | 'blend')[],
+    withBrushes = false,
+    withNatureStamps = false,
+  ) => {
+    const hasEnabledKey = keys.some((k) => options[k]);
+    const hasCustomBrush = withBrushes && !!options.customBrush;
+    const hasNatureStamp = withNatureStamps && !!options.natureStamp;
+
+    const anyOn = hasEnabledKey || hasCustomBrush || hasNatureStamp;
+
     return (
       <IconButton
         icon="more"
@@ -201,6 +287,15 @@ export function ToolOptionsBar() {
           openMenu(e.currentTarget, [
             // Dithering: off, or one of the patterns, picked like a radio group.
             ...(withBrushes ? brushItems() : []),
+            ...(withNatureStamps
+              ? [
+                  {
+                    label: t('stamp.menu'),
+                    checked: !!options.natureStamp,
+                    items: natureStampItems(),
+                  },
+                ]
+              : []),
             ...(keys.includes('dither') ? ditherItems() : []),
             ...keys
               .filter((k) => k !== 'dither')
@@ -376,32 +471,58 @@ export function ToolOptionsBar() {
       info = t('hint.pencil');
       body = (
         <>
-          {size}
-          {stabilizer}
-          <Checkbox
-            checked={options.pixelPerfect}
-            onChange={set('pixelPerfect')}
-            label={t('options.pixelPerfect')}
-          />
-          {/* Mix: each pass blends the color into what's under it, staying in the palette. */}
-          <Checkbox checked={options.mix} onChange={set('mix')} label={t('options.mix')} />
-          {options.mix && (
-            <Row label={t('options.strength')}>
-              <NumberField
-                slider
-                value={options.mixStrength}
-                min={10}
-                max={90}
-                label="◐"
-                suffix="%"
-                ariaLabel={t('options.mixStrength')}
-                scrubHint={t('common.dragToAdjust')}
-                sensitivity={2}
-                onChange={(v) => editor.setOption('mixStrength', v)}
+          {options.natureStamp ? (
+            <>
+              {stabilizer}
+
+              <Row label={t('options.density')}>
+                <NumberField
+                  slider
+                  value={options.natureStampDensity}
+                  min={25}
+                  max={200}
+                  label="⋯"
+                  suffix="%"
+                  ariaLabel={t('options.density')}
+                  scrubHint={t('stamp.densityHint')}
+                  sensitivity={4}
+                  onChange={(v) => editor.setOption('natureStampDensity', v)}
+                />
+              </Row>
+            </>
+          ) : (
+            <>
+              {size}
+              {stabilizer}
+
+              <Checkbox
+                checked={options.pixelPerfect}
+                onChange={set('pixelPerfect')}
+                label={t('options.pixelPerfect')}
               />
-            </Row>
+
+              <Checkbox checked={options.mix} onChange={set('mix')} label={t('options.mix')} />
+
+              {options.mix && (
+                <Row label={t('options.strength')}>
+                  <NumberField
+                    slider
+                    value={options.mixStrength}
+                    min={10}
+                    max={90}
+                    label="◐"
+                    suffix="%"
+                    ariaLabel={t('options.mixStrength')}
+                    scrubHint={t('common.dragToAdjust')}
+                    sensitivity={2}
+                    onChange={(v) => editor.setOption('mixStrength', v)}
+                  />
+                </Row>
+              )}
+            </>
           )}
-          {more(['dither', 'lassoFill', 'outlinePaint', 'blend'], true)}
+
+          {more(options.natureStamp ? [] : ['dither', 'lassoFill', 'outlinePaint', 'blend'], true, true)}
         </>
       );
       break;
