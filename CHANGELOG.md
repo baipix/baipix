@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Sprite sheet exports have cell spacing, outer padding, and power-of-two PNG sizing, with matching preview dimensions and JSON rectangles. ([#948](https://github.com/baipix/baipix/pull/948))
 - Two more Dithering patterns, crosshatching and bricks, for floors, walls and fabric. Like the others, they line up on the canvas grid, so strokes that cross stay in step, with the pencil, the lasso fill and the paint bucket. ([#953](https://github.com/baipix/baipix/pull/953))
 - View › Grayscale, Shift+B: the canvas and the preview window in grayscale, by perceived lightness, to check whether the foreground stands out and two colors are too close in brightness. The pixels themselves are not changed. ([#945](https://github.com/baipix/baipix/pull/945))
 - Outline as you paint, in the pencil's … menu: the stroke gets a 1-pixel outline as it goes, in the next darker color of its ramp in the palette, and covers its own outline where it comes back over it. A clean outline without drawing it by hand, handy with a finger or a pen. ([#944](https://github.com/baipix/baipix/pull/944))

@@ -624,6 +624,9 @@ export const uk: Record<MessageKey, string> = {
   'export.layers': 'Шари та спрайт-лист (ZIP)',
   'export.frames': 'Кадри та спрайт-лист (ZIP)',
   'export.columns': 'Стовпці',
+  'export.sheetSpacing': 'Проміжок між клітинками',
+  'export.sheetPadding': 'Зовнішній відступ',
+  'export.sheetPowerOfTwo': 'Розмір степеня двійки',
   'export.layersHint':
     'ZIP містить окремий PNG для кожного видимого шару та спрайт-лист із шарами в сітці, стільки в рядку, скільки стовпців, і його JSON для ігрових рушіїв. Використовуються поточні розмір пікселя й проміжок.',
   'export.framesHint':

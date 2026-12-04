@@ -687,6 +687,9 @@ export const ko: Record<MessageKey, string> = {
   'export.layers': '레이어 + 스프라이트 시트 (ZIP)',
   'export.frames': '프레임 + 스프라이트 시트 (ZIP)',
   'export.columns': '열',
+  'export.sheetSpacing': '셀 간격',
+  'export.sheetPadding': '외부 여백',
+  'export.sheetPowerOfTwo': '2의 거듭제곱 크기',
   'export.layersHint':
     '보이는 레이어별 PNG와 레이어들을 열 수에 맞춰 그리드로 배치한 스프라이트 시트 및 게임 엔진용 JSON이 포함된 ZIP 파일입니다. 현재 픽셀 크기와 간격을 사용합니다.',
   'export.framesHint':

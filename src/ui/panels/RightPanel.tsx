@@ -30,6 +30,7 @@ import { copyText } from '../../io/clipboard';
 import { ExportPreview } from './ExportPreview';
 
 const PIXEL_SIZES = [1, 2, 4, 8, 16, 32];
+const MAX_SHEET_MARGIN = 512;
 
 /** The exported pixel size, from 1× to 32×, across the panel (each button says what it does). */
 function PixelSizes() {
@@ -758,6 +759,45 @@ function FrameSheetOptions() {
   );
 }
 
+/** Layout controls shared by layer and frame sheets, including one-item sheets. */
+function SheetLayoutOptions() {
+  const t = useT();
+  const spacing = uiStore.use((s) => s.exportSheetSpacing);
+  const padding = uiStore.use((s) => s.exportSheetPadding);
+  const powerOfTwo = uiStore.use((s) => s.exportSheetPowerOfTwo);
+  return (
+    <>
+      <Row label={t('export.sheetSpacing')}>
+        <NumberField
+          value={spacing}
+          min={0}
+          max={MAX_SHEET_MARGIN}
+          suffix="px"
+          ariaLabel={t('export.sheetSpacing')}
+          scrubHint={t('common.dragToAdjust')}
+          onChange={(v) => uiStore.set({ exportSheetSpacing: v })}
+        />
+      </Row>
+      <Row label={t('export.sheetPadding')}>
+        <NumberField
+          value={padding}
+          min={0}
+          max={MAX_SHEET_MARGIN}
+          suffix="px"
+          ariaLabel={t('export.sheetPadding')}
+          scrubHint={t('common.dragToAdjust')}
+          onChange={(v) => uiStore.set({ exportSheetPadding: v })}
+        />
+      </Row>
+      <Checkbox
+        checked={powerOfTwo}
+        onChange={(v) => uiStore.set({ exportSheetPowerOfTwo: v })}
+        label={t('export.sheetPowerOfTwo')}
+      />
+    </>
+  );
+}
+
 /** The export's options and buttons, in the Export dialog (the top bar's Export button). */
 export function ExportOptions() {
   const t = useT();
@@ -843,6 +883,7 @@ export function ExportOptions() {
       {format === 'layers' && <LayerSheetOptions />}
       {format === 'layers' && <p className="hint">{t('export.layersHint')}</p>}
       {format === 'frames' && <FrameSheetOptions />}
+      {(format === 'frames' || format === 'layers') && <SheetLayoutOptions />}
       {format === 'frames' && <p className="hint">{t('export.framesHint')}</p>}
       {format === 'tileset' && <TilesetOptions />}
       {/* Tiles stay transparent: the background is the game's. */}

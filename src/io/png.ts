@@ -35,6 +35,16 @@ export function renderToCanvas(
   return canvas;
 }
 
+/** Add transparent space without rescaling the rendered image. */
+export function padCanvas(source: HTMLCanvasElement, width: number, height: number): HTMLCanvasElement {
+  if (source.width === width && source.height === height) return source;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d')!.drawImage(source, 0, 0);
+  return canvas;
+}
+
 /** 1:1 canvas of a pixel buffer. */
 export function pixelsToCanvas(pixels: Uint32Array, width: number, height: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
