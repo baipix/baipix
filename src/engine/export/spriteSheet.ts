@@ -19,9 +19,7 @@ export function nextPowerOfTwo(n: number): number {
 
 /** Round exported dimensions, not document pixels, so scaling and gaps preserve powers of two. */
 export function spriteSheetOutputSize(width: number, height: number, powerOfTwo: boolean) {
-  return powerOfTwo
-    ? { width: nextPowerOfTwo(width), height: nextPowerOfTwo(height) }
-    : { width, height };
+  return powerOfTwo ? { width: nextPowerOfTwo(width), height: nextPowerOfTwo(height) } : { width, height };
 }
 
 /**

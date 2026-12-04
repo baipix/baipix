@@ -47,7 +47,10 @@ export function ExportPreview() {
     const layers = exportableLayers(doc);
     if (!layers.length) return { status: 'empty' as const };
 
-    const { width, height } = spriteSheetGrid(layers.length, columns, doc.width, doc.height, { spacing, padding });
+    const { width, height } = spriteSheetGrid(layers.length, columns, doc.width, doc.height, {
+      spacing,
+      padding,
+    });
     const geometry = renderGeometry(width, height, doc.render.pixelSize, doc.render.gap);
 
     const outputSize = spriteSheetOutputSize(geometry.width, geometry.height, powerOfTwo);
@@ -134,10 +137,7 @@ export function ExportPreview() {
       const geometry = renderGeometry(previewWidth, previewHeight, doc.render.pixelSize, doc.render.gap);
       const size = spriteSheetOutputSize(geometry.width, geometry.height, !!sheet && powerOfTwo);
       const pad = Math.round(12 * dpr);
-      let f = Math.min(
-        (canvas.width - pad * 2) / size.width,
-        (canvas.height - pad * 2) / size.height,
-      );
+      let f = Math.min((canvas.width - pad * 2) / size.width, (canvas.height - pad * 2) / size.height);
       if (f >= 1) f = Math.floor(f); // whole steps keep small images crisp
       const w = Math.max(1, Math.round(size.width * f));
       const h = Math.max(1, Math.round(size.height * f));

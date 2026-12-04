@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { pack } from '../src/engine/color';
-import { composeSpriteSheet, nextPowerOfTwo, spriteSheetGrid, spriteSheetOutputSize } from '../src/engine/export/spriteSheet';
+import {
+  composeSpriteSheet,
+  nextPowerOfTwo,
+  spriteSheetGrid,
+  spriteSheetOutputSize,
+} from '../src/engine/export/spriteSheet';
 import { spriteSheetJson } from '../src/engine/export/layers';
 import { createAnimatedDocument, sliceSpriteSheet } from '../src/engine/import/frames';
 
@@ -234,9 +239,7 @@ describe('sprite sheet spacing, outer padding, and power-of-two sizing', () => {
         w: pixelSize,
         h: pixelSize,
       });
-      expect(sheet.pixels[(frame.y / stride) * sheet.width + frame.x / stride]).toBe(
-        items[index][0],
-      );
+      expect(sheet.pixels[(frame.y / stride) * sheet.width + frame.x / stride]).toBe(items[index][0]);
       expect(frame.x + frame.w).toBeLessThanOrEqual(width);
       expect(frame.y + frame.h).toBeLessThanOrEqual(height);
     }

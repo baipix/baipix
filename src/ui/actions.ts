@@ -243,14 +243,17 @@ export function createActions(editor: Editor) {
     onlyLayer?: PixelDoc['layers'][number],
     quiet = false,
   ): Promise<{ name: string; data: Uint8Array }[] | null> {
-    const { exportSheetSpacing: spacing, exportSheetPadding: padding, exportSheetPowerOfTwo } =
-      uiStore.get();
+    const { exportSheetSpacing: spacing, exportSheetPadding: padding, exportSheetPowerOfTwo } = uiStore.get();
     const layout = { spacing, padding };
     const grid = spriteSheetGrid(frameCount(d), columns, d.width, d.height, layout);
 
     const sheetGeometry = renderGeometry(grid.width, grid.height, d.render.pixelSize, d.render.gap);
 
-    const outputSize = spriteSheetOutputSize(sheetGeometry.width, sheetGeometry.height, exportSheetPowerOfTwo);
+    const outputSize = spriteSheetOutputSize(
+      sheetGeometry.width,
+      sheetGeometry.height,
+      exportSheetPowerOfTwo,
+    );
 
     // Check the final dimensions before allocating the combined pixel buffer.
     if (outputSize.width > MAX_EXPORT_SIZE || outputSize.height > MAX_EXPORT_SIZE) {
@@ -729,13 +732,20 @@ export function createActions(editor: Editor) {
       }
 
       const columns = uiStore.get().exportSheetColumns;
-      const { exportSheetSpacing: spacing, exportSheetPadding: padding, exportSheetPowerOfTwo } =
-        uiStore.get();
+      const {
+        exportSheetSpacing: spacing,
+        exportSheetPadding: padding,
+        exportSheetPowerOfTwo,
+      } = uiStore.get();
       const layout = { spacing, padding };
       const grid = spriteSheetGrid(layers.length, columns, d.width, d.height, layout);
       const sheetGeometry = renderGeometry(grid.width, grid.height, d.render.pixelSize, d.render.gap);
 
-      const outputSize = spriteSheetOutputSize(sheetGeometry.width, sheetGeometry.height, exportSheetPowerOfTwo);
+      const outputSize = spriteSheetOutputSize(
+        sheetGeometry.width,
+        sheetGeometry.height,
+        exportSheetPowerOfTwo,
+      );
 
       // renderGeometry stops shrinking at 1×, so the sheet may still exceed the limit.
       // Check dimensions before allocating layer pixel buffers or the combined sprite sheet.
