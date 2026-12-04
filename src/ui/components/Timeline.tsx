@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { alpha } from '../../engine/color';
 import { flattenFrame } from '../../engine/composite';
-import { activeFrame, celOf, DURATION, frameCount, ONION } from '../../engine/frames';
+import { activeFrame, celOf, DURATION, frameCount, ONION, totalDuration } from '../../engine/frames';
 import { useT } from '../../i18n';
 import { useEditor, useEditorState } from '../EditorContext';
 import { useMediaQuery } from '../hooks/useMediaQuery';
@@ -135,18 +135,25 @@ export function Timeline() {
     if (!many) setPicked([]);
     editor.setFrame(f);
     const ms = doc.frames?.[f].duration ?? 0;
+    const speedItems = [
+      { label: t('timeline.faster'), onSelect: () => editor.scaleFrameDurations(0.5, selected) },
+      { label: t('timeline.slower'), onSelect: () => editor.scaleFrameDurations(2, selected) },
+    ];
     openMenu(anchor, [
       ...(touch
         ? [
             {
               label: `${t('timeline.duration')} (${ms} ms)`,
-              items: [...new Set([...DURATIONS, ms])]
-                .sort((a, b) => a - b)
-                .map((d) => ({
-                  label: `${d} ms`,
-                  checked: d === ms,
-                  onSelect: () => editor.setFrameDuration(d, many ? selected : [f]),
-                })),
+              items: [
+                ...[...new Set([...DURATIONS, ms])]
+                  .sort((a, b) => a - b)
+                  .map((d) => ({
+                    label: `${d} ms`,
+                    checked: d === ms,
+                    onSelect: () => editor.setFrameDuration(d, many ? selected : [f]),
+                  })),
+                ...(many ? ['-' as const, ...speedItems] : []),
+              ],
             },
             '-' as const,
           ]
@@ -158,6 +165,7 @@ export function Timeline() {
         shortcut: 'Alt+B',
         onSelect: () => editor.addFrame(true),
       },
+      ...(many && !touch ? [{ label: t('timeline.speed'), items: speedItems }] : []),
       {
         label: many ? t('timeline.copyFrames', { n: selected.length }) : t('timeline.copy'),
         icon: 'duplicate',
@@ -264,6 +272,12 @@ export function Timeline() {
             </button>
           ))}
         </div>
+        {count > 1 && (
+          <span className="timeline-total">
+            {!phone && selected.length > 1 && `${totalDuration(doc, selected)} / `}
+            {totalDuration(doc)} ms
+          </span>
+        )}
         <IconButton icon="plus" label={t('timeline.add')} onClick={() => editor.addFrame()} />
         {!phone && duration !== undefined && (
           <div className="timeline-duration">
@@ -311,6 +325,12 @@ export function Timeline() {
         <span className="timeline-count">
           {shown + 1} / {count}
         </span>
+        {count > 1 && (
+          <span className="timeline-total">
+            {selected.length > 1 && `${totalDuration(doc, selected)} / `}
+            {totalDuration(doc)} ms
+          </span>
+        )}
         {duration !== undefined && (
           <div className="timeline-duration">
             <NumberField
