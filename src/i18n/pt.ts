@@ -347,6 +347,8 @@ export const pt: Record<MessageKey, string> = {
   'dither.linesH': 'Pontilhado: linhas horizontais',
   'dither.linesV': 'Pontilhado: linhas verticais',
   'dither.diagonal': 'Pontilhado: diagonais',
+  'dither.hatching': 'Pontilhado: hachura cruzada',
+  'dither.bricks': 'Pontilhado: tijolos',
   'options.lassoFillMenu': 'Preencher a forma ao terminar o traço',
   'options.outlinePaintMenu': 'Contornar ao pintar, num tom mais escuro',
   'options.blendMenu': 'Mesclar cores semitransparentes',
