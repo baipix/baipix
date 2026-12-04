@@ -15,6 +15,7 @@ import type { DitherPattern } from '../dither';
 import type { GradientDither, GradientShape, GradientStop } from '../gradient';
 import type { LiquifyMode } from './liquify';
 import type { Point } from '../math';
+import type { NatureStampId, NatureStampPreset } from '../stampBrushes';
 import type { PaletteIndex, ShadeMode } from '../palette';
 
 export type ToolId =
@@ -84,6 +85,8 @@ export interface ToolOptions {
   outlinePaint: boolean;
   /** Pencil: id of the custom brush to paint with, or null for the normal tip. */
   customBrush: string | null;
+  /** Pencil: selected built-in Nature Stamp preset, or null for the normal brush. */
+  natureStamp: NatureStampId | null;
   /** Custom brush: paint with its own colors (true) or as a stencil in the current color. */
   brushOwnColors: boolean;
   /** Liquify: push pixels along, or expand or shrink them around the brush's center. */
@@ -174,6 +177,7 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
   lassoFill: false,
   outlinePaint: false,
   customBrush: null,
+  natureStamp: null,
   brushOwnColors: true,
   liquifyMode: 'push',
   liquifySize: 12,
@@ -262,6 +266,8 @@ export interface Stroke {
   wrap: false | 'rect' | 'iso';
   /** The custom brush the Pencil paints with, if any. */
   customBrush: PixelBlock | null;
+  /** Built-in Nature Stamp preset for this Pencil stroke. */
+  natureStamp: NatureStampPreset | null;
   selection: Selection | null;
   /** Per-pixel marks, for tools that must affect each pixel once per stroke. */
   visited: Uint8Array;

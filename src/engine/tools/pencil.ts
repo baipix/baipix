@@ -17,8 +17,100 @@ import {
 } from './paint';
 import type { Stroke, Tool } from './types';
 
+/**
+ * Paints one randomly selected variant of a Nature Stamp with random flips.
+ * Stamp colors are preserved; canvas symmetry is applied to every pixel.
+ */
+function stampNatureVariant(s: Stroke, p: Point): void {
+  const preset = s.natureStamp;
+  if (!preset?.variants.length) return;
+
+  const index = Math.floor(Math.random() * preset.variants.length);
+  const variant = preset.variants[index];
+
+  const flipX = Math.random() < 0.5;
+  const flipY = Math.random() < 0.5;
+
+  const ox = Math.floor((variant.width - 1) / 2);
+  const oy = Math.floor((variant.height - 1) / 2);
+
+  for (let by = 0; by < variant.height; by++) {
+    for (let bx = 0; bx < variant.width; bx++) {
+      const sx = flipX ? variant.width - 1 - bx : bx;
+      const sy = flipY ? variant.height - 1 - by : by;
+
+      const color = variant.pixels[sy * variant.width + sx];
+      if (!(color >>> 24)) continue;
+
+      const x = p.x - ox + bx;
+      const y = p.y - oy + by;
+
+      for (const m of mirrorsOf(s, x, y)) {
+        setPixel(s, m.x, m.y, color);
+      }
+    }
+  }
+}
+
+/**
+ * Places Nature Stamps at regular intervals along the Pencil stroke.
+ * Distance is accumulated between rasterized pointer positions.
+ */
+function paintNatureStamp(s: Stroke, p: Point): void {
+  const preset = s.natureStamp;
+  if (!preset?.variants.length) return;
+
+  let spacing = s.scratch.natureStampSpacing as number | undefined;
+
+  if (spacing === undefined) {
+    spacing = Math.max(...preset.variants.map((v) => Math.max(v.width, v.height)));
+    s.scratch.natureStampSpacing = spacing;
+  }
+
+  const previous = s.scratch.natureStampLastPoint as Point | undefined;
+
+  // The first stamp is placed at the beginning of the stroke.
+  if (!previous) {
+    stampNatureVariant(s, p);
+    s.scratch.natureStampLastPoint = p;
+    s.scratch.natureStampDistance = 0;
+
+    return;
+  }
+
+  const dx = p.x - previous.x;
+  const dy = p.y - previous.y;
+  const segmentLength = Math.hypot(dx, dy);
+
+  if (!segmentLength) return;
+
+  let travelled = 0;
+  let distanceSinceLastStamp = (s.scratch.natureStampDistance as number | undefined) ?? 0;
+
+  while (travelled + spacing - distanceSinceLastStamp <= segmentLength) {
+    travelled += spacing - distanceSinceLastStamp;
+
+    const ratio = travelled / segmentLength;
+
+    stampNatureVariant(s, {
+      x: Math.round(previous.x + dx * ratio),
+      y: Math.round(previous.y + dy * ratio),
+    });
+
+    distanceSinceLastStamp = 0;
+  }
+
+  s.scratch.natureStampDistance = distanceSinceLastStamp + segmentLength - travelled;
+  s.scratch.natureStampLastPoint = p;
+}
+
 /** Paints at `p`; with `fill` (or the lassoFill option), also records the path to fill at the end. */
 function paint(s: Stroke, p: Point, fill = s.options.lassoFill): void {
+  if (s.natureStamp) {
+    paintNatureStamp(s, p);
+    return;
+  }
+
   const [c1, c2] = strokeColors(s);
   if (s.options.outlinePaint && !s.customBrush) {
     outlineAt(s, p, c1);
