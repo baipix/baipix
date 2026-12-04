@@ -2,9 +2,19 @@
  * Dithering patterns: where a dithered stroke or fill uses its second color instead of the first.
  * Decided from the canvas position, so strokes, fills and mirrored copies line up.
  */
-export type DitherPattern = 'checker' | 'dots' | 'dense' | 'linesH' | 'linesV' | 'diagonal';
+export type DitherPattern =
+  'checker' | 'dots' | 'dense' | 'linesH' | 'linesV' | 'diagonal' | 'hatching' | 'bricks';
 
-export const DITHER_PATTERNS: DitherPattern[] = ['checker', 'dots', 'dense', 'linesH', 'linesV', 'diagonal'];
+export const DITHER_PATTERNS: DitherPattern[] = [
+  'checker',
+  'dots',
+  'dense',
+  'linesH',
+  'linesV',
+  'diagonal',
+  'hatching',
+  'bricks',
+];
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -26,6 +36,13 @@ export function ditherSecond(pattern: DitherPattern, x: number, y: number): bool
       return (x & 1) === 1;
     case 'diagonal': // 1 in 3, along a diagonal
       return mod(x - y, 3) === 0;
+    case 'hatching': // Crossed diagonals, every 4 pixels
+      return mod(x - y, 4) === 0 || mod(x + y, 4) === 0;
+    case 'bricks': {
+      // 4 pixels wide, 3 high, each row offset by half a brick
+      const row = Math.floor(y / 3);
+      return mod(y, 3) === 0 || mod(x - (row & 1) * 2, 4) === 0;
+    }
     default: // checkerboard, 1 in 2
       return ((x + y) & 1) === 1;
   }

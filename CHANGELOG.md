@@ -7,7 +7,8 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 ### Added
 
 - Sprite sheet exports have cell spacing, outer padding, and power-of-two PNG sizing, with matching preview dimensions and JSON rectangles. ([#948](https://github.com/baipix/baipix/pull/948))
-
+- Two more Dithering patterns, crosshatching and bricks, for floors, walls and fabric. Like the others, they line up on the canvas grid, so strokes that cross stay in step, with the pencil, the lasso fill and the paint bucket. ([#953](https://github.com/baipix/baipix/pull/953))
+- View › Grayscale, Shift+B: the canvas and the preview window in grayscale, by perceived lightness, to check whether the foreground stands out and two colors are too close in brightness. The pixels themselves are not changed. ([#945](https://github.com/baipix/baipix/pull/945))
 - Outline as you paint, in the pencil's … menu: the stroke gets a 1-pixel outline as it goes, in the next darker color of its ramp in the palette, and covers its own outline where it comes back over it. A clean outline without drawing it by hand, handy with a finger or a pen. ([#944](https://github.com/baipix/baipix/pull/944))
 - Mix, in the pencil's options: each pass mixes the color into the pixels under the brush by a strength, and lands on the closest color of the palette on the way, so going over again blends a step further without leaving the palette. With a pen, pressure sets how much it mixes. ([#943](https://github.com/baipix/baipix/pull/943))
 - Import a sprite sheet with its JSON (Aseprite, TexturePacker, or Baipix's own export): pick both files, or the JSON from the dialog, and each frame is cut where the JSON says and keeps its own duration, instead of one for all. ([#935](https://github.com/baipix/baipix/pull/935))
@@ -39,6 +40,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- A menu opened during the first-launch tour shows above the tour's bubble, instead of under it, where its items couldn't be clicked. ([#946](https://github.com/baipix/baipix/pull/946))
 - File › Import an image… opens Aseprite files too (.ase, .aseprite), as a new file, like Open and the Import button of the files screen; it used to say they weren't images. ([#932](https://github.com/baipix/baipix/pull/932))
 - On a touch screen, the brush's square no longer stays where a finger was lifted. A hovering pen still shows it, as a mouse does. ([#923](https://github.com/baipix/baipix/pull/923))
 - On a phone, the sort of the files screen stays on one line, under the title, instead of wrapping onto two in French and other longer languages. ([#911](https://github.com/baipix/baipix/pull/911))
@@ -57,7 +59,8 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 - [@Ben8t](https://github.com/Ben8t) for scripting the editor through `window.baipix`, and its guide. ([#711](https://github.com/baipix/baipix/pull/711))
 - [@zh-Translator](https://github.com/zh-Translator) for the Simplified Chinese translation, the ninth language. ([#774](https://github.com/baipix/baipix/pull/774))
-- [@mykola-lp](https://github.com/mykola-lp) for stylus mode, where the pen draws and fingers move the canvas, for keeping it off pen tablets on a computer, for stylus pressure, and for picking several drawings at once. ([#871](https://github.com/baipix/baipix/pull/871), [#908](https://github.com/baipix/baipix/pull/908), [#873](https://github.com/baipix/baipix/pull/873), [#909](https://github.com/baipix/baipix/pull/909))
+- [@mykola-lp](https://github.com/mykola-lp) for stylus mode, where the pen draws and fingers move the canvas, for keeping it off pen tablets on a computer, for stylus pressure, for picking several drawings at once, for its browser test, which turned up a timing bug in saving (#951), and for the crosshatching and bricks patterns. ([#871](https://github.com/baipix/baipix/pull/871), [#908](https://github.com/baipix/baipix/pull/908), [#873](https://github.com/baipix/baipix/pull/873), [#909](https://github.com/baipix/baipix/pull/909), [#950](https://github.com/baipix/baipix/pull/950), [#953](https://github.com/baipix/baipix/pull/953))
+- [@jay23606](https://github.com/jay23606) for View › Grayscale, to check the values of a drawing. ([#945](https://github.com/baipix/baipix/pull/945))
 
 ## [0.8.1] - 2026-11-14
 

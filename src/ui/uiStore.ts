@@ -75,6 +75,8 @@ export interface UiState {
   layersFolded: boolean;
   /** The timeline, under the canvas: the active board's frames. */
   timeline: boolean;
+  /** The canvas and the preview shown in grayscale, to check values. The pixels stay as they are. */
+  grayscale: boolean;
   /** The frames around the shown one, faded over it: red before, blue after. */
   onion: OnionSkin & { on: boolean };
   /** The files screen: how its files are sorted and shown. */
@@ -135,6 +137,7 @@ export const uiStore = createStore<UiState>({
   panelWidths: { left: PANEL_LIMITS.left.default, right: PANEL_LIMITS.right.default },
   layersFolded: false,
   timeline: false,
+  grayscale: false,
   onion: { on: false, before: 1, after: 1, opacity: 0.4, loop: false },
   homeSort: 'modified',
   homeOrder: 'desc',

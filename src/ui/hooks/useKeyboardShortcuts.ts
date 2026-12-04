@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { Editor } from '../../engine/editor';
 import type { Actions } from '../actions';
 import { isMenuOpen } from '../components/Menu';
-import { renameFile, togglePreview } from '../menus';
+import { renameFile, toggleGrayscale, togglePreview } from '../menus';
 import { keyState } from '../keyState';
 import { TOOL_LIST } from '../tools';
 import { frameCount } from '../../engine/frames';
@@ -142,6 +142,7 @@ export function useKeyboardShortcuts(editor: Editor, actions: Actions) {
         const { doc } = editor.getState();
         const command = {
           p: togglePreview,
+          b: toggleGrayscale,
           a: toggleTimeline,
           n: () => editor.addLayer(),
           d: () => editor.duplicateLayer(),

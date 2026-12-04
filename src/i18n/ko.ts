@@ -259,6 +259,7 @@ export const ko: Record<MessageKey, string> = {
 
   'menu.grid': '픽셀 그리드',
   'menu.tile': '타일 미리보기',
+  'menu.grayscale': '회색조',
   'menu.stylusMode': '스타일러스 모드',
   'menu.hideUi': '인터페이스 숨기기',
   'menu.shortcuts': '키보드 단축키',
@@ -384,6 +385,8 @@ export const ko: Record<MessageKey, string> = {
   'dither.linesH': '디더링: 가로선',
   'dither.linesV': '디더링: 세로선',
   'dither.diagonal': '디더링: 대각선',
+  'dither.hatching': '디더링: 교차 해칭',
+  'dither.bricks': '디더링: 벽돌',
 
   'options.lassoFillMenu': '획이 끝날 때 도형 채우기',
   'options.outlinePaintMenu': '칠하면서 더 어두운 색으로 외곽선',

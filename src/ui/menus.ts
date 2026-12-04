@@ -430,6 +430,12 @@ export const MENU_BAR: MenuBarMenu[] = [
           onSelect: () => editor.toggleView('rulers'),
         },
         {
+          label: t('menu.grayscale'),
+          shortcut: 'Shift+B',
+          checked: uiStore.get().grayscale,
+          onSelect: toggleGrayscale,
+        },
+        {
           label: t('display.isoGrid'),
           checked: !!s.doc.isoGrid,
           onSelect: () => editor.toggleIsoGrid(),
@@ -515,6 +521,9 @@ export const MENU_BAR: MenuBarMenu[] = [
 ];
 
 export const togglePreview = () => uiStore.set((u) => ({ preview: { ...u.preview, open: !u.preview.open } }));
+
+/** Shows the canvas and the preview in grayscale, to check values; the pixels are not changed. */
+export const toggleGrayscale = () => uiStore.set((u) => ({ grayscale: !u.grayscale }));
 
 /** Starts editing the file name: in the menu bar, or in the phone's top bar, which stands in for it. */
 export function renameFile() {
