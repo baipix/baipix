@@ -40,7 +40,8 @@ interface Size {
  * The sheet's data file for game engines, in the TexturePacker / Aseprite "hash" format that
  * Phaser, Godot importers and Unity read: each item's frame on the sheet, in exported pixels.
  * `cell` is one item's exported size and `gap` the space between pixels, which also separates
- * the cells, as it does on the sheet.
+ * the cells, as it does on the sheet. Layout spacing and padding are in document pixels;
+ * `pixelSize` is the effective exported pixel size after any size-limit adjustment.
  */
 export function spriteSheetJson(
   image: string,
@@ -51,7 +52,7 @@ export function spriteSheetJson(
   sheet: Size,
   version: string,
   durations?: number[],
-  options: Pick<SpriteSheetLayoutOptions, 'spacing' | 'padding'> = {},
+  options: Pick<SpriteSheetLayoutOptions, 'spacing' | 'padding'> & { pixelSize?: number } = {},
 ): string {
   if (durations !== undefined && names.length !== durations.length) {
     throw new RangeError('Every item must have a corresponding duration.');
@@ -61,8 +62,9 @@ export function spriteSheetJson(
     throw new RangeError('Columns must be between 1 and the number of frames.');
   }
 
-  const spacing = options.spacing ?? 0;
-  const padding = options.padding ?? 0;
+  const stride = (options.pixelSize ?? 1) + gap;
+  const spacing = (options.spacing ?? 0) * stride;
+  const padding = (options.padding ?? 0) * stride;
 
   const frames = Object.fromEntries(
     names.map((name, index) => {

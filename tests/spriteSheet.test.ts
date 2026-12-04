@@ -204,6 +204,44 @@ describe('sprite sheet spacing, outer padding, and power-of-two sizing', () => {
     expect(parsed.frames.f2.frame).toEqual({ x: 1, y: 3, w: 1, h: 1 });
   });
 
+  it.each([2, 3])('matches scaled sprite rectangles at pixel size %i with gaps', (pixelSize) => {
+    const items = [Uint32Array.from([RED]), Uint32Array.from([GREEN]), Uint32Array.from([BLUE])];
+    const layout = { spacing: 2, padding: 1 };
+    const sheet = composeSpriteSheet(items, 1, 1, 2, layout);
+    const gap = 1;
+    const stride = pixelSize + gap;
+    const width = sheet.width * stride - gap;
+    const height = sheet.height * stride - gap;
+    const parsed = JSON.parse(
+      spriteSheetJson(
+        'walk.png',
+        ['f0', 'f1', 'f2'],
+        2,
+        { width: pixelSize, height: pixelSize },
+        gap,
+        { width, height },
+        '0.8.1',
+        [100, 100, 100],
+        { ...layout, pixelSize },
+      ),
+    );
+
+    for (const [index, name] of ['f0', 'f1', 'f2'].entries()) {
+      const frame = parsed.frames[name].frame;
+      expect(frame).toEqual({
+        x: (1 + (index % 2) * 3) * stride,
+        y: (1 + Math.floor(index / 2) * 3) * stride,
+        w: pixelSize,
+        h: pixelSize,
+      });
+      expect(sheet.pixels[(frame.y / stride) * sheet.width + frame.x / stride]).toBe(
+        items[index][0],
+      );
+      expect(frame.x + frame.w).toBeLessThanOrEqual(width);
+      expect(frame.y + frame.h).toBeLessThanOrEqual(height);
+    }
+  });
+
   it('rejects negative spacing or padding', () => {
     expect(() => spriteSheetGrid(2, null, 4, 4, { spacing: -1 })).toThrow(
       'Sprite sheet spacing must be a non-negative integer.',
