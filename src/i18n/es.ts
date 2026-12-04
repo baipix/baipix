@@ -346,6 +346,8 @@ export const es: Record<MessageKey, string> = {
   'dither.linesH': 'Tramado: líneas horizontales',
   'dither.linesV': 'Tramado: líneas verticales',
   'dither.diagonal': 'Tramado: diagonales',
+  'dither.hatching': 'Tramado: trama cruzada',
+  'dither.bricks': 'Tramado: ladrillos',
   'options.lassoFillMenu': 'Rellenar la forma al terminar el trazo',
   'options.outlinePaintMenu': 'Contornear al pintar, con un tono más oscuro',
   'options.blendMenu': 'Mezclar colores semitransparentes',

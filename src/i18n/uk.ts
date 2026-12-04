@@ -346,6 +346,8 @@ export const uk: Record<MessageKey, string> = {
   'dither.linesH': 'Дизеринг: горизонтальні лінії',
   'dither.linesV': 'Дизеринг: вертикальні лінії',
   'dither.diagonal': 'Дизеринг: діагоналі',
+  'dither.hatching': 'Дизеринг: перехресне штрихування',
+  'dither.bricks': 'Дизеринг: цегла',
   'options.lassoFillMenu': 'Зафарбувати фігуру після завершення контуру',
   'options.outlinePaintMenu': 'Обводити під час малювання темнішим відтінком',
   'options.blendMenu': 'Змішати напівпрозорі кольори',

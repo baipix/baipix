@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Two patterns in the pencil's Dithering menu: crosshatching and staggered bricks, both anchored to the canvas grid so separate strokes stay in step. ([#528](https://github.com/baipix/baipix/issues/528))
 - View › Grayscale, Shift+B: the canvas and the preview window in grayscale, by perceived lightness, to check whether the foreground stands out and two colors are too close in brightness. The pixels themselves are not changed. ([#945](https://github.com/baipix/baipix/pull/945))
 - Outline as you paint, in the pencil's … menu: the stroke gets a 1-pixel outline as it goes, in the next darker color of its ramp in the palette, and covers its own outline where it comes back over it. A clean outline without drawing it by hand, handy with a finger or a pen. ([#944](https://github.com/baipix/baipix/pull/944))
 - Mix, in the pencil's options: each pass mixes the color into the pixels under the brush by a strength, and lands on the closest color of the palette on the way, so going over again blends a step further without leaving the palette. With a pen, pressure sets how much it mixes. ([#943](https://github.com/baipix/baipix/pull/943))

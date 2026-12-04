@@ -9,6 +9,11 @@ const share = (p: DitherPattern) => {
   return n / 144;
 };
 
+const tile = (pattern: DitherPattern, width: number, height: number, x0 = 0, y0 = 0) =>
+  Array.from({ length: height }, (_, y) =>
+    Array.from({ length: width }, (_, x) => (ditherSecond(pattern, x + x0, y + y0) ? 1 : 0)).join(''),
+  );
+
 describe('dithering patterns', () => {
   it('use the second color as often as their name says', () => {
     expect(share('checker')).toBe(1 / 2);
@@ -17,7 +22,7 @@ describe('dithering patterns', () => {
     expect(share('linesH')).toBe(1 / 2);
     expect(share('linesV')).toBe(1 / 2);
     expect(share('diagonal')).toBeCloseTo(1 / 3, 1);
-    expect(DITHER_PATTERNS).toHaveLength(6);
+    expect(DITHER_PATTERNS).toHaveLength(8);
   });
 
   it('fill with the chosen pattern', () => {
@@ -36,5 +41,22 @@ describe('dithering patterns', () => {
     expect(blue).toBe(px.length / 4);
     expect(px[1 * 32 + 1]).toBe(BLUE);
     expect(px[0]).toBe(RED);
+  });
+
+  it('uses a 4 by 4 crosshatch tile anchored to the canvas grid', () => {
+    const pattern = 'hatching' as DitherPattern;
+    expect(DITHER_PATTERNS).toContain(pattern);
+    expect(tile(pattern, 4, 4)).toEqual(['1000', '0101', '0010', '0101']);
+    expect(tile(pattern, 4, 4, -4, -4)).toEqual(tile(pattern, 4, 4));
+    expect(tile(pattern, 4, 4, 4, 4)).toEqual(tile(pattern, 4, 4));
+  });
+
+  it('uses a staggered 4 by 6 brick tile anchored to the canvas grid', () => {
+    const pattern = 'bricks' as DitherPattern;
+    expect(DITHER_PATTERNS).toContain(pattern);
+    expect(tile(pattern, 4, 6)).toEqual(['1111', '1000', '1000', '1111', '0010', '0010']);
+    expect(tile(pattern, 4, 6, -4, -6)).toEqual(tile(pattern, 4, 6));
+    expect(tile(pattern, 4, 6, 4, 6)).toEqual(tile(pattern, 4, 6));
+    expect(tile(pattern, 4, 3)).not.toEqual(tile(pattern, 4, 3, 0, 3));
   });
 });
