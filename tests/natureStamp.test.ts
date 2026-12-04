@@ -79,4 +79,24 @@ describe('Nature Stamp painting', () => {
       expect(pixels(e)).not.toContain(green);
     });
   });
+
+  it('uses density to control stamp spacing', () => {
+    const paintedWithDensity = (density: number) => {
+      const e = new Editor();
+      const green = pack(80, 160, 65);
+
+      e.setOption('natureStamp', 'grass');
+      e.setOption('natureStampDensity', density);
+
+      withRandom([0.99], () => {
+        e.beginStroke({ x: 4, y: 12 }, false, { shift: false });
+        e.moveStroke({ x: 27, y: 12 }, { shift: false });
+        e.endStroke();
+      });
+
+      return [...pixels(e)].filter((color) => color === green).length;
+    };
+
+    expect(paintedWithDensity(50)).toBeLessThan(paintedWithDensity(100));
+  });
 });

@@ -87,6 +87,8 @@ export interface ToolOptions {
   customBrush: string | null;
   /** Pencil: selected built-in Nature Stamp preset, or null for the normal brush. */
   natureStamp: NatureStampId | null;
+  /** Nature Stamp: density as a percentage of the default spacing (100: normal). */
+  natureStampDensity: number;
   /** Custom brush: paint with its own colors (true) or as a stencil in the current color. */
   brushOwnColors: boolean;
   /** Liquify: push pixels along, or expand or shrink them around the brush's center. */
@@ -178,6 +180,7 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
   outlinePaint: false,
   customBrush: null,
   natureStamp: null,
+  natureStampDensity: 100,
   brushOwnColors: true,
   liquifyMode: 'push',
   liquifySize: 12,

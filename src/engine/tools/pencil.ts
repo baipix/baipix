@@ -63,7 +63,10 @@ function paintNatureStamp(s: Stroke, p: Point): void {
   let spacing = s.scratch.natureStampSpacing as number | undefined;
 
   if (spacing === undefined) {
-    spacing = Math.max(...preset.variants.map((v) => Math.max(v.width, v.height)));
+    const baseSpacing = Math.max(...preset.variants.map((v) => Math.max(v.width, v.height)));
+    const density = Math.max(25, Math.min(200, s.options.natureStampDensity));
+    spacing = Math.max(1, (baseSpacing * 100) / density);
+
     s.scratch.natureStampSpacing = spacing;
   }
 
