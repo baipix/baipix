@@ -355,6 +355,13 @@ export const ja: Record<MessageKey, string> = {
   'brush.fromSelection': '選択範囲からブラシを作成',
   'brush.ownColors': 'ブラシ自身の色で描く',
   'brush.delete': '{name}を削除',
+  'stamp.menu': '自然スタンプ',
+  'stamp.none': 'スタンプなし',
+  'stamp.grass': '草',
+  'stamp.leaves': '葉',
+  'stamp.stones': '石',
+  'stamp.clouds': '雲',
+  'stamp.densityHint': '密度を上げるとスタンプの間隔が狭くなります。',
   'options.stabilizer': '手ぶれ補正',
   'options.stabilizerHint':
     '手ぶれをならします。線は、このピクセル数の紐で引かれるように、ポインターのあとを付いてきます。0でオフです。ドラッグして調整します。',

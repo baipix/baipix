@@ -396,6 +396,13 @@ export const ko: Record<MessageKey, string> = {
   'brush.fromSelection': '선택 영역으로 브러시 만들기',
   'brush.ownColors': '브러시 고유 색상으로 칠하기',
   'brush.delete': '{name} 삭제',
+  'stamp.menu': '자연 스탬프',
+  'stamp.none': '스탬프 없음',
+  'stamp.grass': '풀',
+  'stamp.leaves': '잎',
+  'stamp.stones': '돌',
+  'stamp.clouds': '구름',
+  'stamp.densityHint': '밀도를 높이면 스탬프 간격이 좁아집니다.',
 
   'options.stabilizer': '손떨림 보정',
   'options.stabilizerHint':

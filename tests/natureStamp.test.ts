@@ -99,4 +99,25 @@ describe('Nature Stamp painting', () => {
 
     expect(paintedWithDensity(50)).toBeLessThan(paintedWithDensity(100));
   });
+
+  it('switches to Custom Brush when creating one from a selection', () => {
+    const e = new Editor();
+
+    e.setOption('natureStamp', 'grass');
+
+    withRandom([0.99, 0.99, 0.99], () => {
+      e.beginStroke({ x: 10, y: 10 }, false, { shift: false });
+      e.endStroke();
+    });
+
+    e.setTool('select');
+
+    e.beginStroke({ x: 5, y: 5 }, false, { shift: false });
+    e.moveStroke({ x: 15, y: 15 }, { shift: false });
+    e.endStroke();
+
+    expect(e.brushFromSelection()).toBe(true);
+    expect(e.getState().options.natureStamp).toBeNull();
+    expect(e.getState().options.customBrush).not.toBeNull();
+  });
 });

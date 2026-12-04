@@ -354,6 +354,13 @@ export const en = {
   'brush.fromSelection': 'Make a brush from the selection',
   'brush.ownColors': "Paint with the brush's own colors",
   'brush.delete': 'Delete {name}',
+  'stamp.menu': 'Nature stamps',
+  'stamp.none': 'No nature stamp',
+  'stamp.grass': 'Grass',
+  'stamp.leaves': 'Leaves',
+  'stamp.stones': 'Stones',
+  'stamp.clouds': 'Clouds',
+  'stamp.densityHint': 'Higher density places stamps closer together.',
   'options.stabilizer': 'Stabilizer',
   'options.stabilizerHint':
     'Smooths shaky strokes: the line follows the pointer on a string this many pixels long. 0 is off. Drag to adjust.',

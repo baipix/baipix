@@ -3417,7 +3417,11 @@ export class Editor {
       ...this.brushes,
       { id, name: this.labels.brush(n), width: brush.width, height: brush.height, pixels: brush.pixels },
     ];
-    this.options = { ...this.options, customBrush: id };
+    this.options = {
+      ...this.options,
+      customBrush: id,
+      natureStamp: null,
+    };
     this.tool = this.tool === 'lassoFill' ? 'lassoFill' : 'pencil';
     this.commit();
     return true;
