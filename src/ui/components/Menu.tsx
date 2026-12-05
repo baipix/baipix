@@ -303,10 +303,17 @@ export function MenuHost() {
     };
     const onScroll = (e: Event) => {
       const target = e.target;
-      // Keep the menu open when scrolling its own content.
-      if (target instanceof Node && ref.current?.contains(target)) {
-        return;
-      }  
+
+      if (target instanceof Node) {
+        // Keep the menu open when scrolling its own content.
+        if (ref.current?.contains(target)) {
+          return;
+        }
+        // Close only when the viewport or an ancestor of the anchor scrolls.
+        if (!target.contains(anchor)) {
+          return;
+        }
+      }
 
       closeMenu();
     };
