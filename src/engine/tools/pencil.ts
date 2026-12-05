@@ -29,7 +29,8 @@ function stampNatureVariant(s: Stroke, p: Point): void {
   const variant = preset.variants[index];
 
   const flipX = Math.random() < 0.5;
-  const flipY = Math.random() < 0.5;
+  const randomFlipY = Math.random() < 0.5;
+  const flipY = preset.allowVerticalFlip && randomFlipY;
 
   const ox = Math.floor((variant.width - 1) / 2);
   const oy = Math.floor((variant.height - 1) / 2);

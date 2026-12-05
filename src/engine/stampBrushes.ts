@@ -6,6 +6,7 @@ export type NatureStampId = 'grass' | 'leaves' | 'stones' | 'clouds';
 export interface NatureStampPreset {
   id: NatureStampId;
   labelKey: `stamp.${NatureStampId}`;
+  allowVerticalFlip: boolean;
   variants: readonly PixelBlock[];
 }
 
@@ -64,6 +65,7 @@ export const NATURE_STAMP_PRESETS: readonly NatureStampPreset[] = [
   {
     id: 'grass',
     labelKey: 'stamp.grass',
+    allowVerticalFlip: false,
     variants: [
       pixelArt(['...G...', '..GG...', '.G.G.G.', 'GGGGGGG', '..G.G..', '...g...'], green),
       pixelArt(['..G.G..', '.GGGGG.', 'GG.G.GG', 'GGGGGGG', '.G...G.', '..g.g..'], green),
@@ -72,6 +74,7 @@ export const NATURE_STAMP_PRESETS: readonly NatureStampPreset[] = [
   {
     id: 'leaves',
     labelKey: 'stamp.leaves',
+    allowVerticalFlip: true,
     variants: [
       pixelArt(['....G..', '...GGG.', '..GGGGG', '.GGGGGG', '..GGGGG', '...GGG.', '....g..'], green),
       pixelArt(['...g...', '..GGG..', '.GGGGG.', 'GGGGGGG', '.GGGGG.', '..GGG..', '...G...'], green),
@@ -80,6 +83,7 @@ export const NATURE_STAMP_PRESETS: readonly NatureStampPreset[] = [
   {
     id: 'stones',
     labelKey: 'stamp.stones',
+    allowVerticalFlip: true,
     variants: [
       pixelArt(['........', '..lll...', '.lHMMH..', 'lHMMMMl.', '.lMMMMl.', '..llll..', '........'], stone),
       pixelArt(['........', '...lll..', '..lHHMl.', '.lMMMMMl', '..lMMMl.', '...lll..', '........'], stone),
@@ -88,6 +92,7 @@ export const NATURE_STAMP_PRESETS: readonly NatureStampPreset[] = [
   {
     id: 'clouds',
     labelKey: 'stamp.clouds',
+    allowVerticalFlip: false,
     variants: [
       pixelArt(['........', '...cc...', '..cWWc..', '.cWWWWc.', '..cWWWWc', '...cccc.'], cloud),
       pixelArt(['........', '..ccc...', '.cWWWc..', 'cWWWWWWc', '.cWWWWc.', '..ccccc.'], cloud),

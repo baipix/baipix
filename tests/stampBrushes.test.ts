@@ -27,4 +27,13 @@ describe('nature stamp presets', () => {
     expect(getNatureStampPreset('grass')).toBe(NATURE_STAMP_PRESETS[0]);
     expect(getNatureStampPreset('clouds')).toBe(NATURE_STAMP_PRESETS[3]);
   });
+
+  it('configures vertical flipping per preset', () => {
+    expect(NATURE_STAMP_PRESETS.map(({ id, allowVerticalFlip }) => [id, allowVerticalFlip])).toEqual([
+      ['grass', false],
+      ['leaves', true],
+      ['stones', true],
+      ['clouds', false],
+    ]);
+  });
 });
