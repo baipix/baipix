@@ -301,14 +301,25 @@ export function MenuHost() {
         onSwitch(e.key === 'ArrowRight' ? 1 : -1);
       }
     };
+    const onScroll = (e: Event) => {
+      const target = e.target;
+      // Keep the menu open when scrolling its own content.
+      if (target instanceof Node && ref.current?.contains(target)) {
+        return;
+      }  
+
+      closeMenu();
+    };
     const onResize = () => closeMenu();
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onResize);
+    document.addEventListener('scroll', onScroll, true);
     return () => {
       document.removeEventListener('pointerdown', onDown, true);
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('scroll', onScroll, true);
     };
   }, [anchor]);
 
