@@ -10,7 +10,9 @@ import { PaletteColorButton } from '../ui/components/PaletteColorButton';
 import { ColorChips } from '../ui/components/ColorChips';
 import { Checkbox } from '../ui/components/Checkbox';
 import { Icon } from '../ui/components/Icon';
-import { MenuHost } from '../ui/components/Menu';
+import { MenuHost, openMenu } from '../ui/components/Menu';
+import { NatureStampSample } from '../ui/components/NatureStampSample';
+import { NATURE_STAMP_PRESETS, type NatureStampId } from '../engine/stampBrushes';
 import { IconButton } from '../ui/components/IconButton';
 import { NumberField } from '../ui/components/NumberField';
 import { SelectField } from '../ui/components/SelectField';
@@ -707,6 +709,31 @@ function PillTabsDemo() {
   );
 }
 
+function MenuPreviewDemo() {
+  const [selected, setSelected] = useState<NatureStampId>('grass');
+
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const items = NATURE_STAMP_PRESETS.map((preset) => {
+      const label = preset.id[0].toUpperCase() + preset.id.slice(1);
+
+      return {
+        label,
+        checked: selected === preset.id,
+        preview: <NatureStampSample preset={preset} />,
+        onSelect: () => setSelected(preset.id),
+      };
+    });
+
+    openMenu(e.currentTarget, items);
+  };
+
+  return (
+    <button type="button" className="btn" onClick={handleClick}>
+      Nature stamps
+    </button>
+  );
+}
+
 function SurfacesBlock() {
   return (
     <Block id="surfaces" title="Surfaces">
@@ -800,6 +827,9 @@ function SurfacesBlock() {
               Delete
             </button>
           </div>
+        </Specimen>
+        <Specimen label="Menu item preview" use="A visual sample shown below the menu item's label.">
+          <MenuPreviewDemo />
         </Specimen>
         <Specimen
           label="Size list"
