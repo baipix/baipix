@@ -622,6 +622,9 @@ export const en = {
   'export.layers': 'Layers + sprite sheet (ZIP)',
   'export.frames': 'Frames + sprite sheet (ZIP)',
   'export.columns': 'Columns',
+  'export.sheetSpacing': 'Cell spacing',
+  'export.sheetPadding': 'Outer padding',
+  'export.sheetPowerOfTwo': 'Power-of-two size',
   'export.layersHint':
     'A ZIP with one PNG per visible layer and a sprite sheet with the layers in a grid, as many to a row as the columns, and its JSON for game engines. Uses the current pixel size and gap.',
   'export.framesHint':

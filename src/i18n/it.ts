@@ -626,6 +626,9 @@ export const it: Record<MessageKey, string> = {
   'export.layers': 'Livelli + sprite sheet (ZIP)',
   'export.frames': 'Fotogrammi + sprite sheet (ZIP)',
   'export.columns': 'Colonne',
+  'export.sheetSpacing': 'Spaziatura celle',
+  'export.sheetPadding': 'Margine esterno',
+  'export.sheetPowerOfTwo': 'Dimensioni in potenze di due',
   'export.layersHint':
     'Uno ZIP con un PNG per ogni livello visibile e uno sprite sheet con i livelli in griglia, tanti per riga quante sono le colonne, più il suo JSON per i motori di gioco. Usa la dimensione dei pixel e la spaziatura attuali.',
   'export.framesHint':

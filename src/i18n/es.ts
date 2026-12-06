@@ -631,6 +631,9 @@ export const es: Record<MessageKey, string> = {
   'export.layers': 'Capas + hoja de sprites (ZIP)',
   'export.frames': 'Fotogramas + hoja de sprites (ZIP)',
   'export.columns': 'Columnas',
+  'export.sheetSpacing': 'Espacio entre celdas',
+  'export.sheetPadding': 'Margen exterior',
+  'export.sheetPowerOfTwo': 'Tamaño en potencias de dos',
   'export.layersHint':
     'Un ZIP con un PNG por cada capa visible y una hoja de sprites con las capas en una cuadrícula, tantas por fila como columnas, y su JSON para motores de juego. Usa el tamaño de píxel y el espacio actuales.',
   'export.framesHint':

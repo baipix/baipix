@@ -623,6 +623,9 @@ export const ja: Record<MessageKey, string> = {
   'export.layers': 'レイヤー＋スプライトシート（ZIP）',
   'export.frames': 'フレーム＋スプライトシート（ZIP）',
   'export.columns': '列数',
+  'export.sheetSpacing': 'セル間隔',
+  'export.sheetPadding': '外側の余白',
+  'export.sheetPowerOfTwo': '2の累乗サイズ',
   'export.layersHint':
     '表示中のレイヤーごとのPNGと、レイヤーを格子状に並べたスプライトシート（1行に並べる数は「列数」で指定）、ゲームエンジン用のJSONをまとめたZIPです。現在のピクセルサイズと間隔を使います。',
   'export.framesHint':

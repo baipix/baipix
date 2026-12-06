@@ -608,6 +608,9 @@ export const zh: Record<MessageKey, string> = {
   'export.layers': '图层 + 精灵表（ZIP）',
   'export.frames': '帧 + 精灵表（ZIP）',
   'export.columns': '列数',
+  'export.sheetSpacing': '单元间距',
+  'export.sheetPadding': '外边距',
+  'export.sheetPowerOfTwo': '2 的幂次尺寸',
   'export.layersHint':
     '一个 ZIP：每个可见图层各一张 PNG，再加一张把图层排成网格的精灵表（一行放几个看列数），并附上给游戏引擎用的 JSON。用当前的像素大小和间距。',
   'export.framesHint':

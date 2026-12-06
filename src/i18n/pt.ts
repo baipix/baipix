@@ -626,6 +626,9 @@ export const pt: Record<MessageKey, string> = {
   'export.layers': 'Camadas + sprite sheet (ZIP)',
   'export.frames': 'Quadros + sprite sheet (ZIP)',
   'export.columns': 'Colunas',
+  'export.sheetSpacing': 'Espaçamento entre células',
+  'export.sheetPadding': 'Margem externa',
+  'export.sheetPowerOfTwo': 'Tamanho em potências de dois',
   'export.layersHint':
     'Um ZIP com um PNG por camada visível e uma sprite sheet com as camadas em uma grade, com tantas por linha quantas forem as colunas, e seu JSON para engines de jogos. Usa o tamanho de pixel e o espaço atuais.',
   'export.framesHint':

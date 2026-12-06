@@ -29,6 +29,8 @@ description: 'Export pixel art from Baipix: PNG at 1× to 32×, animated GIF, PN
 - **Layers + sprite sheet**: a .zip with one PNG per visible layer, named after it, and a sheet with the layers side by side, left to right from the bottom layer. **Columns** sets how many go on a row: fewer make a grid, read left to right then top to bottom. A JSON file comes with the sheet, giving each layer's place on it in the TexturePacker format, so Phaser, Unity or a Godot importer cut the frames without setup. Each PNG has the layer's own pixels, at full opacity, for game engines that put sprites together or swap them.
 - **Tileset**: the drawing cut into tiles of W × H pixels, for a game engine. A .zip with the tiles on one PNG sheet, a Tiled tileset and a Tiled map that draws the drawing again; Godot takes the PNG as it is. **Leave out empty and repeated tiles** keeps the sheet small.
 
+For either sprite sheet format, **Cell spacing** and **Outer padding** add transparent margins in drawing pixels, scaled with the export pixel size and gap. **Power-of-two size** pads the final PNG dimensions with transparency without rescaling the sprites. The JSON coordinates and live preview reflect these settings.
+
 ## Every board at once
 
 In a file of several boards, **All boards** exports each one, named after it, in a .zip, in every format but Tileset and Layers + sprite sheet. For GIF, each board's animation is a GIF of its own. For a PNG sequence, each board's frames go in a folder of their own. For Frames + sprite sheet, each board gets its sheet and its JSON.
