@@ -4438,12 +4438,16 @@ body.is-dragging-swatch * {
   margin-right: 8px;
   font-weight: 600;
 }
-.timeline-count {
-  min-width: 44px;
+.timeline-count,
+.timeline-total {
   margin: 0 4px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   text-align: center;
+  white-space: nowrap;
+}
+.timeline-count {
+  min-width: 44px;
 }
 .timeline-duration {
   width: 132px;
