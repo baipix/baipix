@@ -19,6 +19,7 @@ Across the top, from left to right:
 - **The menus**: File, Edit, Image, Layer, Select, View and Help. Every command is in one of them, with its shortcut.
 - **The file's name**, in the middle, and the board's size. Click the name to rename the file, or the arrow next to it to switch to a recent file.
 - **The display options** (the grid button): the pixel grid, the tile preview and rulers. Symmetry is in the tool options bar and the View menu.
+- **View › Grayscale** (<kbd>Shift</kbd>+<kbd>B</kbd>) shows the drawing and the preview in shades of gray, to check the values: whether the subject stands out from the background, whether two colors are too close in brightness. The pixels don't change.
 - **The zoom**. Click it for the zoom levels, or double-click it to fit the drawing to the window.
 - **The command palette** (the magnifier, or <kbd>Ctrl</kbd>+<kbd>K</kbd>): type a few letters to find any command.
 - **The code button** (`</>`): the drawing as a React component, SVG, CSS, JSON or ASCII.
@@ -108,3 +109,9 @@ On a phone, or in a narrow window, the interface folds up around the drawing:
 - **The two colors** open the palette: tap a color to draw with it, press longer to make it the color behind. **Edit color…** opens the picker.
 - **Undo** and **Redo** float just above, with the tool's options.
 - At the top, **☰** is the menu bar, the file's name switches files, and the two buttons next to Export open the layers and the properties from the bottom. A tap on the drawing closes them.
+
+## On a tablet
+
+On a tablet, the tools stand in a rail down the left edge, under your thumb, with **Undo** and **Redo** at its foot, and the tool's options sit at the bottom. A family of tools (the selections, the shapes, the fills) opens from the small arrow in its button's corner. The Move tool's buttons, **Duplicate**, the flips and the turns, have their names under them.
+
+Held upright, the drawing gets the whole width: the panels are closed, and the two buttons before the film one in the top bar open the layers and the properties over the drawing. A tap beside closes them. The palette stays at hand in a strip along the bottom: tap a color to draw with it, press longer to make it the color behind, and tap the two colors at its start for the picker. A palette longer than the strip scrolls sideways. Turned sideways, both panels stay open, as on a computer.

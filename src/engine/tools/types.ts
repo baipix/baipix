@@ -33,6 +33,7 @@ export type ToolId =
   | 'ellipse'
   | 'triangle'
   | 'star'
+  | 'polygon'
   | 'heart'
   | 'box'
   | 'cylinder'
@@ -68,10 +69,19 @@ export interface ToolOptions {
   roundTip: boolean;
   /** Semi-transparent colors mix with what's underneath instead of replacing it. */
   blend: boolean;
+  /**
+   * Pencil: each pass mixes the color into the pixel under it by `mixStrength`, and the result is
+   * brought back to the palette, like watercolor that stays in it.
+   */
+  mix: boolean;
+  /** Pencil, Mix: how far a pass goes toward the brush's color, 10 to 90%. */
+  mixStrength: number;
   /** Freehand strokes follow the pointer on a string this many pixels long (0: off), to smooth wobbles. */
   stabilizer: number;
   /** Pencil: when the stroke ends, close it and fill the shape it draws (lasso fill). */
   lassoFill: boolean;
+  /** Pencil: the stroke is outlined as it goes, 1 pixel around it, in a darker shade of its color. */
+  outlinePaint: boolean;
   /** Pencil: id of the custom brush to paint with, or null for the normal tip. */
   customBrush: string | null;
   /** Custom brush: paint with its own colors (true) or as a stencil in the current color. */
@@ -83,12 +93,20 @@ export interface ToolOptions {
   /** Liquify: how much each dab warps, 1 to 100. */
   liquifyStrength: number;
   pixelPerfect: boolean;
+  /** Line: every line snaps to the clean slopes, as with Shift, and Shift draws a free one. */
+  perfectAngles: boolean;
+  /** Move: dragging a side of the frame slants it, as with Cmd/Ctrl (on a tablet, without the key). */
+  skewSides: boolean;
   dither: boolean;
   /** Which dithering pattern `dither` uses. */
   ditherPattern: DitherPattern;
   filled: boolean;
   /** Corner radius of the rounded rectangle, in pixels. */
   radius: number;
+  /** Polygon: how many sides, 3 to 12. */
+  polygonSides: number;
+  /** Polygon: a side on top instead of a corner. */
+  polygonFlatTop: boolean;
   contiguous: boolean;
   blurStrength: number;
   blurSnap: boolean;
@@ -150,18 +168,25 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
   pressureCurve: 50,
   roundTip: false,
   blend: false,
+  mix: false,
+  mixStrength: 50,
   stabilizer: 0,
   lassoFill: false,
+  outlinePaint: false,
   customBrush: null,
   brushOwnColors: true,
   liquifyMode: 'push',
   liquifySize: 12,
   liquifyStrength: 50,
   pixelPerfect: true,
+  perfectAngles: false,
+  skewSides: false,
   dither: false,
   ditherPattern: 'checker',
   filled: false,
   radius: 2,
+  polygonSides: 6,
+  polygonFlatTop: false,
   contiguous: true,
   blurStrength: 1,
   blurSnap: true,

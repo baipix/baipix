@@ -72,6 +72,7 @@ import {
   reverseFrames,
   normalizeFrames,
   onEachFrame,
+  scaleDurations,
   setCels,
   setDuration,
   showFrame,
@@ -132,6 +133,7 @@ import { isoFaceMapping, type IsoFace } from './isoProject';
 import { ISO_PLANES } from './isoPlane';
 import { DEFAULT_EXTRUDE, extrude, type ExtrudeOptions } from './extrude';
 import { cleanStops, GRADIENT_DITHERS, GRADIENT_SHAPES } from './gradient';
+import { skewBlock, type SkewAxis } from './skew';
 import { rotator, type Rotator } from './rotsprite';
 import { applyMove, beginMove } from './tools/move';
 import { volumeColors, type FaceColors } from './isoBox';
@@ -1267,28 +1269,59 @@ export class Editor {
   }
 
   /**
-   * Deletes a file and all its boards. Returns false when nothing was deleted. The file can be
-   * brought back with `restoreDeleted`. The editor always holds a file: deleting the last one leaves
-   * a blank one in its place.
+   * Deletes one or more files and all their boards in one editor operation.
+   * One Undo restores the deleted files and their boards together.
    */
   deleteFile(id: string): boolean {
-    const boards = this.boardsOf(id);
-    if (!boards.length) return false;
-    this.cancelStroke();
-    if (boards.length === this.sessions.length) {
-      const { width, height } = boards[0].doc;
-      this.sessions.push({
-        doc: createDocument(this.labels.untitled(1), width, height, this.labels.layer(1)),
-        history: new History(),
-        selection: null,
-      });
+    return this.deleteFiles([id]) > 0;
+  }
+
+  /**
+   * Deletes several files and all of their boards in one editor operation.
+   * Unlike `deleteFile`, the shared `deleted` entry contains the whole batch, so one Undo restores
+   * every deleted file and its boards together.
+   */
+  deleteFiles(ids: string[]): number {
+    const wanted = new Set(ids);
+    const going = this.sessions.filter((s) => wanted.has(fileIdOf(s.doc)));
+
+    if (going.length === 0) {
+      return 0;
     }
-    const index = this.sessions.indexOf(boards[0]);
-    this.sessions = this.sessions.filter((s) => !boards.includes(s));
-    if (boards.includes(this.active)) this.activate(this.sessions[Math.max(0, index - 1)]);
-    this.deleted = { kind: 'file', sessions: boards, index };
+
+    this.cancelStroke();
+
+    const index = this.sessions.indexOf(going[0]);
+    const deletesEverything = going.length === this.sessions.length;
+
+    let placeholder: Session | undefined;
+
+    if (deletesEverything) {
+      const { width, height } = going[0].doc;
+      const doc = createDocument(this.labels.untitled(1), width, height, this.labels.layer(1));
+
+      doc.board = {
+        file: doc.id,
+        fileName: doc.name,
+        x: 0,
+        y: 0,
+        empty: true,
+      };
+
+      placeholder = { doc, history: new History(), selection: null };
+      this.sessions.push(placeholder);
+    }
+
+    this.sessions = this.sessions.filter((s) => !going.includes(s));
+
+    if (going.includes(this.active)) {
+      this.activate(this.sessions[Math.max(0, index - 1)]);
+    }
+
+    this.deleted = { kind: 'file', sessions: going, index, placeholder };
     this.commit();
-    return true;
+
+    return new Set(going.map((s) => fileIdOf(s.doc))).size;
   }
 
   /** Removes a file for good, without offering to bring it back (the home screen's blank file). */
@@ -2211,6 +2244,12 @@ export class Editor {
   setFrameDuration(ms: number, frames?: number[]): void {
     if (this.framesLocked || !this.doc.frames) return;
     this.edit((doc) => setDuration(doc, ms, frames));
+  }
+
+  /** Scales frames' durations proportionally by `factor`, preserving their relative rhythm. */
+  scaleFrameDurations(factor: number, frames?: number[]): void {
+    if (this.framesLocked || !this.doc.frames || !Number.isFinite(factor) || factor <= 0) return;
+    this.edit((doc) => scaleDurations(doc, factor, frames));
   }
 
   /**
@@ -4153,6 +4192,53 @@ export class Editor {
     this.placeTransformed(turned, Math.round(cx - turned.width / 2), Math.round(cy - turned.height / 2));
   }
 
+  /**
+   * Starts skewing the selection's content, or the whole active layer (or the layers selected), by
+   * dragging a side of its frame (see `previewSkew`). Returns the rectangle being skewed.
+   */
+  beginSkew(): Rect | null {
+    return this.beginScale();
+  }
+
+  /**
+   * Shows the content skewed in pixel steps, without resampling (see `skewBlock`): along `axis`,
+   * by `slope` pixels per column (or row) away from the edge that stays, the start one (left or
+   * top) or with `fromEnd` the other. Commit with `endScale`.
+   */
+  previewSkew(axis: SkewAxis, slope: number, fromEnd = false): void {
+    const sc = this.scaling;
+    if (!sc) return;
+    const span = axis === 'y' ? sc.from.w : sc.from.h;
+    const along = (i: number) => (fromEnd ? span - 1 - i : i);
+    const place = (block: PixelBlock, rect: Rect) => {
+      // Several layers slant as one: a column's slide depends on where it is in the whole box.
+      const start = axis === 'y' ? rect.x - sc.from.x : rect.y - sc.from.y;
+      const r = skewBlock(block, axis, slope, (i) => along(start + i));
+      return {
+        block: r.block,
+        x: rect.x + (axis === 'x' ? r.offset : 0),
+        y: rect.y + (axis === 'y' ? r.offset : 0),
+      };
+    };
+    if (sc.group) {
+      for (const m of sc.group) {
+        const r = place(m.block, m.rect);
+        this.placeLayer(m.layer, r.block, r.x, r.y);
+      }
+      this.pixelsChanged();
+      return;
+    }
+    const r = place(sc.block, sc.from);
+    this.placeTransformed(r.block, r.x, r.y);
+  }
+
+  /** Skews the selection, the layer or the layers selected at once, as one undo step. */
+  skew(axis: SkewAxis, slope: number, fromEnd = false): void {
+    if (!this.beginSkew()) return;
+    this.previewSkew(axis, slope, fromEnd);
+    this.endScale();
+  }
+
   /** Commits the resize as one undo step (recorded when it began). */
   endScale(): void {
     if (!this.scaling) return;
@@ -4348,7 +4434,35 @@ export class Editor {
       return;
     }
     if (!block) return;
-    this.edit((doc) => {
+    this.edit(() => this.placeBlock(block, name));
+    this.notice({ type: 'pasted' });
+  }
+
+  /**
+   * The Move tool's Duplicate, Alt-drag without a keyboard: the selected pixels copied onto a new
+   * layer right above, in the same place and the same shape, or without a selection the selected
+   * layers. The copy is what the Move tool then moves, flips or turns.
+   */
+  duplicate(): void {
+    const { width, height } = this.doc;
+    const sel = this.active.selection ? clipSelection(this.active.selection, width, height) : null;
+    if (this.active.selection && !sel) return;
+    if (!sel) {
+      this.duplicateLayer();
+      return;
+    }
+    const source = activeLayer(this.doc);
+    const block = maskBlock(extractBlock(source.pixels, width, height, sel), sel);
+    this.edit(() => {
+      this.placeBlock(block, this.labels.copyOf(source.name));
+      if (sel.mask) this.active.selection = sel;
+    });
+  }
+
+  /** A block on a new layer above the active one, where the selection starts or else centered. */
+  private placeBlock(block: PixelBlock, name: string): void {
+    const doc = this.doc;
+    {
       const sel = this.active.selection;
       const x = sel ? clamp(sel.x, 0, doc.width - 1) : Math.max(0, Math.floor((doc.width - block.width) / 2));
       const y = sel
@@ -4375,8 +4489,7 @@ export class Editor {
         h: Math.min(block.height, doc.height - y),
       };
       this.tool = 'move';
-    });
-    this.notice({ type: 'pasted' });
+    }
   }
 
   /* ------------------------------------------------------------------ strokes */

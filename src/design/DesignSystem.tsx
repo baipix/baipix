@@ -343,6 +343,14 @@ function SizesTable() {
         what a finger needs to land on, and fields and text buttons, which sit in rows with air around them, a
         little less. New targets use these tokens rather than a size of their own.
       </p>
+      <p className="ds-intro">
+        The layout follows the screen (<code>src/ui/layout.ts</code>). A phone, under 700 px of touch screen
+        (or 820 px of window with a mouse): one bar of tools under the thumb and the panels as bottom sheets.
+        A tablet, a wider touch screen: the tools in a rail down the left edge with Undo and Redo at its foot,
+        the tool's options at the bottom; held upright, the panels are closed and open over the drawing from
+        their buttons in the top bar, and the palette is a strip along the bottom. A computer: the toolbar at
+        the bottom and both panels open.
+      </p>
       <table className="ds-table">
         <thead>
           <tr>
@@ -424,8 +432,19 @@ function ButtonsBlock() {
           </button>
         </Specimen>
         <Specimen
+          label="Danger button"
+          use="An action that removes something permanently: red text, with a subtle red fill on hover."
+        >
+          <button type="button" className="btn is-danger" aria-label="Delete permanently">
+            Delete
+          </button>
+          <button type="button" className="btn is-danger" disabled>
+            Disabled
+          </button>
+        </Specimen>
+        <Specimen
           label="Icon button"
-          use="Compact actions with a tooltip. Always has a label for screen readers."
+          use="Compact actions with a tooltip. Always has a label for screen readers. In a tool's options, text adds a short name under the icon on a tablet, where there's no hover for the tooltip."
         >
           <IconButton icon="plus" label="New layer" />
           <IconButton icon="eye" label="Hide" />
@@ -486,6 +505,7 @@ function FieldsBlock() {
   const [n, setN] = useState(64);
   const [opacity, setOpacity] = useState(60);
   const [checked, setChecked] = useState(true);
+  const [selectionChecked, setSelectionChecked] = useState(true);
   const [anchor, setAnchor] = useState<Anchor>({ x: 1, y: 1 });
   const [light, setLight] = useState<BoardLight>(DEFAULT_LIGHT);
   return (
@@ -583,6 +603,17 @@ function FieldsBlock() {
         </Specimen>
         <Specimen label="Checkbox" use="On/off settings. The native checkbox, in the accent color.">
           <Checkbox checked={checked} onChange={setChecked} label="Pixel grid" />
+        </Specimen>
+        <Specimen
+          label="Selection checkbox"
+          use="Selecting files: violet when checked, with a white tick and no visible label."
+        >
+          <Checkbox
+            checked={selectionChecked}
+            onChange={setSelectionChecked}
+            variant="selection"
+            ariaLabel="Select example file"
+          />
         </Specimen>
         <Specimen
           label="Segmented icon buttons"

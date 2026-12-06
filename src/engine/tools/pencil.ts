@@ -1,13 +1,30 @@
-import { ditherSecond } from '../dither';
-import type { Color } from '../color';
+import { bayerOn, ditherSecond } from '../dither';
+import { pressureRangeValue } from '../pressure';
+import { shiftLightness } from '../palette';
+import { alpha, type Color } from '../color';
 import type { Point } from '../math';
-import { isDoubledCorner } from '../raster';
-import { followPointer, mirrorsOf, pixelIndex, setPixel, stamp, straightLine, strokeColors } from './paint';
+import { brush, isDoubledCorner } from '../raster';
+import {
+  followPointer,
+  mirrorsOf,
+  pixelIndex,
+  pressureAdjustedValue,
+  pressureDitherLevel,
+  setPixel,
+  stamp,
+  straightLine,
+  strokeColors,
+} from './paint';
 import type { Stroke, Tool } from './types';
 
 /** Paints at `p`; with `fill` (or the lassoFill option), also records the path to fill at the end. */
 function paint(s: Stroke, p: Point, fill = s.options.lassoFill): void {
   const [c1, c2] = strokeColors(s);
+  if (s.options.outlinePaint && !s.customBrush) {
+    outlineAt(s, p, c1);
+    if (fill) ((s.scratch.path as Point[] | undefined) ?? (s.scratch.path = [])).push(p);
+    return;
+  }
   if (s.options.pixelPerfect && s.options.size === 1 && !s.customBrush) {
     const n = s.trail.length;
     if (n && s.trail[n - 1].x === p.x && s.trail[n - 1].y === p.y) return;
@@ -29,9 +46,114 @@ function paint(s: Stroke, p: Point, fill = s.options.lassoFill): void {
     if (k >= 0) passes[k]++;
     s.trail.push(p);
   }
-  if (s.customBrush) stampBrush(s, p, c1, c2);
+  const level = s.options.dither && !s.customBrush ? pressureDitherLevel(s) : null;
+  if (s.options.mix && !s.customBrush) mixAt(s, p, c1);
+  else if (s.customBrush) stampBrush(s, p, c1, c2);
+  else if (level !== null) stampDensity(s, p, c1, level);
   else stamp(s, p.x, p.y, c1, c2, s.options.dither);
   if (fill) ((s.scratch.path as Point[] | undefined) ?? (s.scratch.path = [])).push(p);
+}
+
+/** The outline's color: the next darker one of the color's ramp in the palette, or a darker shade. */
+function outlineColor(s: Stroke, color: Color): Color {
+  return (
+    (s.scratch.outlineColor as Color | undefined) ??
+    (s.scratch.outlineColor =
+      s.palette.shade(color, -1, 'ramp') ??
+      s.palette.shade(color, -1, 'palette') ??
+      shiftLightness(color, -1, 2, true))
+  );
+}
+
+/**
+ * Outline as you paint: the brush lays its color, and the pixels touching the stroke on a side,
+ * that the stroke hasn't covered, take a darker shade, like the Outline effect on the stroke as it
+ * grows. Where the stroke goes over its own outline, the color covers it.
+ */
+function outlineAt(s: Stroke, p: Point, color: Color): void {
+  const { width, height } = s.doc;
+  const painted = (s.scratch.painted ??= new Uint8Array(width * height)) as Uint8Array;
+  const edge = outlineColor(s, color);
+  const laid: number[] = [];
+  brush(
+    p.x,
+    p.y,
+    pressureAdjustedValue(s, s.options.size),
+    (x, y) => {
+      for (const m of mirrorsOf(s, x, y)) {
+        const i = pixelIndex(s, m.x, m.y);
+        if (i < 0 || painted[i]) continue;
+        painted[i] = 1;
+        s.layer.pixels[i] = color;
+        laid.push(i);
+      }
+    },
+    s.options.roundTip,
+  );
+  for (const i of laid) {
+    const x = i % width;
+    const y = (i - x) / width;
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+      const j = ny * width + nx;
+      if (!painted[j]) s.layer.pixels[j] = edge;
+    }
+  }
+}
+
+/**
+ * Mix: like watercolor, the color goes into each pixel under the brush by the strength, once per
+ * stroke (painting over again goes further), and the result is a color of the palette, the one
+ * closest to the mix and on the way. On an empty pixel, the color is laid as it is.
+ */
+function mixAt(s: Stroke, p: Point, color: Color): void {
+  // With pen pressure, like dithering: the brush keeps its size and pressing harder mixes more,
+  // from a tenth of the way up to the strength set.
+  const { mixStrength, pressureEnabled, pressureCurve } = s.options;
+  const strength =
+    pressureEnabled && s.pressureActive
+      ? pressureRangeValue(10, mixStrength, s.pressure ?? 0.5, pressureCurve / 100)
+      : mixStrength;
+  brush(
+    p.x,
+    p.y,
+    s.options.size,
+    (x, y) => {
+      for (const m of mirrorsOf(s, x, y)) {
+        const i = pixelIndex(s, m.x, m.y);
+        if (i < 0 || s.visited[i]) continue;
+        s.visited[i] = 1;
+        const under = s.base[i];
+        s.layer.pixels[i] = alpha(under) ? s.palette.mix(under, color, strength / 100) : color;
+      }
+    },
+    s.options.roundTip,
+  );
+}
+
+/**
+ * Dithering with pen pressure, like shading with a pencil on paper: the brush, at its full size,
+ * lays its color on `level` of each 4×4 block's 16 pixels and leaves the others as they are. A
+ * light touch makes a sparse grid, pressing harder fills it in, through the Bayer levels; what's
+ * laid stays, so going over again only adds.
+ */
+function stampDensity(s: Stroke, p: Point, color: Color, level: number): void {
+  brush(
+    p.x,
+    p.y,
+    s.options.size,
+    (x, y) => {
+      if (bayerOn(level, x, y)) for (const m of mirrorsOf(s, x, y)) setPixel(s, m.x, m.y, color);
+    },
+    s.options.roundTip,
+  );
 }
 
 /**

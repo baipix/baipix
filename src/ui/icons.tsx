@@ -46,6 +46,7 @@ import {
   LayoutList,
   Hand,
   Heart,
+  Hexagon,
   Image,
   Info,
   Lasso,
@@ -124,6 +125,8 @@ const QuestionMark = drawn(
 );
 // Stairs and ramps: steps climbing to the right.
 const Ramp = drawn(<path d="M3 20h5v-5h5v-5h5V5h3" />);
+/** A rectangle slanted into a parallelogram: skew. */
+const Skew = drawn(<path d="M8 5h13l-5 14H3z" />);
 
 /** Interface icons, from Lucide (ISC, https://lucide.dev) plus a few drawn here in the same style. */
 export const ICONS = {
@@ -146,6 +149,7 @@ export const ICONS = {
   triangle: Triangle,
   star: Star,
   heart: Heart,
+  polygon: Hexagon,
   box: Box,
   board: Frame,
   cylinder: Cylinder,
@@ -202,6 +206,7 @@ export const ICONS = {
   language: Languages,
   search: Search,
   rotate: RotateCw,
+  skew: Skew,
   rotateLeft: RotateCcw,
   timeline: Film,
   play: Play,

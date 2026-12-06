@@ -35,6 +35,7 @@ export const ALIGNS = [
 
 const MORE_LABELS = {
   lassoFill: 'options.lassoFillMenu',
+  outlinePaint: 'options.outlinePaintMenu',
   blend: 'options.blendMenu',
 } as const;
 
@@ -188,7 +189,7 @@ export function ToolOptionsBar() {
     })),
     '-' as const,
   ];
-  const more = (keys: ('dither' | 'lassoFill' | 'blend')[], withBrushes = false) => {
+  const more = (keys: ('dither' | 'lassoFill' | 'outlinePaint' | 'blend')[], withBrushes = false) => {
     const anyOn = keys.some((k) => options[k]) || (withBrushes && !!options.customBrush);
     return (
       <IconButton
@@ -220,6 +221,7 @@ export function ToolOptionsBar() {
       <IconButton
         icon="rotateLeft"
         label={t('menu.rotateLeft')}
+        text={t('move.rotateLeft')}
         shortcut="Alt+Shift+R"
         className="icon-btn large"
         onClick={() => editor.rotate(false)}
@@ -227,6 +229,7 @@ export function ToolOptionsBar() {
       <IconButton
         icon="rotate"
         label={t('menu.rotate')}
+        text={t('move.rotate')}
         shortcut="Shift+R"
         className="icon-btn large"
         onClick={() => editor.rotate()}
@@ -234,12 +237,14 @@ export function ToolOptionsBar() {
       <IconButton
         icon="flipH"
         label={t('menu.flipH')}
+        text={t('move.flipH')}
         className="icon-btn large"
         onClick={() => editor.flip(true)}
       />
       <IconButton
         icon="flipV"
         label={t('menu.flipV')}
+        text={t('move.flipV')}
         className="icon-btn large"
         onClick={() => editor.flip(false)}
       />
@@ -378,7 +383,25 @@ export function ToolOptionsBar() {
             onChange={set('pixelPerfect')}
             label={t('options.pixelPerfect')}
           />
-          {more(['dither', 'lassoFill', 'blend'], true)}
+          {/* Mix: each pass blends the color into what's under it, staying in the palette. */}
+          <Checkbox checked={options.mix} onChange={set('mix')} label={t('options.mix')} />
+          {options.mix && (
+            <Row label={t('options.strength')}>
+              <NumberField
+                slider
+                value={options.mixStrength}
+                min={10}
+                max={90}
+                label="◐"
+                suffix="%"
+                ariaLabel={t('options.mixStrength')}
+                scrubHint={t('common.dragToAdjust')}
+                sensitivity={2}
+                onChange={(v) => editor.setOption('mixStrength', v)}
+              />
+            </Row>
+          )}
+          {more(['dither', 'lassoFill', 'outlinePaint', 'blend'], true)}
         </>
       );
       break;
@@ -403,7 +426,16 @@ export function ToolOptionsBar() {
       break;
     case 'line':
       info = t('hint.line');
-      body = <>{size}</>;
+      body = (
+        <>
+          {size}
+          <Checkbox
+            checked={options.perfectAngles}
+            onChange={set('perfectAngles')}
+            label={t('options.perfectAngles')}
+          />
+        </>
+      );
       break;
     case 'rect':
     case 'roundRect':
@@ -411,6 +443,7 @@ export function ToolOptionsBar() {
     case 'triangle':
     case 'star':
     case 'heart':
+    case 'polygon':
       info = !isoGrid ? t('hint.shape') : options.plane !== 'flat' ? t('hint.plane') : t('hint.isoShape');
       body = (
         <>
@@ -438,6 +471,27 @@ export function ToolOptionsBar() {
                 onChange={(v) => editor.setOption('radius', v)}
               />
             </Row>
+          )}
+          {tool === 'polygon' && (
+            <>
+              <Row label={t('options.sides')}>
+                <NumberField
+                  value={options.polygonSides}
+                  min={3}
+                  max={12}
+                  label="⬡"
+                  ariaLabel={t('options.sides')}
+                  scrubHint={t('common.dragToAdjust')}
+                  sensitivity={12}
+                  onChange={(v) => editor.setOption('polygonSides', v)}
+                />
+              </Row>
+              <Checkbox
+                checked={options.polygonFlatTop}
+                onChange={set('polygonFlatTop')}
+                label={t('options.flatTop')}
+              />
+            </>
           )}
           <Checkbox checked={options.filled} onChange={set('filled')} label={t('options.filled')} />
           {/* A floor tile: which of its edges get the outline, so tiles side by side share one line. */}
@@ -935,7 +989,39 @@ export function ToolOptionsBar() {
               <div className="toolbar-divider" />
             </>
           )}
+          <IconButton
+            icon="duplicate"
+            label={t('move.duplicateHint')}
+            text={t('move.duplicate')}
+            className="icon-btn large"
+            onClick={() => editor.duplicate()}
+          />
           {flips}
+          <IconButton
+            icon="skew"
+            label={t('skew.hint')}
+            text={t('skew.title')}
+            className="icon-btn large"
+            aria-haspopup="menu"
+            pressed={options.skewSides}
+            onClick={(e) =>
+              openMenu(e.currentTarget, [
+                {
+                  label: t('skew.sides'),
+                  checked: options.skewSides,
+                  onSelect: () => editor.setOption('skewSides', !options.skewSides),
+                },
+                '-',
+                { label: t('skew.up', { ratio: '2:1' }), onSelect: () => editor.skew('y', -0.5) },
+                { label: t('skew.down', { ratio: '2:1' }), onSelect: () => editor.skew('y', 0.5) },
+                { label: t('skew.up', { ratio: '1:1' }), onSelect: () => editor.skew('y', -1) },
+                { label: t('skew.down', { ratio: '1:1' }), onSelect: () => editor.skew('y', 1) },
+                '-',
+                { label: t('skew.leanRight', { ratio: '1:2' }), onSelect: () => editor.skew('x', 0.5, true) },
+                { label: t('skew.leanLeft', { ratio: '1:2' }), onSelect: () => editor.skew('x', -0.5, true) },
+              ])
+            }
+          />
           <div className="toolbar-divider" />
           {aligns}
         </>

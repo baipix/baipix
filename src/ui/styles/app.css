@@ -86,8 +86,11 @@ body.is-resizing * {
 /* ---------- Layout ---------- */
 /* The floating toolbar's distance from the bottom; the tool options, toasts and adjust panel sit above it. */
 :root {
-  /* The timeline, when shown, sets --timeline-space: everything at the bottom moves up above it. */
-  --toolbar-bottom: calc(16px + var(--timeline-space, 0px) + env(safe-area-inset-bottom, 0px));
+  /* The timeline, when shown, sets --timeline-space, and an upright tablet's palette strip
+     --strip-space: everything at the bottom moves up above them. */
+  --toolbar-bottom: calc(
+    16px + var(--timeline-space, 0px) + var(--strip-space, 0px) + env(safe-area-inset-bottom, 0px)
+  );
   /* Just above the toolbar, whatever the size of its tools: where the next floating bar goes. */
   --above-toolbar: calc(var(--toolbar-bottom) + var(--tool) + 16px);
   /* The tool options' bar. */
@@ -255,7 +258,7 @@ body.is-resizing * {
   display: grid;
   gap: 10px;
 }
-@media (max-width: 820px) {
+@media (max-width: 699px), (max-width: 820px) and (pointer: fine) {
   .menubar-export span {
     display: none;
   }
@@ -578,6 +581,16 @@ body.is-resizing * {
   opacity: 0.4;
   background: transparent;
 }
+
+/* An action that permanently removes something. */
+.btn.is-danger {
+  color: var(--danger);
+}
+
+.btn.is-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
 .btn-primary {
   border-color: var(--accent);
   background: var(--accent);
@@ -715,6 +728,79 @@ body.is-resizing * {
   margin: 0;
   accent-color: var(--accent);
 }
+
+/* A file selection checkbox: violet when checked, with a white tick. */
+.checkbox.is-selection {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.checkbox.is-selection input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.checkbox-mark {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid color-mix(in srgb, var(--text) 65%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel) 75%, transparent);
+}
+
+.checkbox-mark::after {
+  width: 4px;
+  height: 8px;
+  border: solid var(--glow-ink);
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: rotate(45deg) scale(0);
+  margin-top: -2px;
+}
+
+.checkbox.is-selection input:checked + .checkbox-mark {
+  border-color: var(--glow);
+  background: var(--glow);
+}
+
+.checkbox.is-selection input:checked + .checkbox-mark::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.checkbox.is-selection input:focus-visible + .checkbox-mark {
+  outline: 2px solid var(--glow-line);
+  outline-offset: 2px;
+}
+
+/* Keep the selection target comfortable on touch screens. */
+@media (pointer: coarse) {
+  .checkbox.is-selection {
+    width: var(--touch);
+    height: var(--touch);
+    min-height: var(--touch);
+  }
+
+  .checkbox-mark {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+  }
+}
+
 .select-plain {
   max-width: 128px;
   height: var(--control);
@@ -1031,6 +1117,10 @@ body.is-resizing * {
       11 11,
     crosshair;
   touch-action: none;
+}
+/* View › Grayscale: the drawing in perceived lightness (the browser's luma), the pixels untouched. */
+.is-grayscale {
+  filter: grayscale(1);
 }
 /* Move tool: the system's arrow. The layer it would take is outlined on the canvas instead. */
 .canvas-wrap[data-tool='move'] .canvas {
@@ -1637,7 +1727,8 @@ body.is-dragging-swatch * {
 }
 .menu {
   position: fixed;
-  z-index: 60;
+  /* Above the first-launch tour's ring and bubble (66, 67): a menu opened is what's being used. */
+  z-index: 68;
   min-width: 220px;
   /* Long menus (the palettes) scroll instead of leaving the window: what shows of it on a phone,
      where the browser's bars take part of the height (dvh). */
@@ -2089,7 +2180,7 @@ body.is-dragging-swatch * {
 }
 
 /* ---------- Small screens: panels become bottom sheets ---------- */
-@media (max-width: 820px) {
+@media (max-width: 699px), (max-width: 820px) and (pointer: fine) {
   .app,
   .app.ui-hidden {
     grid-template-columns: minmax(0, 1fr);
@@ -2395,7 +2486,9 @@ body.is-dragging-swatch * {
   }
   /* The phone's bars are made for a finger, even in a narrow window on a computer. */
   :root {
-    --toolbar-bottom: calc(10px + var(--timeline-space, 0px) + env(safe-area-inset-bottom, 0px));
+    --toolbar-bottom: calc(
+      10px + var(--timeline-space, 0px) + var(--strip-space, 0px) + env(safe-area-inset-bottom, 0px)
+    );
     --tool: var(--touch);
   }
   /* Tighter tool options: the field's own icon stands in for its label. What doesn't fit scrolls
@@ -2452,7 +2545,7 @@ body.is-dragging-swatch * {
 .panel-header.sheet-header {
   display: none;
 }
-@media (max-width: 820px) {
+@media (max-width: 699px), (max-width: 820px) and (pointer: fine) {
   .icon-btn.sheet-close {
     display: grid;
   }
@@ -2557,7 +2650,7 @@ body.is-dragging-swatch * {
 .panel-left.is-folded .panel-header {
   border-bottom: 0;
 }
-@media (min-width: 821px) {
+@media (min-width: 821px), (min-width: 700px) and (pointer: coarse) {
   .panel-left.is-folded {
     width: max-content;
     max-width: calc(var(--left-width) + 120px);
@@ -2611,7 +2704,7 @@ body.is-dragging-swatch * {
 }
 
 /* Floating side panels: the workspace fills the window, the panels sit over it with a margin. */
-@media (min-width: 821px) {
+@media (min-width: 821px), (min-width: 700px) and (pointer: coarse) {
   .workspace {
     grid-column: 1 / -1;
     grid-row: 2;
@@ -2631,7 +2724,7 @@ body.is-dragging-swatch * {
   .panel-left {
     grid-column: 1;
     align-self: start;
-    max-height: calc(100% - 26px - var(--timeline-space, 0px));
+    max-height: calc(100% - 26px - var(--timeline-space, 0px) + var(--strip-space, 0px));
     margin: 12px 0 14px 12px;
   }
   /* As tall as what it shows, like the left one: it only holds what depends on the selection. */
@@ -2639,7 +2732,7 @@ body.is-dragging-swatch * {
   .panel-right {
     grid-column: 3;
     align-self: start;
-    max-height: calc(100% - 26px - 48px - var(--timeline-space, 0px));
+    max-height: calc(100% - 26px - 48px - var(--timeline-space, 0px) + var(--strip-space, 0px));
     margin: 12px 12px 14px 0;
   }
   /* The handle lines up with the panel's inner edge, between its rounded corners, so the highlight
@@ -2647,7 +2740,7 @@ body.is-dragging-swatch * {
   .resizer {
     z-index: 11;
     top: 24px;
-    bottom: calc(26px + var(--timeline-space, 0px));
+    bottom: calc(26px + var(--timeline-space, 0px) + var(--strip-space, 0px));
     width: 8px;
   }
   .resizer-left {
@@ -2655,11 +2748,11 @@ body.is-dragging-swatch * {
   }
   /* Rulers shown: the panels move aside, by a ruler's thickness (18px), to leave them in view. */
   .app.has-rulers .panel-left {
-    max-height: calc(100% - 44px - var(--timeline-space, 0px));
+    max-height: calc(100% - 44px - var(--timeline-space, 0px) + var(--strip-space, 0px));
     margin: 30px 0 14px 30px;
   }
   .app.has-rulers .panel-right {
-    max-height: calc(100% - 44px - 48px - var(--timeline-space, 0px));
+    max-height: calc(100% - 44px - 48px - var(--timeline-space, 0px) + var(--strip-space, 0px));
     margin-top: 30px;
   }
   .app.has-rulers .resizer {
@@ -2676,6 +2769,77 @@ body.is-dragging-swatch * {
   }
   .coordinates {
     right: calc(var(--right-width) + 16px);
+  }
+}
+
+/* ---------- Tablets: a touch screen wider than a phone ----------
+   The tools stand in a rail down the left edge, under the thumb, with Undo and Redo at its foot; the
+   tool's options take the toolbar's place at the bottom. The panels move aside for the rail. */
+@media (min-width: 700px) and (pointer: coarse) {
+  :root {
+    --rail: calc(var(--tool) + 8px);
+    --above-toolbar: var(--toolbar-bottom);
+  }
+  .toolbar {
+    left: 12px;
+    top: 12px;
+    bottom: auto;
+    max-width: none;
+    max-height: calc(100% - 24px - var(--timeline-space, 0px) + var(--strip-space, 0px));
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transform: none;
+  }
+  .toolbar > .toolbar-divider {
+    width: 20px;
+    height: 1px;
+    margin: 4px 0;
+  }
+  /* A family's caret sits in its button's corner, like a small triangle, so the rail stays narrow. */
+  .tool-split {
+    position: relative;
+  }
+  .tool-caret {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 20px;
+    height: 20px;
+  }
+  .app .panel-left,
+  .app.has-rulers .panel-left {
+    margin-left: calc(12px + var(--rail) + 8px);
+  }
+  .app {
+    grid-template-columns: calc(var(--left-width, 240px) + var(--rail) + 8px) minmax(0, 1fr) var(
+        --right-width,
+        248px
+      );
+  }
+  /* Panels aren't resized with a finger. */
+  .resizer {
+    display: none;
+  }
+}
+/* Upright, there's no room for the drawing between two open panels: they're closed to start with,
+   and open over the drawing from their buttons in the top bar. A tap beside closes them. */
+.menubar-panels {
+  display: none;
+}
+@media (min-width: 700px) and (pointer: coarse) and (orientation: portrait) {
+  .app:not(.sheet-left) .panel-left,
+  .app:not(.sheet-right) .panel-right {
+    display: none;
+  }
+  .panel {
+    z-index: 30;
+    box-shadow: var(--shadow-pop);
+  }
+  .menubar-panels {
+    display: flex;
+    align-items: center;
+    gap: 2px;
   }
 }
 
@@ -2910,6 +3074,10 @@ body.is-dragging-swatch * {
 .home-card:hover {
   border-color: var(--frame-strong);
 }
+.home-card.is-selected {
+  border-color: var(--glow-line);
+  box-shadow: 0 0 0 1px var(--glow-line);
+}
 .home-card:focus-visible {
   outline: 2px solid var(--glow-line);
   outline-offset: 2px;
@@ -2984,6 +3152,54 @@ body.is-dragging-swatch * {
   align-items: center;
   gap: 8px;
 }
+
+.home-mobile-toolbar {
+  display: none;
+}
+
+.home-mobile-actions {
+  display: none;
+}
+
+.home-selection-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  white-space: nowrap;
+}
+
+.home-selection-toolbar > .icon-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+}
+
+.home-selection-toolbar .btn {
+  height: 24px;
+  border: 0;
+  padding: 0 10px;
+}
+
+.home-selection-count {
+  padding-right: 4px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.home-selection-separator {
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+}
+
 .home-top-actions {
   display: flex;
   gap: 8px;
@@ -3034,6 +3250,46 @@ body.is-dragging-swatch * {
 .home-table td:first-child {
   border-radius: var(--radius) 0 0 var(--radius);
 }
+.home-table th.home-td-select,
+.home-table td.home-td-select {
+  width: 32px;
+  padding-right: 0;
+  text-align: center;
+}
+
+.home-table .home-td-select > .checkbox.is-selection {
+  margin: 0 auto;
+}
+
+.home-card > .checkbox.is-selection {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 1;
+}
+
+.home-card > .checkbox.is-selection,
+.home-table .home-td-select > .checkbox.is-selection {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+/* Show selection controls on hover, keyboard focus, or while selecting. */
+.home-card:hover > .checkbox.is-selection,
+.home-card.is-selected > .checkbox.is-selection,
+.home-card:focus-visible > .checkbox.is-selection,
+.home-card > .checkbox.is-selection:has(input:focus-visible),
+.home-grid.is-selecting .home-card > .checkbox.is-selection,
+.home-table tbody tr:hover .home-td-select > .checkbox.is-selection,
+.home-table tbody tr.is-selected .home-td-select > .checkbox.is-selection,
+.home-table tbody tr:focus-visible .home-td-select > .checkbox.is-selection,
+.home-table .home-td-select > .checkbox.is-selection:has(input:focus-visible),
+.home-table.is-selecting tbody tr .home-td-select > .checkbox.is-selection {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .home-table td:last-child {
   border-radius: 0 var(--radius) var(--radius) 0;
 }
@@ -3043,6 +3299,9 @@ body.is-dragging-swatch * {
 .home-table tbody tr:hover td,
 .home-table tbody tr:focus-within td {
   background: var(--hover);
+}
+.home-table tbody tr.is-selected td {
+  background: color-mix(in srgb, var(--glow-line) 14%, var(--panel));
 }
 .home-table tbody tr:focus-visible {
   outline: 2px solid var(--glow-line);
@@ -3310,15 +3569,144 @@ body.is-dragging-swatch * {
    editor's Help menu has them); two templates a row. In the top bar, Download all and Import show
    only their icon. The sort and the views go under the title, the sort taking the row's width,
    on one line. */
-@media (max-width: 820px) {
+@media (max-width: 699px), (max-width: 820px) and (pointer: fine) {
   .home-toolbar {
-    flex-wrap: wrap;
-    row-gap: 12px;
+    display: block;
+    padding: 12px 0 16px;
   }
+
+  .home-toolbar-title-desktop,
+  .home-toolbar-tools-desktop {
+    display: none;
+  }
+
+  .home-mobile-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .home-mobile-toolbar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .home-mobile-toolbar-head .btn {
+    height: 36px;
+    padding: 0 14px;
+  }
+
+  .home-mobile-toolbar-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 44px;
+  }
+
+  .home-mobile-toolbar-tools .home-sort {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .home-mobile-empty {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    justify-content: flex-start;
+    padding: 0 12px;
+  }
+
+  .home-mobile-toolbar-spacer {
+    flex: 1;
+  }
+
+  .home-mobile-selection-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: 44px;
+  }
+
+  .home-mobile-selection-head > .icon-btn {
+    width: 44px;
+    height: 44px;
+    margin-left: -10px;
+  }
+
+  .home-mobile-selection-count {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .home-mobile-selection-head > .btn {
+    height: 36px;
+    min-width: 0;
+    max-width: 42%;
+    padding: 0 10px;
+  }
+
+  .home-mobile-action-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .home-mobile-actions {
+    position: fixed;
+    z-index: 60;
+    right: 12px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--panel);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .home-mobile-action {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--hover);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .home-mobile-action .icon {
+    flex: none;
+  }
+
+  .home.is-mobile-selecting .home-main {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  }
+
   .home-toolbar-tools {
     flex: 1 1 100%;
     min-width: 0;
-    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .home-selection-toolbar {
+    flex: 1 1 100%;
+    min-width: 0;
   }
   .home-sort {
     flex: 1 1 auto;
@@ -3361,6 +3749,18 @@ body.is-dragging-swatch * {
   }
   .home-welcome {
     padding-top: 32px;
+  }
+
+  .home-card:hover > .checkbox.is-selection,
+  .home-table tbody tr:hover .home-td-select > .checkbox.is-selection {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .home-grid.is-selecting .home-card > .checkbox.is-selection,
+  .home-table.is-selecting tbody tr .home-td-select > .checkbox.is-selection {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
@@ -3423,7 +3823,7 @@ body.is-dragging-swatch * {
 .app.ui-hidden .floating-preview {
   display: none;
 }
-@media (max-width: 820px) {
+@media (max-width: 699px), (max-width: 820px) and (pointer: fine) {
   .floating-preview {
     display: none;
   }
@@ -4018,7 +4418,7 @@ body.is-dragging-swatch * {
   position: absolute;
   left: 12px;
   right: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(12px + var(--strip-space, 0px) + env(safe-area-inset-bottom, 0px));
   z-index: 5;
   display: flex;
   flex-direction: column;
@@ -4062,12 +4462,16 @@ body.is-dragging-swatch * {
   margin-right: 8px;
   font-weight: 600;
 }
-.timeline-count {
-  min-width: 44px;
+.timeline-count,
+.timeline-total {
   margin: 0 4px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   text-align: center;
+  white-space: nowrap;
+}
+.timeline-count {
+  min-width: 44px;
 }
 .timeline-duration {
   width: 132px;
@@ -4255,4 +4659,116 @@ body.is-dragging-swatch * {
 }
 .timeline-cel.is-active .timeline-dot {
   color: var(--glow-ink);
+}
+/* A short name under an icon, on a tablet only: there's no hover there to show the tooltip. */
+.icon-btn-text {
+  display: none;
+}
+@media (min-width: 700px) and (pointer: coarse) {
+  .tool-options .icon-btn:has(.icon-btn-text) {
+    width: auto;
+    min-width: var(--tool);
+    height: auto;
+    padding: 4px 8px;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .icon-btn-text {
+    display: block;
+    font-size: 11px;
+    line-height: 14px;
+    white-space: nowrap;
+  }
+}
+
+/* An upright tablet's palette, a strip along the bottom: the two colors, then the swatches in one
+   row that scrolls sideways. */
+.color-strip {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.color-strip-chips {
+  position: relative;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+}
+/* The color drawn with in front, the one behind peeking out under it. */
+.color-strip-chip {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: conic-gradient(var(--check-b) 25%, var(--check-a) 0 50%, var(--check-b) 0 75%, var(--check-a) 0)
+    0 0 / 8px 8px;
+  box-shadow:
+    0 0 0 1px var(--swatch-edge),
+    0 0 0 3px var(--panel);
+}
+.color-strip-chip i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.color-strip-chip.is-primary {
+  z-index: 1;
+  top: 5px;
+  left: 5px;
+}
+.color-strip-chip.is-secondary {
+  right: 5px;
+  bottom: 5px;
+}
+.color-strip-swatches {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.color-strip-swatch {
+  flex: none;
+  width: 36px;
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--swatch-edge);
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.color-strip-swatch.is-secondary {
+  box-shadow:
+    inset 0 0 0 1px var(--swatch-edge),
+    inset 0 0 0 3px var(--panel);
+}
+.color-strip-swatch.is-primary {
+  box-shadow:
+    inset 0 0 0 2px var(--glow),
+    inset 0 0 0 4px var(--panel);
+}
+
+/* The sprite sheet's data file: its button, or the way back to the grid. */
+.sprite-sheet-json {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }

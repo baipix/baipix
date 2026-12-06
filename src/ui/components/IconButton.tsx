@@ -11,6 +11,8 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   pressed?: boolean;
   /** Shows a caret after the icon. */
   caret?: boolean;
+  /** A short name under the icon, shown on a tablet, where there's no hover for the tooltip. */
+  text?: string;
 }
 
 export function IconButton({
@@ -20,6 +22,7 @@ export function IconButton({
   iconSize = 16,
   pressed,
   caret = false,
+  text,
   className = 'icon-btn',
   ...rest
 }: IconButtonProps) {
@@ -35,6 +38,7 @@ export function IconButton({
     >
       <Icon name={icon} size={iconSize} />
       {caret && <Icon name="caret" size={12} />}
+      {text && <span className="icon-btn-text">{text}</span>}
     </button>
   );
 }

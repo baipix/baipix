@@ -9,8 +9,10 @@ import {
   isStill,
   normalizeFrames,
   onionFrames,
+  scaleDurations,
   showFrame,
   stillUnder,
+  totalDuration,
 } from '../src/engine/frames';
 import { createDocument } from '../src/engine/document';
 import { documentFromJson, documentToJson, deserializeDocument } from '../src/storage/fileFormat';
@@ -248,6 +250,40 @@ describe('several frames at once', () => {
     e.addFrame();
     e.setFrameDuration(250, [0, 2]);
     expect(doc(e).frames!.map((f) => f.duration)).toEqual([250, 100, 250]);
+  });
+
+  it('computes total loop and selected frame durations', () => {
+    const e = editor();
+    expect(totalDuration(doc(e))).toBe(100);
+    e.addFrame();
+    e.addFrame();
+    e.setFrameDuration(200, [2]);
+    expect(totalDuration(doc(e))).toBe(400);
+    expect(totalDuration(doc(e), [0, 2])).toBe(300);
+    expect(totalDuration(doc(e), [2, 2])).toBe(200);
+  });
+
+  it('stretches selected frames proportionally while keeping their rhythm', () => {
+    const e = editor();
+    e.addFrame();
+    e.addFrame();
+    e.setFrameDuration(200, [2]);
+    // 100, 100, 200 -> 200, 200, 400
+    e.scaleFrameDurations(2, [0, 1, 2]);
+    expect(doc(e).frames!.map((f) => f.duration)).toEqual([200, 200, 400]);
+    expect(totalDuration(doc(e))).toBe(800);
+
+    // Scaling a subset leaves other frames untouched, and undo restores them.
+    e.scaleFrameDurations(0.5, [0, 2]);
+    expect(doc(e).frames!.map((f) => f.duration)).toEqual([100, 200, 200]);
+    e.undo();
+    expect(doc(e).frames!.map((f) => f.duration)).toEqual([200, 200, 400]);
+
+    // Clamps to DURATION bounds and ignores non-positive factors.
+    scaleDurations(doc(e), 0, [0]);
+    expect(doc(e).frames!.map((f) => f.duration)).toEqual([200, 200, 400]);
+    scaleDurations(doc(e), 100, [2]);
+    expect(doc(e).frames![2].duration).toBe(10_000);
   });
 });
 

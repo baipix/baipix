@@ -36,15 +36,31 @@ export function constrainAngle(start: Point, end: Point): Point {
   return { x: start.x + Math.sign(dx) * d, y: start.y + Math.sign(dy) * d };
 }
 
-/** The directions a line snaps to with Shift, in degrees: 0°, the two isometric ones (2:1 and 1:2), 45° and 90°. */
-const SNAPS = [0, Math.atan(1 / 2), Math.PI / 4, Math.atan(2), Math.PI / 2];
+/**
+ * The slopes a line snaps to with Shift (or Perfect angles): 0°, 45°, 90°, and the even steps of
+ * pixel art, n pixels along for one across, n being 2 (the isometric line), 3 or 4. `run` is n,
+ * 0 for the straight ones and 45°; `wide` is a step along x rather than y.
+ */
+const SNAPS: { angle: number; run: number; wide: boolean }[] = [
+  { angle: 0, run: 0, wide: true },
+  ...[4, 3, 2].map((run) => ({ angle: Math.atan(1 / run), run, wide: true })),
+  { angle: Math.PI / 4, run: 0, wide: true },
+  ...[2, 3, 4].map((run) => ({ angle: Math.atan(run), run, wide: false })),
+  { angle: Math.PI / 2, run: 0, wide: false },
+];
 
 /**
- * A line snapped to the nearest of 0°, 2:1, 45°, 1:2 and 90° from `start` towards `end`. The
- * isometric ones are drawn in clean steps of exactly two pixels, each pair one row (or column) on
- * from the last: the 2:1 line of isometric pixel art, with no doubled or lone pixel.
+ * A line snapped to the nearest of those slopes from `start` towards `end`. The stepped ones are
+ * drawn in clean runs of exactly n pixels, each run one row (or column) on from the last: the 2:1
+ * line of isometric pixel art, or a gentler 3:1 or 4:1, with no doubled or lone pixel. `runs` keeps
+ * only some of the steps: just 2 on an isometric grid.
  */
-export function snappedLine(start: Point, end: Point, plot: PlotFn): void {
+export function snappedLine(
+  start: Point,
+  end: Point,
+  plot: PlotFn,
+  runs: readonly number[] = [2, 3, 4],
+): void {
   const dx = end.x - start.x;
   const dy = end.y - start.y;
   const ax = Math.abs(dx);
@@ -52,18 +68,32 @@ export function snappedLine(start: Point, end: Point, plot: PlotFn): void {
   const sx = dx < 0 ? -1 : 1;
   const sy = dy < 0 ? -1 : 1;
   const angle = Math.atan2(ay, ax);
-  const snap = SNAPS.reduce((best, a) => (Math.abs(a - angle) < Math.abs(best - angle) ? a : best));
-  if (snap === SNAPS[1] || snap === SNAPS[3]) {
-    // Steps of two along the long side: n of them, plus the pair at the start.
-    const wide = snap === SNAPS[1];
-    const n = Math.round((wide ? 2 * ax + ay : ax + 2 * ay) / 5);
+  const snaps = SNAPS.filter((a) => !a.run || runs.includes(a.run));
+  const snap = snaps.reduce((best, a) =>
+    Math.abs(a.angle - angle) < Math.abs(best.angle - angle) ? a : best,
+  );
+  if (snap.run) {
+    // The run k spans run * k to run * k + run - 1 along, and k across: end on the one whose middle
+    // is nearest the pointer.
+    const { run, wide } = snap;
+    const mid = (run - 1) / 2;
+    const n = Math.max(
+      0,
+      Math.round((wide ? run * (ax - mid) + ay : ax + run * (ay - mid)) / (run * run + 1)),
+    );
     for (let k = 0; k <= n; k++)
-      for (let j = 0; j < 2; j++)
-        if (wide) plot(start.x + sx * (2 * k + j), start.y + sy * k);
-        else plot(start.x + sx * k, start.y + sy * (2 * k + j));
+      for (let j = 0; j < run; j++)
+        if (wide) plot(start.x + sx * (run * k + j), start.y + sy * k);
+        else plot(start.x + sx * k, start.y + sy * (run * k + j));
     return;
   }
-  const b = constrainAngle(start, end);
+  const d = Math.max(ax, ay);
+  const b =
+    snap.angle === 0
+      ? { x: end.x, y: start.y }
+      : snap.angle === Math.PI / 2
+        ? { x: start.x, y: end.y }
+        : { x: start.x + sx * d, y: start.y + sy * d };
   line(start.x, start.y, b.x, b.y, plot);
 }
 
@@ -323,6 +353,93 @@ export function starPoints(x0: number, y0: number, x1: number, y1: number): Poin
           : x1 - Math.round((1 - u) * w);
     return { x, y: y0 + Math.round(((p.y - minY) / (maxY - minY)) * h) };
   });
+}
+
+/**
+ * A polygon of `sides` sides (3 to 12) fitted in the box, its top a corner, or a side with
+ * `flatTop`. Like the star, only the left half is worked out, and mirrored by the caller through
+ * `mirroredHalf`, so it stays exactly symmetric. Its sides go from corner to corner as clean pixel
+ * art lines where they're close to one (straight, 45°, or 2:1, 3:1, 4:1 either way, in even runs),
+ * each starting where the last one ended, so it stays in one piece; the others are plain lines.
+ * Returns the left half's outline, from the top on the axis down to the bottom on the axis.
+ */
+export function polygonHalf(
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  sides: number,
+  flatTop: boolean,
+): Point[] {
+  const n = Math.max(3, Math.min(12, Math.round(sides)));
+  const unit = polygonUnit(n, flatTop);
+  const [minX, maxX] = [Math.min(...unit.map((p) => p.x)), Math.max(...unit.map((p) => p.x))];
+  const [minY, maxY] = [Math.min(...unit.map((p) => p.y)), Math.max(...unit.map((p) => p.y))];
+  const cx = (x0 + x1) / 2;
+  const axis = Math.floor(cx);
+  // The corners on the left of the axis, top to bottom (a convex shape goes down its left side).
+  const left = unit
+    .map((p) => ({
+      x: x0 + ((p.x - minX) / (maxX - minX)) * (x1 - x0),
+      y: y0 + ((p.y - minY) / (maxY - minY)) * (y1 - y0),
+    }))
+    .filter((p) => p.x < cx - 1e-6)
+    .sort((a, b) => a.y - b.y)
+    .map((p) => ({ x: Math.round(p.x), y: Math.round(p.y) }));
+  const out: Point[] = [];
+  const plot: PlotFn = (x, y) => out.push({ x, y });
+  let at: Point = { x: axis, y: y0 };
+  plot(at.x, at.y);
+  // Too narrow for anything on the left (the first click, before the drag): a line down the axis.
+  if (!left.length) {
+    if (y1 > y0) line(axis, y0 + 1, axis, y1, plot);
+    return out;
+  }
+  for (const corner of left) at = cleanSide(at, corner, plot);
+  // A corner at the bottom: one more side, to the axis. A side at the bottom: closed along it,
+  // level with where the left side ended.
+  if (left.at(-1)!.y < y1) at = cleanSide(at, { x: axis, y: y1 }, plot);
+  if (at.x < axis) line(at.x, at.y, axis, at.y, plot);
+  return out;
+}
+
+/** The corners of a regular polygon on a unit circle, clockwise from the top. */
+export function polygonUnit(sides: number, flatTop: boolean): Point[] {
+  return Array.from({ length: sides }, (_, i) => {
+    const a = -Math.PI / 2 + (flatTop ? Math.PI / sides : 0) + (i * 2 * Math.PI) / sides;
+    return { x: Math.cos(a), y: Math.sin(a) };
+  });
+}
+
+/** How close, in radians, a side has to be to a clean slope to be drawn as one. */
+const SIDE_SNAP = (8 * Math.PI) / 180;
+
+/** A side from `a` towards `b`: a clean line when close to one, a plain line otherwise. Returns its last pixel. */
+function cleanSide(a: Point, b: Point, plot: PlotFn): Point {
+  if (a.x === b.x && a.y === b.y) return a;
+  const angle = Math.atan2(Math.abs(b.y - a.y), Math.abs(b.x - a.x));
+  if (SNAPS.some((snap) => Math.abs(snap.angle - angle) <= SIDE_SNAP)) {
+    let last = a;
+    snappedLine(a, b, (x, y) => {
+      plot(x, y);
+      last = { x, y };
+    });
+    return last;
+  }
+  line(a.x, a.y, b.x, b.y, plot);
+  return b;
+}
+
+/** A polygon's left half (see polygonHalf), drawn: its outline, or filled from its edge to the axis. */
+export function polygonShape(half: Point[], filled: boolean, plot: PlotFn): void {
+  if (!filled) {
+    for (const p of half) plot(p.x, p.y);
+    return;
+  }
+  const axis = half[0].x;
+  const from = new Map<number, number>();
+  for (const p of half) from.set(p.y, Math.min(p.x, from.get(p.y) ?? p.x));
+  for (const [y, x] of from) for (let k = x; k <= axis; k++) plot(k, y);
 }
 
 /** Top-left aligned square brush footprint. Odd sizes are centered on (cx, cy). */

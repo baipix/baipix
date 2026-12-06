@@ -34,7 +34,7 @@ Got the frames already? An animated GIF or a sprite sheet [imports as an animati
 
 **Shift-click** a frame's number to pick every frame from the shown one up to it, **Ctrl-click** to add or remove one. Picked frames get a light violet. Then:
 
-- the **duration** sets all of them;
+- the **duration** sets all of them; the frame menu’s **Speed** (in **Duration** on touch screens) halves or doubles their durations while keeping their relative rhythm. The timeline displays the loop total, and on larger screens the selected total too;
 - **Copy frames** and **Paste frames** put them after the frame shown, on this board or on another one of the same size, durations included. Each layer takes the pixels of the same layer, or of a layer with the same name on another board;
 - **Reverse frames** swaps their order in the places they hold, to make a loop come back;
 - **Delete** removes them all, in one step to undo.

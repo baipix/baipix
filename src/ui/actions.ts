@@ -38,7 +38,8 @@ import { t, type MessageKey } from '../i18n';
 import { copyHtmlAndPng, copyPng, copyText } from '../io/clipboard';
 import { saveFile, safeFileName } from '../io/download';
 import { imageToBlock, loadImage, readPixels } from '../io/image';
-import { pickFile } from '../io/pickFile';
+import { pickFile, pickFiles } from '../io/pickFile';
+import { parseSheetJson, sliceSheetFrames } from '../engine/import/sheetJson';
 import { referenceFromFile } from '../io/reference';
 import { zip } from '../io/zip';
 import { canvasToBlob, renderToCanvas } from '../io/png';
@@ -926,8 +927,13 @@ export function createActions(editor: Editor) {
 
     /** Same size as the canvas: added as a layer (unless `asNewFile`). Otherwise: a new file. */
     async importImage(file?: File | null, asNewFile = false) {
-      const f = file ?? (await pickFile('image/*'));
+      // Aseprite files are offered too: it's where people look for them (they open as a new file).
+      const f = file ?? (await pickFile('image/*,.ase,.aseprite'));
       if (!f) return;
+      if (isAsepriteFile(f)) {
+        await openAsepriteFile(f);
+        return;
+      }
 
       if (/\.(hex|gpl)$/i.test(f.name)) {
         await importPalette(f);
@@ -1001,7 +1007,11 @@ export function createActions(editor: Editor) {
 
     /** Slices a sprite sheet into frames by cell dimensions or columns/rows. */
     async importSpriteSheet(file?: File | null) {
-      const f = file ?? (await pickFile('image/*'));
+      // The picture, and the data file that often comes with it (its frames and their durations).
+      const picked = file ? [file] : await pickFiles('image/*,.json,application/json');
+      const isJson = (x: File) => /\.json$/i.test(x.name) || x.type === 'application/json';
+      const f = picked.find((x) => !isJson(x));
+      const jsonFile = picked.find(isJson);
       if (!f) return;
       if (!isImageFile(f)) {
         toast(t('toast.notImage'));
@@ -1074,10 +1084,32 @@ export function createActions(editor: Editor) {
         return;
       }
 
+      // The data file's numbers are in the sheet's pixels: divided by the scale when it was enlarged.
+      const readJson = async (jf: File) => {
+        const frames = parseSheetJson(await jf.text());
+        return (
+          frames &&
+          sliceSheetFrames(working.pixels, working.width, working.height, frames, recoveredScale ?? 1)
+        );
+      };
+      const first = jsonFile && (await readJson(jsonFile));
+      if (jsonFile && !first) toast(t('spriteSheet.jsonUnreadable'));
+      const addFrames = (frameList: ImportedFrame[], cellWidth: number, cellHeight: number) => {
+        const next = createAnimatedDocument(name, cellWidth, cellHeight, frameList, t('default.image'));
+        editor.addDocument(next);
+        toast(t('toast.spriteSheetImported', { count: frameList.length, w: cellWidth, h: cellHeight }));
+      };
+
       await new Promise<void>((resolve) =>
         openDialog({
           type: 'spriteSheet',
           image: working,
+          ...(jsonFile && first && { json: { name: jsonFile.name, slice: first } }),
+          readJson,
+          onFrames: (slice) => {
+            addFrames(slice.frames, slice.cellWidth, slice.cellHeight);
+            resolve();
+          },
           onSlice: (cellWidth, cellHeight, cols, rows, duration) => {
             const cells = sliceSpriteSheet(
               working.pixels,
@@ -1103,11 +1135,7 @@ export function createActions(editor: Editor) {
                   : t('toast.imageAsFile', { w: single.width, h: single.height }),
                 f,
               );
-            } else {
-              const next = createAnimatedDocument(name, cellWidth, cellHeight, frameList, t('default.image'));
-              editor.addDocument(next);
-              toast(t('toast.spriteSheetImported', { count: frameList.length, w: cellWidth, h: cellHeight }));
-            }
+            } else addFrames(frameList, cellWidth, cellHeight);
             resolve();
           },
           onSingleImage: () => {
@@ -1206,6 +1234,35 @@ export function createActions(editor: Editor) {
       if (!last) return toast(t('toast.deleted', { name }), undoDelete());
       showEmptyHome(editor);
       toast(t('toast.deleted', { name }), {
+        label: t('common.undo'),
+        run: () => editor.restoreDeleted() && dropStarter(editor),
+      });
+    },
+
+    /** Moves the selected Drawings to Trash as one batch and offers one Undo for the whole batch. */
+    deleteFiles(ids: string[]) {
+      const files = editor.getState().files;
+      const deletesLastFiles = files.length === ids.length;
+      const singleFile = ids.length === 1 ? files.find((file) => file.id === ids[0]) : undefined;
+
+      const count = editor.deleteFiles(ids);
+
+      if (count === 0) {
+        return;
+      }
+
+      const message =
+        count === 1 && singleFile
+          ? t('toast.deleted', { name: singleFile.name })
+          : t('toast.filesDeleted', { count });
+
+      if (!deletesLastFiles) {
+        return toast(message, undoDelete());
+      }
+
+      showEmptyHome(editor);
+
+      toast(message, {
         label: t('common.undo'),
         run: () => editor.restoreDeleted() && dropStarter(editor),
       });

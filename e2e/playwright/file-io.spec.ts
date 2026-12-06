@@ -145,6 +145,20 @@ test('opens an Aseprite file', async ({ page }) => {
   expect((await getLayerNames(page)).sort()).toEqual(['a', 'b', 'c', 'd']);
 });
 
+test('opens an Aseprite file from Import an image too', async ({ page }) => {
+  await createNewFile(page);
+
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await clickMenuItem(page, 'File', 'Import an image…');
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles(
+    fileURLToPath(new URL('../../tests/fixtures/aseprite/abcd.aseprite', import.meta.url)),
+  );
+
+  await expect(page.locator('.menubar-file input')).toHaveValue('abcd');
+  await expect.poll(() => getLayerNames(page)).toHaveLength(4);
+});
+
 test('imports a sprite sheet as animation frames from File menu', async ({ page }) => {
   await createNewFile(page);
 
@@ -188,4 +202,49 @@ test('imports a sprite sheet as animation frames from File menu', async ({ page 
   await page.locator('.animate-button').click();
   await expect(page.locator('.timeline-frame')).toHaveCount(2);
   await expect(page.locator('.timeline-count')).toHaveText('1 / 2');
+});
+
+test('imports a sprite sheet with its JSON, each frame keeping its duration', async ({ page }) => {
+  await createNewFile(page);
+
+  const pngBytes = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 8;
+    canvas.height = 4;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Could not create canvas context.');
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(0, 0, 4, 4);
+    ctx.fillStyle = '#0000ff';
+    ctx.fillRect(4, 0, 4, 4);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('Failed to encode PNG.');
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  const json = JSON.stringify({
+    frames: {
+      'walk 0': { frame: { x: 0, y: 0, w: 4, h: 4 }, duration: 80 },
+      'walk 1': { frame: { x: 4, y: 0, w: 4, h: 4 }, duration: 280 },
+    },
+  });
+
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await clickMenuItem(page, 'File', 'Import a sprite sheet…');
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles([
+    { name: 'walk.png', mimeType: 'image/png', buffer: Buffer.from(pngBytes) },
+    { name: 'walk.json', mimeType: 'application/json', buffer: Buffer.from(json) },
+  ]);
+
+  const dialog = page.locator('dialog.sprite-sheet-dialog');
+  await expect(dialog).toContainText('2 frames from walk.json');
+  await dialog.getByRole('button', { name: 'Import 2 frames' }).click();
+  await expect(dialog).toBeHidden();
+
+  // The file as saved: its frames' durations.
+  const saved = await page.evaluate(() =>
+    (window as unknown as { baipix: { save(): string } }).baipix.save(),
+  );
+  const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((m) => Number(m[1]));
+  expect(durations).toEqual([80, 280]);
 });

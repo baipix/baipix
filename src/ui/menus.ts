@@ -49,7 +49,13 @@ export function newIssueUrl(kind: 'bug' | 'idea'): string {
 }
 
 /** A file's "…" menu, in the Files list and on the home screen cards (with `rename`, that types the name in place). */
-export function fileMenu(editor: Editor, actions: Actions, file: FileInfo, rename?: () => void): MenuItem[] {
+export function fileMenu(
+  editor: Editor,
+  actions: Actions,
+  file: FileInfo,
+  rename?: () => void,
+  beforeDelete?: () => void,
+): MenuItem[] {
   return [
     ...(rename ? [{ label: t('file.rename'), onSelect: rename }] : []),
     { label: t('file.duplicate'), onSelect: () => editor.duplicateFile(file.id) },
@@ -58,7 +64,13 @@ export function fileMenu(editor: Editor, actions: Actions, file: FileInfo, renam
       onSelect: () => (editor.switchFile(file.id), void actions.saveDocument()),
     },
     '-',
-    { label: t('common.delete'), onSelect: () => actions.deleteFile(file.id, file.name) },
+    {
+      label: t('common.delete'),
+      onSelect: () => {
+        beforeDelete?.();
+        actions.deleteFile(file.id, file.name);
+      },
+    },
   ];
 }
 
@@ -428,6 +440,12 @@ export const MENU_BAR: MenuBarMenu[] = [
           onSelect: () => editor.toggleView('rulers'),
         },
         {
+          label: t('menu.grayscale'),
+          shortcut: 'Shift+B',
+          checked: uiStore.get().grayscale,
+          onSelect: toggleGrayscale,
+        },
+        {
           label: t('display.isoGrid'),
           checked: !!s.doc.isoGrid,
           onSelect: () => editor.toggleIsoGrid(),
@@ -513,6 +531,9 @@ export const MENU_BAR: MenuBarMenu[] = [
 ];
 
 export const togglePreview = () => uiStore.set((u) => ({ preview: { ...u.preview, open: !u.preview.open } }));
+
+/** Shows the canvas and the preview in grayscale, to check values; the pixels are not changed. */
+export const toggleGrayscale = () => uiStore.set((u) => ({ grayscale: !u.grayscale }));
 
 /** Starts editing the file name: in the menu bar, or in the phone's top bar, which stands in for it. */
 export function renameFile() {

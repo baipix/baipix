@@ -6,6 +6,19 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The timeline shows how long the loop lasts, and with several frames picked, how long they last (not on a phone). Speed, in the frame menu, makes the picked frames twice as fast or twice as slow, keeping their rhythm: 100, 100 and 200 ms become 50, 50 and 100. ([#949](https://github.com/baipix/baipix/pull/949))
+- Two more Dithering patterns, crosshatching and bricks, for floors, walls and fabric. Like the others, they line up on the canvas grid, so strokes that cross stay in step, with the pencil, the lasso fill and the paint bucket. ([#953](https://github.com/baipix/baipix/pull/953))
+- View › Grayscale, Shift+B: the canvas and the preview window in grayscale, by perceived lightness, to check whether the foreground stands out and two colors are too close in brightness. The pixels themselves are not changed. ([#945](https://github.com/baipix/baipix/pull/945))
+- Outline as you paint, in the pencil's … menu: the stroke gets a 1-pixel outline as it goes, in the next darker color of its ramp in the palette, and covers its own outline where it comes back over it. A clean outline without drawing it by hand, handy with a finger or a pen. ([#944](https://github.com/baipix/baipix/pull/944))
+- Mix, in the pencil's options: each pass mixes the color into the pixels under the brush by a strength, and lands on the closest color of the palette on the way, so going over again blends a step further without leaving the palette. With a pen, pressure sets how much it mixes. ([#943](https://github.com/baipix/baipix/pull/943))
+- Import a sprite sheet with its JSON (Aseprite, TexturePacker, or Baipix's own export): pick both files, or the JSON from the dialog, and each frame is cut where the JSON says and keeps its own duration, instead of one for all. ([#935](https://github.com/baipix/baipix/pull/935))
+- Skew, with the Move tool: Cmd/Ctrl-drag a side of the frame to slant the selection or the layer in whole pixels, with no blur, and Shift snaps to 2:1, 1:1 or 1:2. Skew in the tool's options has the common slants in one click, and a way to slant with the sides without the key, on a tablet. ([#931](https://github.com/baipix/baipix/pull/931))
+- On a tablet held upright, the palette is a strip along the bottom, under the timeline and the tool's options: a tap picks the color drawn with, a long press the one behind, and the two colors at its start open the picker. A long palette scrolls sideways. ([#930](https://github.com/baipix/baipix/pull/930))
+- Duplicate, in the Move tool's options: the selection copied onto a new layer just above, in the same place and the same shape, or without a selection the layer, ready to drag, flip or turn. On a tablet, the Move tool's buttons have their names under them. ([#929](https://github.com/baipix/baipix/pull/929))
+- A Polygon in the shapes menu: 3 to 12 sides (a hexagon to start with, a diamond with 4), a corner or a side on top, outlined or filled, also on an isometric wall or the ground. Its sides are drawn as clean pixel art lines where they're close to one, and Shift makes it regular. ([#925](https://github.com/baipix/baipix/pull/925))
+- With a pen and Dithering on, the pencil's pressure sets how much of the pattern it lays: a light touch puts down 1 pixel in 4, pressing harder fills it in, up to solid, at the brush's full size. ([#924](https://github.com/baipix/baipix/pull/924))
+- Perfect angles, in the Line tool's options: every line snaps to the clean pixel art slopes, as with Shift, which then draws a free line. Handy on a tablet without a keyboard. ([#922](https://github.com/baipix/baipix/pull/922))
+- Several drawings at once, in Drawings and in Trash: tick them (or Cmd/Ctrl-click, Shift-click for a range, Select on a phone), then delete, restore or delete them for good in one go, with one Undo for the whole batch. ([#909](https://github.com/baipix/baipix/pull/909))
 - Stylus pressure: with a pen that senses pressure, pressing harder draws bigger, from 1 pixel up to the size picked, with the pencil, the eraser, Shade, Lighten and Blur, and sprays denser with the spray. It is off to start with, and shows in the tool's options once the pen has sent a pressure; Pressure response sets how fast it grows. ([#873](https://github.com/baipix/baipix/pull/873))
 - Stylus mode: with a pen (Apple Pencil, S Pen), the pen draws and fingers pan and zoom, so a palm or a finger no longer leaves marks. It turns on by itself the first time a pen comes near, and View › Stylus mode turns it off to draw with a finger. ([#871](https://github.com/baipix/baipix/pull/871))
 - The editor in Simplified Chinese (View › Language › 中文 (简体)). ([#774](https://github.com/baipix/baipix/pull/774))
@@ -13,6 +26,8 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- On a tablet, the tools stand in a rail down the left edge, with Undo and Redo at its foot, and the tool's options sit at the bottom. An iPad held upright no longer gets the phone's layout: its panels are closed, to leave the drawing room, and open over it from two buttons in the top bar; a tap beside closes them. ([#926](https://github.com/baipix/baipix/pull/926))
+- Lines snap to 3:1 and 4:1 too, with Shift or Perfect angles, drawn in even runs of three and four pixels like 2:1. On an isometric grid, a Shift-click line keeps to 2:1. ([#922](https://github.com/baipix/baipix/pull/922))
 - On a touch screen or a phone, the timeline is one strip: play, the frames as thumbnails that scroll under the finger, a new frame and the onion skin, and the duration at a tablet's width. A long press on a frame opens its menu, its duration first. A film button in the phone's top bar opens and closes it. ([#906](https://github.com/baipix/baipix/pull/906))
 - On a phone, text is bigger (14 px, up from the computer's 11), rows are 44 px, and the palette in the properties sits under the two colors with swatches a finger can pick, about seven a row. A swipe that starts on a swatch scrolls the sheet. ([#864](https://github.com/baipix/baipix/pull/864))
 - The choices that were plain lists (the dithering, the gradient's shape, the export format, Remap's palette and a few more) are fields with a caret that open the editor's own menu: they look the same in every browser, and read as a choice on a phone. ([#863](https://github.com/baipix/baipix/pull/863))
@@ -25,6 +40,9 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- A menu opened during the first-launch tour shows above the tour's bubble, instead of under it, where its items couldn't be clicked. ([#946](https://github.com/baipix/baipix/pull/946))
+- File › Import an image… opens Aseprite files too (.ase, .aseprite), as a new file, like Open and the Import button of the files screen; it used to say they weren't images. ([#932](https://github.com/baipix/baipix/pull/932))
+- On a touch screen, the brush's square no longer stays where a finger was lifted. A hovering pen still shows it, as a mouse does. ([#923](https://github.com/baipix/baipix/pull/923))
 - On a phone, the sort of the files screen stays on one line, under the title, instead of wrapping onto two in French and other longer languages. ([#911](https://github.com/baipix/baipix/pull/911))
 - A pen tablet on a computer without a touch screen no longer turns on Stylus mode. ([#908](https://github.com/baipix/baipix/pull/908))
 - In Adjust › Remap, switching to All layers (or back) no longer closes the panel. ([#904](https://github.com/baipix/baipix/pull/904))
@@ -41,7 +59,9 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 - [@Ben8t](https://github.com/Ben8t) for scripting the editor through `window.baipix`, and its guide. ([#711](https://github.com/baipix/baipix/pull/711))
 - [@zh-Translator](https://github.com/zh-Translator) for the Simplified Chinese translation, the ninth language. ([#774](https://github.com/baipix/baipix/pull/774))
-- [@mykola-lp](https://github.com/mykola-lp) for stylus mode, where the pen draws and fingers move the canvas, for keeping it off pen tablets on a computer, and for stylus pressure. ([#871](https://github.com/baipix/baipix/pull/871), [#908](https://github.com/baipix/baipix/pull/908), [#873](https://github.com/baipix/baipix/pull/873))
+- [@mykola-lp](https://github.com/mykola-lp) for stylus mode, where the pen draws and fingers move the canvas, for keeping it off pen tablets on a computer, for stylus pressure, for picking several drawings at once, for its browser test, which turned up a timing bug in saving (#951), and for the crosshatching and bricks patterns. ([#871](https://github.com/baipix/baipix/pull/871), [#908](https://github.com/baipix/baipix/pull/908), [#873](https://github.com/baipix/baipix/pull/873), [#909](https://github.com/baipix/baipix/pull/909), [#950](https://github.com/baipix/baipix/pull/950), [#953](https://github.com/baipix/baipix/pull/953))
+- [@jay23606](https://github.com/jay23606) for View › Grayscale, to check the values of a drawing. ([#945](https://github.com/baipix/baipix/pull/945))
+- [@RajGahoi](https://github.com/RajGahoi) for the loop's total duration in the timeline, and Speed to make several frames faster or slower together. ([#949](https://github.com/baipix/baipix/pull/949))
 
 ## [0.8.1] - 2026-11-14
 

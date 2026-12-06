@@ -48,6 +48,8 @@ An animated GIF comes in as an animation: a new file with one frame for each of 
 
 **File › Import a sprite sheet…** cuts a picture into frames. Type the size of a cell, or the number of columns and rows: each follows the other, and the preview shows the grid over the picture. The cells are read from left to right, then top to bottom, and each becomes a frame with the duration you set. **Import as single image**, or closing the dialog, keeps the picture whole.
 
+A sheet exported from Aseprite, TexturePacker or Baipix often comes with a JSON file that gives each frame's place and duration. Pick both files together in **Import a sprite sheet…**, or the picture first and then **Frames from a JSON file…** in the dialog: the frames are cut as the JSON says, trimmed ones put back in place, and each keeps its own duration. **Use the grid instead** goes back to the cells.
+
 ### A reference to trace over
 
 **File › Reference image…** places a photo or a sketch under the layers. It's never exported. Move it, resize it and fade it like a layer, then draw over it and hide it.

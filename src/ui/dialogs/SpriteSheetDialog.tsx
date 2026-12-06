@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_SIZE } from '../../engine/document';
+import type { SheetSlice } from '../../engine/import/sheetJson';
+import { pickFile } from '../../io/pickFile';
 import type { PixelBlock } from '../../engine/region';
 import { clampDuration, DEFAULT_DURATION, DURATION, MAX_FRAMES } from '../../engine/frames';
 import { useT } from '../../i18n';
@@ -15,19 +17,34 @@ function positiveInt(value: string): number | null {
 }
 
 /**
- * Splits an imported image into animation frames by cell size or column/row count,
- * or imports it as a single image.
+ * Splits an imported image into animation frames by cell size or column/row count, or as the
+ * sheet's data file (JSON) says, with each frame's duration, or imports it as a single image.
  */
 export function SpriteSheetDialog({
   image,
   onSlice,
   onSingleImage,
+  json: givenJson,
+  readJson,
+  onFrames,
 }: {
   image: PixelBlock;
   onSlice: (cellWidth: number, cellHeight: number, cols: number, rows: number, duration: number) => void;
   onSingleImage: () => void;
+  json?: { name: string; slice: SheetSlice };
+  readJson: (file: File) => Promise<SheetSlice | null>;
+  onFrames: (slice: SheetSlice) => void;
 }) {
   const t = useT();
+  const [json, setJson] = useState(givenJson ?? null);
+  const [jsonError, setJsonError] = useState(false);
+  const pickJson = async () => {
+    const file = await pickFile('.json,application/json');
+    if (!file) return;
+    const slice = await readJson(file);
+    setJsonError(!slice);
+    if (slice) setJson({ name: file.name, slice });
+  };
   const [cellWText, setCellWText] = useState(String(Math.min(image.width, MAX_SIZE)));
   const [cellHText, setCellHText] = useState(String(Math.min(image.height, MAX_SIZE)));
   const [colsText, setColsText] = useState(String(Math.max(1, Math.ceil(image.width / MAX_SIZE))));
@@ -52,7 +69,9 @@ export function SpriteSheetDialog({
     rows * cellHeight <= image.height;
   const withinMaxSize = cellWidth <= MAX_SIZE && cellHeight <= MAX_SIZE;
   const withinMaxFrames = frameCount >= 1 && frameCount <= MAX_FRAMES;
-  const valid = fitsBounds && withinMaxSize && withinMaxFrames;
+  const gridValid = fitsBounds && withinMaxSize && withinMaxFrames;
+  const valid = json ? json.slice.frames.length > 0 : gridValid;
+  const count = json ? json.slice.frames.length : frameCount;
 
   const updateCols = (raw: string) => {
     setColsText(raw);
@@ -124,6 +143,20 @@ export function SpriteSheetDialog({
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(source, x, y, w, h);
 
+    // The data file's frames, outlined where they are on the sheet.
+    if (json) {
+      ctx.strokeStyle = theme.highlight;
+      ctx.lineWidth = 1;
+      for (const r of json.slice.rects) {
+        ctx.strokeRect(
+          Math.round(x + r.x * k) + 0.5,
+          Math.round(y + r.y * k) + 0.5,
+          Math.round(r.w * k) - 1,
+          Math.round(r.h * k) - 1,
+        );
+      }
+      return;
+    }
     if (!valid) return;
 
     const usedW = cols * cellWidth * k;
@@ -148,10 +181,17 @@ export function SpriteSheetDialog({
       ctx.fillRect(x, Math.round(y + r * cellHeight * k), Math.round(usedW), 1);
     }
     ctx.globalAlpha = 1;
-  }, [image, source, cols, rows, cellWidth, cellHeight, valid]);
+  }, [image, source, cols, rows, cellWidth, cellHeight, valid, json]);
 
   let summary: string;
-  if (!withinMaxSize) {
+  if (json) {
+    summary = t('spriteSheet.fromJson', {
+      count,
+      name: json.name,
+      w: json.slice.cellWidth,
+      h: json.slice.cellHeight,
+    });
+  } else if (!withinMaxSize) {
     summary = t('spriteSheet.tooLarge', { max: MAX_SIZE });
   } else if (!withinMaxFrames) {
     summary = t('spriteSheet.tooManyFrames', { max: MAX_FRAMES });
@@ -167,17 +207,14 @@ export function SpriteSheetDialog({
     <Dialog
       title={t('spriteSheet.title')}
       className="sprite-sheet-dialog"
-      submitLabel={
-        valid && frameCount > 1
-          ? t('spriteSheet.importFrames', { count: frameCount })
-          : t('spriteSheet.import')
-      }
+      submitLabel={valid && count > 1 ? t('spriteSheet.importFrames', { count }) : t('spriteSheet.import')}
       cancelLabel={t('spriteSheet.singleImage')}
       submitDisabled={!valid}
       onSubmit={() => {
         if (!valid) return;
         decided.current = true;
-        onSlice(cellWidth, cellHeight, cols, rows, duration);
+        if (json) onFrames(json.slice);
+        else onSlice(cellWidth, cellHeight, cols, rows, duration);
       }}
       onClose={() => {
         // Closing without slicing imports the image as it is: it was still wanted.
@@ -188,64 +225,80 @@ export function SpriteSheetDialog({
     >
       <p className="muted">{t('spriteSheet.hint')}</p>
       <canvas ref={canvasRef} className="upscaled-preview" style={{ width: PREVIEW.w, height: PREVIEW.h }} />
-      <div className="sprite-sheet-fields">
-        <label className="field">
-          <span className="field-label">{t('spriteSheet.cellWidth')}</span>
-          <input
-            type="number"
-            min={1}
-            max={Math.min(MAX_SIZE, image.width)}
-            value={cellWText}
-            onChange={(e) => updateCellWidth(e.target.value)}
-            required
-          />
-        </label>
-        <label className="field">
-          <span className="field-label">{t('spriteSheet.cellHeight')}</span>
-          <input
-            type="number"
-            min={1}
-            max={Math.min(MAX_SIZE, image.height)}
-            value={cellHText}
-            onChange={(e) => updateCellHeight(e.target.value)}
-            required
-          />
-        </label>
-        <label className="field">
-          <span className="field-label">{t('spriteSheet.columns')}</span>
-          <input
-            type="number"
-            min={1}
-            max={image.width}
-            value={colsText}
-            onChange={(e) => updateCols(e.target.value)}
-            required
-          />
-        </label>
-        <label className="field">
-          <span className="field-label">{t('spriteSheet.rows')}</span>
-          <input
-            type="number"
-            min={1}
-            max={image.height}
-            value={rowsText}
-            onChange={(e) => updateRows(e.target.value)}
-            required
-          />
-        </label>
-        <label className="field sprite-sheet-duration">
-          <span className="field-label">{t('spriteSheet.duration')}</span>
-          <input
-            type="number"
-            min={DURATION.min}
-            max={DURATION.max}
-            step={10}
-            value={durationText}
-            onChange={(e) => setDurationText(e.target.value)}
-            required
-          />
-        </label>
-      </div>
+      {json ? (
+        <div className="sprite-sheet-json">
+          <button type="button" className="btn" onClick={() => setJson(null)}>
+            {t('spriteSheet.useGrid')}
+          </button>
+        </div>
+      ) : (
+        <div className="sprite-sheet-fields">
+          <label className="field">
+            <span className="field-label">{t('spriteSheet.cellWidth')}</span>
+            <input
+              type="number"
+              min={1}
+              max={Math.min(MAX_SIZE, image.width)}
+              value={cellWText}
+              onChange={(e) => updateCellWidth(e.target.value)}
+              required
+            />
+          </label>
+          <label className="field">
+            <span className="field-label">{t('spriteSheet.cellHeight')}</span>
+            <input
+              type="number"
+              min={1}
+              max={Math.min(MAX_SIZE, image.height)}
+              value={cellHText}
+              onChange={(e) => updateCellHeight(e.target.value)}
+              required
+            />
+          </label>
+          <label className="field">
+            <span className="field-label">{t('spriteSheet.columns')}</span>
+            <input
+              type="number"
+              min={1}
+              max={image.width}
+              value={colsText}
+              onChange={(e) => updateCols(e.target.value)}
+              required
+            />
+          </label>
+          <label className="field">
+            <span className="field-label">{t('spriteSheet.rows')}</span>
+            <input
+              type="number"
+              min={1}
+              max={image.height}
+              value={rowsText}
+              onChange={(e) => updateRows(e.target.value)}
+              required
+            />
+          </label>
+          <label className="field sprite-sheet-duration">
+            <span className="field-label">{t('spriteSheet.duration')}</span>
+            <input
+              type="number"
+              min={DURATION.min}
+              max={DURATION.max}
+              step={10}
+              value={durationText}
+              onChange={(e) => setDurationText(e.target.value)}
+              required
+            />
+          </label>
+        </div>
+      )}
+      {!json && (
+        <div className="sprite-sheet-json">
+          <button type="button" className="btn" onClick={() => void pickJson()}>
+            {t('spriteSheet.fromJsonButton')}
+          </button>
+          {jsonError && <span className="sprite-sheet-error">{t('spriteSheet.jsonUnreadable')}</span>}
+        </div>
+      )}
       <p className={valid ? 'muted' : 'sprite-sheet-error'}>{summary}</p>
     </Dialog>
   );

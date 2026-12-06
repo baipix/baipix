@@ -21,6 +21,7 @@ import { MenuHost } from './components/Menu';
 import { MobileBar } from './components/MobileBar';
 import { MobileSheets } from './components/MobileSheets';
 import { MobileToolbar } from './components/MobileToolbar';
+import { PaletteStrip } from './components/PaletteStrip';
 import { PanelResizer } from './components/PanelResizer';
 import { Timeline } from './components/Timeline';
 import { ToolOptionsBar } from './components/ToolOptionsBar';
@@ -286,6 +287,7 @@ export function App({ editor, storage }: { editor: Editor; storage: StorageAdapt
               </div>
               {!noBoard && <FloatingPreview />}
               {!noBoard && timeline && <Timeline />}
+              <PaletteStrip />
               <ToolOptionsBar />
               <Toolbar />
               <MobileToolbar />
