@@ -67,12 +67,19 @@ Put `Closes #123` in your commit message or pull request description: the issue 
 
 Prettier, ESLint and TypeScript handle the form. For the rest:
 
-- **Follow the code around you.** When in doubt, do as the nearby files do.
-- **Name the logic.** A piece that computes something on its own (what to save, which board to open) goes in a named function, pure when possible, and tested when it lives in `src/engine` or `src/storage`.
+Code is read more often than it's written, so write it for the next person who opens the file.
+
+- **One job per function.** When a function does several things in a row, give each step its own small function with a name that says what it does. A piece that computes something on its own (what to save, which board to open) is pure when possible, and tested when it lives in `src/engine` or `src/storage`.
+- **Show the steps.** Leave a blank line between the steps of a function, so its outline shows at a glance.
+- **Braces on blocks that span several lines.** A one-line `if (!doc) return;` is fine; a loop or an `if` whose body goes onto the next lines gets braces, nested loops included.
+- **Early returns** rather than nested conditions.
+- **No chained ternaries.** One `a ? b : c` is fine; for more cases, use `if`/`else`, early returns or a lookup object.
+- **Keep the JSX about the layout.** An event handler or a condition that takes more than a line becomes a named function above the `return`.
 - **One effect per lifecycle.** Timers, listeners and their cleanup that start and stop together stay in the same effect.
 - **No magic numbers.** Delays, sizes and limits get a named constant at the top of the file (`SAVE_DEBOUNCE_MS`).
-- **Early returns** rather than nested conditions.
-- **Comments say why**, not what: short full sentences, only where the code can't say it itself.
+- **Names say the intent**, and **comments say why**, not what: short full sentences, only where the code can't say it itself.
+- **CSS:** a blank line between rules.
+- **Follow the code around you** for everything else. Some older files don't follow these rules yet: new code does, and refactors that bring old code in line are welcome, as their own pull requests.
 - **One change per pull request**: one fix, one feature or one refactor. A refactor doesn't change behavior.
 
 ## Adding a tool
