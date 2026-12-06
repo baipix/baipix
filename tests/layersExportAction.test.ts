@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../src/io/png', () => ({
+  padCanvas: vi.fn((canvas: HTMLCanvasElement) => canvas),
   renderToCanvas: vi.fn(
     (
       pixels: Uint32Array,
