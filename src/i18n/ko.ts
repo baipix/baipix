@@ -385,6 +385,8 @@ export const ko: Record<MessageKey, string> = {
   'dither.linesH': '디더링: 가로선',
   'dither.linesV': '디더링: 세로선',
   'dither.diagonal': '디더링: 대각선',
+  'dither.hatching': '디더링: 교차 해칭',
+  'dither.bricks': '디더링: 벽돌',
 
   'options.lassoFillMenu': '획이 끝날 때 도형 채우기',
   'options.outlinePaintMenu': '칠하면서 더 어두운 색으로 외곽선',
@@ -664,6 +666,9 @@ export const ko: Record<MessageKey, string> = {
   'timeline.play': '재생',
   'timeline.pause': '일시정지',
   'timeline.duration': '지속 시간',
+  'timeline.speed': '속도',
+  'timeline.faster': '2배 빠르게',
+  'timeline.slower': '2배 느리게',
   'timeline.add': '새 프레임',
   'timeline.addEmpty': '빈 프레임 추가',
   'timeline.delete': '프레임 삭제',

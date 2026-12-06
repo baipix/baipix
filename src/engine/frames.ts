@@ -244,6 +244,28 @@ export function setDuration(doc: PixelDoc, ms: number, frames?: number[]): void 
   });
 }
 
+/** Total duration in ms of the loop, or of the selected `frames` when given. */
+export function totalDuration(doc: PixelDoc, frames?: number[]): number {
+  if (!doc.frames) {
+    if (!frames) return DEFAULT_DURATION;
+    return new Set(frames).has(0) ? DEFAULT_DURATION : 0;
+  }
+  const picked = frames ? new Set(frames) : null;
+  return doc.frames.reduce(
+    (sum, frame, index) => (picked && !picked.has(index) ? sum : sum + frame.duration),
+    0,
+  );
+}
+
+/** Scales frames' durations proportionally by `factor` (clamped to `DURATION`), preserving rhythm. */
+export function scaleDurations(doc: PixelDoc, factor: number, frames?: number[]): void {
+  if (!Number.isFinite(factor) || factor <= 0) return;
+  const picked = frames ? new Set(frames) : null;
+  doc.frames?.forEach((frame, f) => {
+    if (!picked || picked.has(f)) frame.duration = clampDuration(frame.duration * factor);
+  });
+}
+
 /** Frames copied to paste elsewhere: each one's duration and its layers' pixels. */
 export interface FrameCopy {
   duration: number;
