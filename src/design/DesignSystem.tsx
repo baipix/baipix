@@ -10,9 +10,9 @@ import { PaletteColorButton } from '../ui/components/PaletteColorButton';
 import { ColorChips } from '../ui/components/ColorChips';
 import { Checkbox } from '../ui/components/Checkbox';
 import { Icon } from '../ui/components/Icon';
-import { MenuHost, openMenu } from '../ui/components/Menu';
+import { MenuHost } from '../ui/components/Menu';
 import { NatureStampSample } from '../ui/components/NatureStampSample';
-import { NATURE_STAMP_PRESETS, type NatureStampId } from '../engine/stampBrushes';
+import { NATURE_STAMP_PRESETS } from '../engine/stampBrushes';
 import { IconButton } from '../ui/components/IconButton';
 import { NumberField } from '../ui/components/NumberField';
 import { SelectField } from '../ui/components/SelectField';
@@ -709,32 +709,8 @@ function PillTabsDemo() {
   );
 }
 
-function MenuPreviewDemo() {
-  const [selected, setSelected] = useState<NatureStampId>('grass');
-
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const items = NATURE_STAMP_PRESETS.map((preset) => {
-      const label = preset.id[0].toUpperCase() + preset.id.slice(1);
-
-      return {
-        label,
-        checked: selected === preset.id,
-        preview: <NatureStampSample preset={preset} />,
-        onSelect: () => setSelected(preset.id),
-      };
-    });
-
-    openMenu(e.currentTarget, items);
-  };
-
-  return (
-    <button type="button" className="btn" onClick={handleClick}>
-      Nature stamps
-    </button>
-  );
-}
-
 function SurfacesBlock() {
+  const grassPreset = NATURE_STAMP_PRESETS.find((preset) => preset.id === 'grass');
   return (
     <Block id="surfaces" title="Surfaces">
       <div className="ds-grid">
@@ -797,7 +773,7 @@ function SurfacesBlock() {
         </Specimen>
         <Specimen
           label="Menu"
-          use="Menu bar, right-click and … menus. Blue on hover; › opens a submenu. An item can show a palette under its name (the palette picker)."
+          use="Menu bar, right-click and … menus. Blue on hover; › opens a submenu. An item can show palette swatches or a visual preview below its name."
         >
           <div className="menu ds-static" role="menu">
             <button type="button" className="menu-item is-checked has-swatches" role="menuitem">
@@ -816,6 +792,14 @@ function SurfacesBlock() {
               <span>Recent</span>
               <span className="menu-chevron" />
             </button>
+            {grassPreset && (
+              <button type="button" className="menu-item has-preview" role="menuitem">
+                <span>Grass</span>
+                <span className="menu-preview" aria-hidden="true">
+                  <NatureStampSample preset={grassPreset} />
+                </span>
+              </button>
+            )}
             <button type="button" className="menu-item" role="menuitem">
               Duplicate
             </button>
@@ -827,9 +811,6 @@ function SurfacesBlock() {
               Delete
             </button>
           </div>
-        </Specimen>
-        <Specimen label="Menu item preview" use="A visual sample shown below the menu item's label.">
-          <MenuPreviewDemo />
         </Specimen>
         <Specimen
           label="Size list"
