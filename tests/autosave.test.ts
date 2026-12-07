@@ -419,6 +419,44 @@ describe('useAutosave', () => {
     expect(changedElsewhere).not.toHaveBeenCalled();
   });
 
+  it('runs one workspace save at a time, however often saves are asked for (#951)', async () => {
+    const resolvers: Array<() => void> = [];
+    const save = vi.fn(() => new Promise<void>((resolve) => resolvers.push(resolve)));
+    const storage = makeStorage({ save });
+    let flush!: () => Promise<boolean>;
+
+    const a = { id: 'a', name: 'A', updatedAt: 1 };
+    const b = { id: 'b', name: 'B', updatedAt: 2 };
+    const editor = makeEditor({ active: a, documents: [a, b] });
+    useAutosaveForTest(editor, storage, true, (value) => {
+      flush = value;
+    });
+
+    // The save that follows deleting B is still writing.
+    editor.documents = [a];
+    const firstSave = flush();
+    expect(save).toHaveBeenCalledTimes(1);
+
+    // Before it finishes, the deletion is undone and another save is asked for.
+    editor.documents = [a, b];
+    const secondSave = flush();
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // The second save must not start while the first one is still running: an overlapping save
+    // sees stale bookkeeping in the storage, and the restored file is left in Trash.
+    expect(save).toHaveBeenCalledTimes(1);
+
+    // The first save finishing lets the second start, on the latest state.
+    resolvers[0]();
+    await expect(firstSave).resolves.toBe(true);
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    resolvers[1]();
+    await expect(secondSave).resolves.toBe(true);
+    // That second save carries B, back with A after the undo.
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ documents: [a, b], activeId: 'a' }));
+  });
+
   it('cleans up timers and event subscriptions on unmount', () => {
     const editor = makeEditor();
     const storage = makeStorage();
