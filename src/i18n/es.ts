@@ -585,6 +585,7 @@ export const es: Record<MessageKey, string> = {
   'canvas.drop': 'Suelta una imagen aquí para importarla',
 
   'display.grid': 'Cuadrícula de píxeles',
+  'display.gridSize': 'Tamaño de la cuadrícula',
   'display.tile': 'Mosaico (vista previa de la baldosa)',
   'display.tileOpacity': 'Copias',
   'display.mirrorX': 'Simetría izquierda-derecha',
@@ -680,6 +681,8 @@ export const es: Record<MessageKey, string> = {
   'coordinates.layers': '{count} capas',
   'coordinates.color': '{count} color',
   'coordinates.colors': '{count} colores',
+  'coordinates.tile': '{count} mosaico único ({size}×{size})',
+  'coordinates.tiles': '{count} mosaicos únicos ({size}×{size})',
 
   'template.icon': 'Icono',
   'template.favicon': 'Favicon',

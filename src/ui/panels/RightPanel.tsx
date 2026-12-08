@@ -639,6 +639,21 @@ export function DisplayOptions() {
   return (
     <>
       <Checkbox checked={view.grid} onChange={(v) => editor.setView('grid', v)} label={t('display.grid')} />
+      {view.grid && (
+        // What the unique-tile count counts by: 8 by default, the Game Boy's tile size.
+        <Row label={t('display.gridSize')}>
+          <NumberField
+            value={view.gridSize}
+            min={1}
+            max={64}
+            label="#"
+            ariaLabel={t('display.gridSize')}
+            scrubHint={t('common.dragToAdjust')}
+            sensitivity={1}
+            onChange={(v) => editor.setView('gridSize', Math.max(1, Math.round(v)))}
+          />
+        </Row>
+      )}
       <Checkbox checked={view.tile} onChange={(v) => editor.setView('tile', v)} label={t('display.tile')} />
       {view.tile && (
         // How visible the copies are: 100% shows the pattern as it will repeat.

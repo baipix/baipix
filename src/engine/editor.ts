@@ -143,6 +143,8 @@ import { strokeColors } from './tools/paint';
 
 export interface ViewSettings {
   grid: boolean;
+  /** The pixel grid's cell size, in pixels: what the unique-tile count counts by (#936). */
+  gridSize: number;
   tile: boolean;
   /** Tile preview: how visible the 8 copies around the drawing are, 0 to 1 (1: as the drawing). */
   tileOpacity: number;
@@ -184,6 +186,8 @@ const STRAIGHT_LINES: ToolId[] = ['pencil', 'eraser'];
 
 export const DEFAULT_TILE_OPACITY = 0.65;
 export const DEFAULT_ISO_CELL = 16;
+/** The pixel grid's default cell size: 8 × 8, the tile size of the Game Boy, GB Studio and the NES. */
+export const DEFAULT_GRID_SIZE = 8;
 
 /** A palette of the user's own, kept in the browser and usable in every file (copied into it). */
 export interface MyPalette {
@@ -530,6 +534,7 @@ export class Editor {
   }
   private view: ViewSettings = {
     grid: true,
+    gridSize: DEFAULT_GRID_SIZE,
     tile: false,
     tileOpacity: DEFAULT_TILE_OPACITY,
     mirrorX: false,
@@ -3339,10 +3344,12 @@ export class Editor {
     if (typeof p.primary === 'number') this.primary = p.primary >>> 0;
     if (typeof p.secondary === 'number') this.secondary = p.secondary >>> 0;
     if (p.view) {
-      const { grid, tile, tileOpacity, mirrorX, mirrorY, rulers } = { ...this.view, ...p.view };
+      const { grid, gridSize, tile, tileOpacity, mirrorX, mirrorY, rulers } = { ...this.view, ...p.view };
       // Older saves also had showGap, and no tileOpacity.
       this.view = {
         grid,
+        gridSize:
+          Number.isFinite(gridSize) && gridSize >= 1 ? clamp(Math.round(gridSize), 1, 64) : DEFAULT_GRID_SIZE,
         tile,
         tileOpacity: typeof tileOpacity === 'number' ? clamp(tileOpacity, 0, 1) : DEFAULT_TILE_OPACITY,
         mirrorX,

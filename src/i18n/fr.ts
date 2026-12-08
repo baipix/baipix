@@ -583,6 +583,7 @@ export const fr: Record<MessageKey, string> = {
   'canvas.drop': "Dépose une image pour l'importer",
 
   'display.grid': 'Grille de pixels',
+  'display.gridSize': 'Taille de la grille',
   'display.tile': 'Mosaïque (aperçu de tuile)',
   'display.tileOpacity': 'Copies',
   'display.mirrorX': 'Symétrie gauche-droite',
@@ -675,6 +676,8 @@ export const fr: Record<MessageKey, string> = {
   'coordinates.layers': '{count} calques',
   'coordinates.color': '{count} couleur',
   'coordinates.colors': '{count} couleurs',
+  'coordinates.tile': '{count} tuile unique ({size}×{size})',
+  'coordinates.tiles': '{count} tuiles uniques ({size}×{size})',
 
   'template.icon': 'Icône',
   'template.favicon': 'Favicon',

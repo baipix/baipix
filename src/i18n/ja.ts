@@ -577,6 +577,7 @@ export const ja: Record<MessageKey, string> = {
   'canvas.drop': '画像をドロップして読み込む',
 
   'display.grid': 'ピクセルグリッド',
+  'display.gridSize': 'グリッドのサイズ',
   'display.tile': 'タイルプレビュー',
   'display.tileOpacity': 'コピー',
   'display.mirrorX': '左右対称',
@@ -668,6 +669,8 @@ export const ja: Record<MessageKey, string> = {
   'coordinates.layers': '{count}レイヤー',
   'coordinates.color': '{count}色',
   'coordinates.colors': '{count}色',
+  'coordinates.tile': 'ユニークなタイル {count} 個 ({size}×{size})',
+  'coordinates.tiles': 'ユニークなタイル {count} 個 ({size}×{size})',
 
   'template.icon': 'アイコン',
   'template.favicon': 'ファビコン',

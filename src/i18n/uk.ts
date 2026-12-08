@@ -582,6 +582,7 @@ export const uk: Record<MessageKey, string> = {
   'canvas.drop': 'Перетягніть зображення сюди, щоб імпортувати',
 
   'display.grid': 'Піксельна сітка',
+  'display.gridSize': 'Розмір сітки',
   'display.tile': 'Перегляд мозаїки',
   'display.tileOpacity': 'Копії',
   'display.mirrorX': 'Симетрія ліворуч-праворуч',
@@ -674,6 +675,8 @@ export const uk: Record<MessageKey, string> = {
   'coordinates.layers': 'Шарів: {count}',
   'coordinates.color': '{count} колір',
   'coordinates.colors': 'Кольорів: {count}',
+  'coordinates.tile': '{count} унікальна плитка ({size}×{size})',
+  'coordinates.tiles': '{count} унікальних плиток ({size}×{size})',
 
   'template.icon': 'Піктограма',
   'template.favicon': 'Значок сайту',
