@@ -12,10 +12,13 @@ npm run dev
 Before opening a pull request, make sure everything passes:
 
 ```bash
-npm run typecheck && npm run lint && npm test
+npm run verify
 ```
 
-The CI runs the same checks on every pull request.
+It runs the same checks as the CI, except the Playwright E2E tests: the editor
+and E2E typechecks, ESLint, the Prettier format check, the unit tests, and the
+editor and website production builds. The CI runs those, and the E2E tests, on
+every pull request.
 
 To see which parts of the source code are covered by tests and identify gaps, use `npm run coverage`.
 
