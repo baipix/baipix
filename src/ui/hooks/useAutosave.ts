@@ -98,7 +98,7 @@ function setupAutosave(
   let hasShownSaveFailureToast = false;
   const openedAt = Date.now();
 
-  const saveWorkspace = async (): Promise<boolean> => {
+  const runWorkspaceSave = async (): Promise<boolean> => {
     // Something drawn in this tab, not only files opened or an untouched new one: worth asking the
     // browser to keep it.
     const drawn = getNonFreshDocuments(editor).some((document) => (document.updatedAt ?? 0) > openedAt);
@@ -112,6 +112,19 @@ function setupAutosave(
       hasShownSaveFailureToast = true;
       return false;
     }
+  };
+
+  // Workspace saves run one after the other (#951): a save that starts while another is still
+  // writing reads the storage's bookkeeping before the running save's transaction commits it,
+  // and the file an undo restored is left in Trash. Chained, each save reads the state as it is
+  // by the time it runs.
+  let workspaceSaveChain: Promise<boolean> | undefined;
+
+  const saveWorkspace = (): Promise<boolean> => {
+    workspaceSaveChain = workspaceSaveChain
+      ? workspaceSaveChain.then(runWorkspaceSave, runWorkspaceSave)
+      : runWorkspaceSave();
+    return workspaceSaveChain;
   };
 
   // The undo history, apart and less often: it's bigger, and only matters after a reload.
