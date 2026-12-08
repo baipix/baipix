@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+
+import { pack } from '../src/engine/color';
+import { flatten } from '../src/engine/composite';
+import { createDocument, createLayer } from '../src/engine/document';
+import { Editor } from '../src/engine/editor';
+import { frameSpriteSheet } from '../src/engine/export/frames';
+import { exportableLayers, layerSpriteSheet } from '../src/engine/export/layers';
+import { renderGeometry, toLayeredSvg } from '../src/engine/export/svg';
+import { deserializeDocument, serializeDocument } from '../src/storage/fileFormat';
+
+const RED = pack(255, 0, 0);
+const BLUE = pack(0, 0, 255);
+
+/**
+ * The editor with a sprite layer and a guide layer over it, the way a user would set it up: a
+ * ground-line guide above the walk-cycle sprite it keeps straight.
+ */
+function editor() {
+  const e = new Editor();
+  e.newFile(2, 1, 'Walk');
+  e.addLayer();
+  const doc = e.getState().doc;
+  doc.layers[0].name = 'Sprite';
+  doc.layers[0].pixels[0] = RED;
+  doc.layers[1].name = 'Ground line';
+  doc.layers[1].pixels[1] = BLUE;
+  e.setLayerGuide(1, true);
+  return e;
+}
+
+/** The same layers on a raw document, for the flatten and round-trip tests. */
+function guideDoc() {
+  const doc = createDocument('t', 2, 1);
+  doc.layers[0].name = 'Sprite';
+  doc.layers[0].pixels[0] = RED;
+  const guide = createLayer('Ground line', doc.width, doc.height);
+  guide.pixels[1] = BLUE;
+  guide.guide = true;
+  doc.layers.push(guide);
+  doc.layerCounter = 2;
+  return { doc, guide };
+}
+
+describe('guide layers', () => {
+  it('stay on the canvas: flatten without skipGuides keeps them', () => {
+    const { doc } = guideDoc();
+    const out = flatten(doc, { includeBackground: false });
+    expect(out[0]).toBe(RED);
+    expect(out[1]).toBe(BLUE);
+  });
+
+  it('are left out of the merged export (skipGuides)', () => {
+    const { doc } = guideDoc();
+    const out = flatten(doc, { includeBackground: false, skipGuides: true });
+    expect(out[0]).toBe(RED);
+    expect(out[1]).toBe(0);
+  });
+
+  it('still export on their own through onlyLayer', () => {
+    const { doc, guide } = guideDoc();
+    const out = flatten(doc, { onlyLayer: guide, skipGuides: true });
+    expect(out[1]).toBe(BLUE);
+  });
+
+  it('are left out of the frame sheet export', () => {
+    const e = editor();
+    e.addFrame();
+    const sheet = frameSpriteSheet(e.getState().doc);
+    for (let i = 0; i < sheet.pixels.length; i++) {
+      expect(sheet.pixels[i]).not.toBe(BLUE);
+    }
+    expect(sheet.pixels[0]).toBe(RED);
+  });
+
+  it('are not exportable layers, so the layers sheet skips them', () => {
+    const { doc, guide } = guideDoc();
+    const layers = exportableLayers(doc);
+    expect(layers).toEqual([doc.layers[0]]);
+    expect(layers).not.toContain(guide);
+
+    const sheet = layerSpriteSheet(doc);
+    expect(sheet.layers).toEqual([doc.layers[0]]);
+    expect([...sheet.pixels]).not.toContain(BLUE);
+  });
+
+  it('are left out of the layered SVG', () => {
+    const { doc } = guideDoc();
+    const svg = toLayeredSvg(doc, renderGeometry(2, 1, 10, 0));
+    expect(svg).toContain('data-name="Sprite"');
+    expect(svg).not.toContain('data-name="Ground line"');
+  });
+
+  it('survive a save and load round trip', () => {
+    const { doc } = guideDoc();
+    const back = deserializeDocument(JSON.parse(JSON.stringify(serializeDocument(doc))));
+    expect(back.layers[0].guide).toBeUndefined();
+    expect(back.layers[1].guide).toBe(true);
+  });
+
+  it('toggle through the editor, with history', () => {
+    const e = editor();
+    expect(e.getState().doc.layers[1].guide).toBe(true);
+    e.setLayerGuide(1, false);
+    expect(e.getState().doc.layers[1].guide).toBeUndefined();
+    e.undo();
+    expect(e.getState().doc.layers[1].guide).toBe(true);
+  });
+});

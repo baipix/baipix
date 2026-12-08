@@ -275,6 +275,8 @@ export const ja: Record<MessageKey, string> = {
   'layer.show': '表示',
   'layer.solo': 'Alt+クリック：これだけ表示',
   'layer.lock': 'ロック',
+  'layer.guideOn': 'ガイドレイヤー（書き出ししない）',
+  'layer.guideOff': 'ガイドレイヤーを解除',
   'layer.unlock': 'ロック解除',
 
   'preview.gap': '間隔{gap}px',

@@ -147,7 +147,9 @@ export function createActions(editor: Editor) {
   function renderInput(onlyActiveLayer: boolean, quiet = false) {
     const d = doc();
     const pixels = editor.flatten(
-      onlyActiveLayer ? { onlyLayer: d.layers[d.activeLayer] } : { includeBackground: false },
+      onlyActiveLayer
+        ? { onlyLayer: d.layers[d.activeLayer] }
+        : { includeBackground: false, skipGuides: true },
     );
     const geometry = renderGeometry(d.width, d.height, d.render.pixelSize, d.render.gap);
     const withBackground = uiStore.get().exportBackground && !onlyActiveLayer && hasBackground(d);
@@ -167,7 +169,7 @@ export function createActions(editor: Editor) {
     if (!alpha(input.background)) return input;
     return {
       ...input,
-      pixels: editor.flatten(),
+      pixels: editor.flatten({ skipGuides: true }),
       background: input.geometry.gap > 0 ? input.background : 0,
     };
   }
@@ -199,7 +201,7 @@ export function createActions(editor: Editor) {
           f,
           layer
             ? { onlyLayer: { ...layer, pixels: celOf(d, layer, f).pixels } }
-            : { includeBackground: withBackground },
+            : { includeBackground: withBackground, skipGuides: true },
         );
 
         const background = withBackground && geometry.gap > 0 ? d.background : 0;

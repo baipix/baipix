@@ -275,6 +275,8 @@ export const it: Record<MessageKey, string> = {
   'layer.show': 'Mostra',
   'layer.solo': 'Alt+clic: solo questo',
   'layer.lock': 'Blocca',
+  'layer.guideOn': 'Livello guida (non esportato)',
+  'layer.guideOff': 'Non un livello guida',
   'layer.unlock': 'Sblocca',
 
   'preview.gap': 'Spaziatura {gap} px',

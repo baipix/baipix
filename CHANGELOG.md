@@ -6,6 +6,8 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A layer can be a Guide, from its right-click menu: it stays on the canvas to draw against (a ground line, a height grid) but every export leaves it out — PNG, GIF, animated GIF, sprite sheets, the layers sheet, SVG, code — and into Aseprite it travels as a hidden layer, there for reference. ([#940](https://github.com/baipix/baipix/issues/940))
+
 - When you export a sprite sheet, you can add space between the cells and a margin around the sheet, and round its size up to a power of two (64, 128, 256…) for game engines that want it. The preview and the JSON follow. ([#948](https://github.com/baipix/baipix/pull/948))
 - The timeline shows how long the loop lasts, and with several frames picked, how long they last (not on a phone). Speed, in the frame menu, makes the picked frames twice as fast or twice as slow, keeping their rhythm: 100, 100 and 200 ms become 50, 50 and 100. ([#949](https://github.com/baipix/baipix/pull/949))
 - Two more Dithering patterns, crosshatching and bricks, for floors, walls and fabric. Like the others, they line up on the canvas grid, so strokes that cross stay in step, with the pencil, the lasso fill and the paint bucket. ([#953](https://github.com/baipix/baipix/pull/953))

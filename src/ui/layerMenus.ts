@@ -149,6 +149,11 @@ export function layerMenuItems(editor: Editor, actions: Actions, index: number):
       icon: layer.locked ? 'unlock' : 'lock',
       onSelect: () => editor.setLayerLocked(index, !layer.locked),
     },
+    {
+      label: layer.guide ? t('layer.guideOff') : t('layer.guideOn'),
+      icon: 'grid',
+      onSelect: () => editor.setLayerGuide(index, !layer.guide),
+    },
     { label: t('layer.soloMenu'), icon: 'eye', onSelect: () => editor.soloLayer(index) },
     '-',
     { label: t('layer.delete'), icon: 'trash', disabled: n < 2, onSelect: () => actions.deleteLayers() },

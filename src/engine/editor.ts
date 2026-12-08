@@ -2842,6 +2842,18 @@ export class Editor {
   }
 
   /**
+   * Marks a layer as a guide (or takes it off): it stays on the canvas to draw against, but every
+   * export leaves it out (see #940). Guides travel into Aseprite as hidden layers.
+   */
+  setLayerGuide(index: number, guide: boolean): void {
+    if (!this.doc.layers[index]) return;
+    this.edit((doc) => {
+      if (guide) doc.layers[index].guide = true;
+      else delete doc.layers[index].guide;
+    });
+  }
+
+  /**
    * Paint on a locked layer, or on an instance (its pixels come from its master): tells the user
    * why nothing happens. `moving`: an instance can still be moved.
    */

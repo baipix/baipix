@@ -136,6 +136,8 @@ export function toLayeredSvg(doc: PixelDoc, geometry: RenderGeometry, background
       if (node.kind === 'layer') {
         const { layer } = node;
         if (!layer.visible || layer.opacity <= 0) return [];
+        // Guide layers are for the editor only; exports leave them out (#940).
+        if (layer.guide) return [];
         const pixels = withEffects(layer.pixels, doc.width, doc.height, layer.effects);
         const paths = colorPaths(pixels, doc.width, doc.height, geometry);
         if (!paths.length) return [];
