@@ -1758,6 +1758,13 @@ body.is-dragging-swatch * {
 .menu-item > .icon {
   margin-right: -8px;
 }
+/* A dithering pattern before its name, in the current colors. */
+.menu-item > .dither-sample {
+  flex: none;
+  margin-right: -8px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--line);
+}
 .menu-item.is-checked::before {
   content: '✓';
   position: absolute;

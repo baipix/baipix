@@ -11,6 +11,7 @@ import { ColorChips } from '../ui/components/ColorChips';
 import { Checkbox } from '../ui/components/Checkbox';
 import { Icon } from '../ui/components/Icon';
 import { MenuHost } from '../ui/components/Menu';
+import { DitherSample } from '../ui/components/DitherSample';
 import { NatureStampSample } from '../ui/components/NatureStampSample';
 import { NATURE_STAMP_PRESETS } from '../engine/stampBrushes';
 import { IconButton } from '../ui/components/IconButton';
@@ -800,6 +801,10 @@ function SurfacesBlock() {
                 </span>
               </button>
             )}
+            <button type="button" className="menu-item is-checked" role="menuitem">
+              <DitherSample pattern="bricks" first={pack(138, 95, 58)} second={pack(232, 216, 176)} />
+              <span>Bricks</span>
+            </button>
             <button type="button" className="menu-item" role="menuitem">
               Duplicate
             </button>
