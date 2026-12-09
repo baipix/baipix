@@ -12,7 +12,8 @@ import { uiStore } from '../uiStore';
 import { toolMeta } from '../tools';
 import { Checkbox } from './Checkbox';
 import { Icon } from './Icon';
-import { DITHER_PATTERNS } from '../../engine/dither';
+import { DITHER_PATTERNS, type DitherPattern } from '../../engine/dither';
+import { DitherSample } from './DitherSample';
 import { GRADIENT_DITHERS, GRADIENT_SHAPES } from '../../engine/gradient';
 import { GradientEditor } from './GradientEditor';
 import { IconButton } from './IconButton';
@@ -49,7 +50,8 @@ export function ToolOptionsBar() {
   const stylusPressureDetected = uiStore.use((s) => s.stylusPressureDetected);
   const view = useEditorState((s) => s.view);
   // The volumes' faces follow the color and the palette when they are shaded from them.
-  useEditorState((s) => s.primary);
+  const primary = useEditorState((s) => s.primary);
+  const secondary = useEditorState((s) => s.secondary);
   useEditorState((s) => s.palette);
   const isoGrid = useEditorState((s) => !!s.doc.isoGrid);
   const actions = useActions();
@@ -197,17 +199,31 @@ export function ToolOptionsBar() {
     })),
   ];
 
-  const ditherItems = (): MenuItem[] => [
-    { label: t('dither.none'), checked: !options.dither, onSelect: () => editor.setOption('dither', false) },
-    ...DITHER_PATTERNS.map((p) => ({
-      label: t(`dither.${p}`),
-      checked: options.dither && options.ditherPattern === p,
-      onSelect: () => {
-        editor.setOption('ditherPattern', p);
-        editor.setOption('dither', true);
-      },
-    })),
-    '-' as const,
+  const ditherSample = (p: DitherPattern) => <DitherSample pattern={p} first={primary} second={secondary} />;
+  /** Dithering: off, or one of the patterns, picked like a radio group, each with a sample. */
+  const ditherMenu = (): MenuItem[] => [
+    {
+      label: t('options.dither'),
+      checked: options.dither,
+      thumb: options.dither ? ditherSample(options.ditherPattern) : undefined,
+      items: [
+        {
+          label: t('dither.none'),
+          checked: !options.dither,
+          onSelect: () => editor.setOption('dither', false),
+        },
+        '-',
+        ...DITHER_PATTERNS.map((p) => ({
+          label: t(`dither.${p}`),
+          checked: options.dither && options.ditherPattern === p,
+          thumb: ditherSample(p),
+          onSelect: () => {
+            editor.setOption('ditherPattern', p);
+            editor.setOption('dither', true);
+          },
+        })),
+      ],
+    },
   ];
   const more = (
     keys: ('dither' | 'lassoFill' | 'outlinePaint' | 'blend')[],
@@ -228,7 +244,6 @@ export function ToolOptionsBar() {
         aria-haspopup="menu"
         onClick={(e) =>
           openMenu(e.currentTarget, [
-            // Dithering: off, or one of the patterns, picked like a radio group.
             ...(withBrushes ? brushItems() : []),
             ...(withNatureStamps
               ? [
@@ -239,7 +254,7 @@ export function ToolOptionsBar() {
                   },
                 ]
               : []),
-            ...(keys.includes('dither') ? ditherItems() : []),
+            ...(keys.includes('dither') ? ditherMenu() : []),
             ...keys
               .filter((k) => k !== 'dither')
               .map((k) => ({

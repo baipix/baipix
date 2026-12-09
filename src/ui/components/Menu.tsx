@@ -22,6 +22,8 @@ export type MenuItem =
       disabled?: boolean;
       /** CSS colors shown as a strip under the label (a palette). */
       swatches?: string[];
+      /** A small picture before the label, in place of an icon: a pattern, a color. */
+      thumb?: ReactNode;
       /** A visual sample shown below the menu item's label. */
       preview?: ReactNode;
       /** Hovered or reached with the arrow keys: a live preview of what it would do. */
@@ -234,6 +236,7 @@ function MenuPanel({
             }}
           >
             {item.icon && <Icon name={item.icon} size={16} />}
+            {item.thumb}
             <span>{item.label}</span>
             {item.shortcut && <span className="menu-shortcut">{formatShortcut(item.shortcut)}</span>}
             {item.items && <span className="menu-chevron" aria-hidden="true" />}
