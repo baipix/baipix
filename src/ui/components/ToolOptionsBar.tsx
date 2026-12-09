@@ -201,38 +201,46 @@ export function ToolOptionsBar() {
 
   const ditherSample = (p: DitherPattern) => <DitherSample pattern={p} first={primary} second={secondary} />;
   /** Dithering: off, or one of the patterns, picked like a radio group, each with a sample. */
-  const ditherMenu = (): MenuItem[] => [
-    {
-      label: t('options.dither'),
-      checked: options.dither,
-      thumb: options.dither ? ditherSample(options.ditherPattern) : undefined,
-      items: [
-        {
-          label: t('dither.none'),
-          checked: !options.dither,
-          onSelect: () => editor.setOption('dither', false),
-        },
-        '-',
-        ...DITHER_PATTERNS.map((p) => ({
-          label: t(`dither.${p}`),
-          checked: options.dither && options.ditherPattern === p,
-          thumb: ditherSample(p),
-          onSelect: () => {
-            editor.setOption('ditherPattern', p);
-            editor.setOption('dither', true);
+  const ditherMenu = (stamping: boolean): MenuItem[] => {
+    const on = options.dither && !stamping;
+    return [
+      {
+        label: t('options.dither'),
+        checked: on,
+        thumb: on ? ditherSample(options.ditherPattern) : undefined,
+        items: [
+          {
+            label: t('dither.none'),
+            checked: !on,
+            onSelect: () => editor.setOption('dither', false),
           },
-        })),
-      ],
-    },
-  ];
+          '-',
+          ...DITHER_PATTERNS.map((p) => ({
+            label: t(`dither.${p}`),
+            checked: on && options.ditherPattern === p,
+            thumb: ditherSample(p),
+            onSelect: () => {
+              if (stamping) editor.setOption('natureStamp', null);
+              editor.setOption('ditherPattern', p);
+              editor.setOption('dither', true);
+            },
+          })),
+        ],
+      },
+    ];
+  };
   const more = (
     keys: ('dither' | 'lassoFill' | 'outlinePaint' | 'blend')[],
     withBrushes = false,
     withNatureStamps = false,
   ) => {
-    const hasEnabledKey = keys.some((k) => options[k]);
+    // A nature stamp keeps its own colors and shape, so these options don't apply to it: they show
+    // as off while it's on, and turning one on goes back to the normal tip.
+    const stamping = withNatureStamps && !!options.natureStamp;
+    const isOn = (k: (typeof keys)[number]) => options[k] && !stamping;
+    const hasEnabledKey = keys.some(isOn);
     const hasCustomBrush = withBrushes && !!options.customBrush;
-    const hasNatureStamp = withNatureStamps && !!options.natureStamp;
+    const hasNatureStamp = stamping;
 
     const anyOn = hasEnabledKey || hasCustomBrush || hasNatureStamp;
 
@@ -254,13 +262,20 @@ export function ToolOptionsBar() {
                   },
                 ]
               : []),
-            ...(keys.includes('dither') ? ditherMenu() : []),
+            ...(keys.includes('dither') ? ditherMenu(stamping) : []),
             ...keys
               .filter((k) => k !== 'dither')
               .map((k) => ({
                 label: t(MORE_LABELS[k]),
-                checked: options[k],
-                onSelect: () => editor.setOption(k, !options[k]),
+                checked: isOn(k),
+                onSelect: () => {
+                  if (stamping) {
+                    editor.setOption('natureStamp', null);
+                    editor.setOption(k, true);
+                    return;
+                  }
+                  editor.setOption(k, !options[k]);
+                },
               })),
           ])
         }
@@ -480,7 +495,7 @@ export function ToolOptionsBar() {
             </>
           )}
 
-          {more(options.natureStamp ? [] : ['dither', 'lassoFill', 'outlinePaint', 'blend'], true, true)}
+          {more(['dither', 'lassoFill', 'outlinePaint', 'blend'], true, true)}
         </>
       );
       break;
