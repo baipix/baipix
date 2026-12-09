@@ -370,6 +370,7 @@ export const ja: Record<MessageKey, string> = {
   'stamp.lawn': '芝生',
   'stamp.windGrass': '風になびく草',
   'stamp.grassEdge': '草と土の境目',
+  'stamp.outlinedTufts': '縁取りの草むら',
   'stamp.greenLeaves': '緑の葉',
   'stamp.autumnLeaves': '紅葉',
   'stamp.mapleLeaves': 'カエデの葉',

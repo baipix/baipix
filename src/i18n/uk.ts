@@ -370,6 +370,7 @@ export const uk: Record<MessageKey, string> = {
   'stamp.lawn': 'Газон',
   'stamp.windGrass': 'Трава на вітрі',
   'stamp.grassEdge': 'Край трави й землі',
+  'stamp.outlinedTufts': 'Кущики трави з контуром',
   'stamp.greenLeaves': 'Зелене листя',
   'stamp.autumnLeaves': 'Осіннє листя',
   'stamp.mapleLeaves': 'Кленове листя',

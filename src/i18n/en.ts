@@ -369,6 +369,7 @@ export const en = {
   'stamp.lawn': 'Lawn',
   'stamp.windGrass': 'Windswept grass',
   'stamp.grassEdge': 'Grass edge on soil',
+  'stamp.outlinedTufts': 'Outlined grass tufts',
   'stamp.greenLeaves': 'Green leaves',
   'stamp.autumnLeaves': 'Autumn leaves',
   'stamp.mapleLeaves': 'Maple leaves',

@@ -366,6 +366,7 @@ export const zh: Record<MessageKey, string> = {
   'stamp.lawn': '草坪',
   'stamp.windGrass': '随风的草',
   'stamp.grassEdge': '草与泥土边缘',
+  'stamp.outlinedTufts': '描边草丛',
   'stamp.greenLeaves': '绿叶',
   'stamp.autumnLeaves': '秋叶',
   'stamp.mapleLeaves': '枫叶',

@@ -411,6 +411,7 @@ export const ko: Record<MessageKey, string> = {
   'stamp.lawn': '잔디',
   'stamp.windGrass': '바람에 날리는 풀',
   'stamp.grassEdge': '풀과 흙 경계',
+  'stamp.outlinedTufts': '외곽선 풀 덤불',
   'stamp.greenLeaves': '초록 잎',
   'stamp.autumnLeaves': '가을 잎',
   'stamp.mapleLeaves': '단풍잎',

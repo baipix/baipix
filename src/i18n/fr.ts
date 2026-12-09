@@ -370,6 +370,7 @@ export const fr: Record<MessageKey, string> = {
   'stamp.lawn': 'Gazon',
   'stamp.windGrass': 'Herbe au vent',
   'stamp.grassEdge': 'Bord herbe et terre',
+  'stamp.outlinedTufts': "Touffes d'herbe contourées",
   'stamp.greenLeaves': 'Feuilles vertes',
   'stamp.autumnLeaves': "Feuilles d'automne",
   'stamp.mapleLeaves': "Feuilles d'érable",

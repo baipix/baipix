@@ -15,6 +15,7 @@ describe('nature stamp presets', () => {
       'lawn',
       'windGrass',
       'grassEdge',
+      'outlinedTufts',
       'greenLeaves',
       'autumnLeaves',
       'mapleLeaves',

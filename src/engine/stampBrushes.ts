@@ -13,6 +13,7 @@ export type NatureStampId =
   | 'lawn'
   | 'windGrass'
   | 'grassEdge'
+  | 'outlinedTufts'
   | 'greenLeaves'
   | 'autumnLeaves'
   | 'mapleLeaves'
@@ -152,6 +153,13 @@ const grassEdgePalette = {
   d: pack(58, 95, 31),
   b: pack(107, 61, 46),
   t: pack(138, 90, 60),
+};
+
+const outlinedTuftsPalette = {
+  k: pack(18, 61, 24),
+  d: pack(31, 138, 31),
+  G: pack(63, 196, 63),
+  L: pack(142, 224, 90),
 };
 
 const greenLeavesPalette = {
@@ -606,6 +614,60 @@ export const NATURE_STAMP_PRESETS: readonly NatureStampPreset[] = [
           'bttbbbbbbbbb',
         ],
         grassEdgePalette,
+      ),
+    ],
+  },
+  {
+    id: 'outlinedTufts',
+    labelKey: 'stamp.outlinedTufts',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: false,
+    jitter: 2,
+    variants: [
+      pixelArt(
+        [
+          '.....kk......',
+          '....kLGk.....',
+          '....kLGk..kk.',
+          '.kk.kLGdk.kGk',
+          'kLGkkLGdkkGdk',
+          'kLGdkLGdkGGdk',
+          '.kLGkLGdkGdk.',
+          '.kLGdLGdGGdk.',
+          '..kLGLGdGdk..',
+          '.kLGGLGGdddk.',
+          'kLGGGGGGddddk',
+          '.kkkkkkkkkkk.',
+        ],
+        outlinedTuftsPalette,
+      ),
+      pixelArt(
+        [
+          '....kk....',
+          '...kLGk.kk',
+          'kk.kLGdkGk',
+          'kGkkLGdkdk',
+          'kLGkLGdGdk',
+          '.kLGLGGdk.',
+          '.kLGGGddk.',
+          'kLGGGGdddk',
+          '.kkkkkkkk.',
+        ],
+        outlinedTuftsPalette,
+      ),
+      pixelArt(
+        [
+          '....kk....kk...',
+          '...kLGk..kGdk..',
+          'kk.kLGdk.kGdk.k',
+          'kGk.kLGdkGdkkGk',
+          'kLGkkLGdkGdkGdk',
+          '.kLGkLGdGGdGdk.',
+          '.kLGdLGGGdGdk..',
+          'kLGGGLGGGddddk.',
+          '.kkkkkkkkkkkk..',
+        ],
+        outlinedTuftsPalette,
       ),
     ],
   },
