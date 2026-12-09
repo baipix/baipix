@@ -582,7 +582,7 @@ export const uk: Record<MessageKey, string> = {
   'canvas.drop': 'Перетягніть зображення сюди, щоб імпортувати',
 
   'display.grid': 'Піксельна сітка',
-  'display.gridSize': 'Розмір сітки',
+  'display.gridSize': 'Розмір плитки',
   'display.tile': 'Перегляд мозаїки',
   'display.tileOpacity': 'Копії',
   'display.mirrorX': 'Симетрія ліворуч-праворуч',

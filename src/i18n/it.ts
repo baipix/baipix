@@ -581,7 +581,7 @@ export const it: Record<MessageKey, string> = {
   'canvas.drop': 'Rilascia un’immagine per importarla',
 
   'display.grid': 'Griglia dei pixel',
-  'display.gridSize': 'Dimensione della griglia',
+  'display.gridSize': 'Dimensione della tessera',
   'display.tile': 'Mosaico (anteprima della tessera)',
   'display.tileOpacity': 'Copie',
   'display.mirrorX': 'Simmetria sinistra-destra',

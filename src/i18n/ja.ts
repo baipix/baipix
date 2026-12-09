@@ -577,7 +577,7 @@ export const ja: Record<MessageKey, string> = {
   'canvas.drop': '画像をドロップして読み込む',
 
   'display.grid': 'ピクセルグリッド',
-  'display.gridSize': 'グリッドのサイズ',
+  'display.gridSize': 'タイルのサイズ',
   'display.tile': 'タイルプレビュー',
   'display.tileOpacity': 'コピー',
   'display.mirrorX': '左右対称',

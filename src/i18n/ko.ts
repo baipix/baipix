@@ -644,7 +644,7 @@ export const ko: Record<MessageKey, string> = {
   'canvas.drop': '이미지를 드롭하여 가져오기',
 
   'display.grid': '픽셀 그리드',
-  'display.gridSize': '격자 크기',
+  'display.gridSize': '타일 크기',
   'display.tile': '타일 미리보기',
   'display.tileOpacity': '복사본',
   'display.mirrorX': '좌우 대칭',

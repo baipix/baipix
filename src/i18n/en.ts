@@ -577,7 +577,7 @@ export const en = {
   'canvas.drop': 'Drop an image to import it',
 
   'display.grid': 'Pixel grid',
-  'display.gridSize': 'Grid size',
+  'display.gridSize': 'Tile size',
   'display.tile': 'Tile preview',
   'display.tileOpacity': 'Copies',
   'display.mirrorX': 'Left-right symmetry',

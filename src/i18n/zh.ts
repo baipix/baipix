@@ -564,7 +564,7 @@ export const zh: Record<MessageKey, string> = {
   'canvas.drop': '拖入图片即可导入',
 
   'display.grid': '像素网格',
-  'display.gridSize': '网格大小',
+  'display.gridSize': '图块大小',
   'display.tile': '平铺预览',
   'display.tileOpacity': '副本',
   'display.mirrorX': '左右对称',

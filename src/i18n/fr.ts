@@ -583,7 +583,7 @@ export const fr: Record<MessageKey, string> = {
   'canvas.drop': "Dépose une image pour l'importer",
 
   'display.grid': 'Grille de pixels',
-  'display.gridSize': 'Taille de la grille',
+  'display.gridSize': 'Taille de la tuile',
   'display.tile': 'Mosaïque (aperçu de tuile)',
   'display.tileOpacity': 'Copies',
   'display.mirrorX': 'Symétrie gauche-droite',

@@ -143,7 +143,7 @@ import { strokeColors } from './tools/paint';
 
 export interface ViewSettings {
   grid: boolean;
-  /** The pixel grid's cell size, in pixels: what the unique-tile count counts by (#936). */
+  /** The tile size the unique-tile count counts by, in pixels (#936). Shown as "Tile size". */
   gridSize: number;
   tile: boolean;
   /** Tile preview: how visible the 8 copies around the drawing are, 0 to 1 (1: as the drawing). */

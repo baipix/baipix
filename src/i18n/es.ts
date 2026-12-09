@@ -585,7 +585,7 @@ export const es: Record<MessageKey, string> = {
   'canvas.drop': 'Suelta una imagen aquí para importarla',
 
   'display.grid': 'Cuadrícula de píxeles',
-  'display.gridSize': 'Tamaño de la cuadrícula',
+  'display.gridSize': 'Tamaño del mosaico',
   'display.tile': 'Mosaico (vista previa de la baldosa)',
   'display.tileOpacity': 'Copias',
   'display.mirrorX': 'Simetría izquierda-derecha',

@@ -31,7 +31,8 @@ export interface TilesetOptions {
 /**
  * How many different tiles the drawing is made of, and how many cells it has, cut the same way
  * `cutTiles` cuts them (cells past the edges padded with transparency): what a tile budget for a
- * game engine counts (#936). Empty tiles count as one kind unless they are the only kind.
+ * game engine counts (#936). Empty cells count as one kind — on a Game Boy an empty tile still
+ * takes a slot in the 192.
  */
 export function countUniqueTiles(
   pixels: Uint32Array,
@@ -40,14 +41,14 @@ export function countUniqueTiles(
   o: TilesetOptions,
 ): { unique: number; cells: number; empty: number } {
   const t = cutTiles(pixels, width, height, o);
-  // dropEmpty already collapsed every empty cell into -1; without it, count the empty kinds once.
+  // dropEmpty collapsed every empty cell into -1; without it, all-empty tiles are one kind already.
   const kinds = new Set<number>();
   let empty = 0;
   t.map.forEach((i) => {
     if (i === -1) empty++;
     else kinds.add(i);
   });
-  return { unique: kinds.size + (kinds.size === 0 && empty > 0 ? 1 : 0), cells: t.map.length, empty };
+  return { unique: kinds.size + (empty > 0 ? 1 : 0), cells: t.map.length, empty };
 }
 
 /** Cuts `pixels` (`width` × `height`) into tiles. Cells past the edges are padded with transparency. */

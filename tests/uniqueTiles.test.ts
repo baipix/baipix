@@ -7,7 +7,7 @@ const RED = pack(255, 0, 0);
 const BLUE = pack(0, 0, 255);
 
 /** A 16×16 drawing of 8×8 tiles: a full-red cell, an empty cell, a one-red-pixel cell, and a
- * one-blue-pixel cell — four cells, three kinds, two of them a single pixel. */
+ * one-blue-pixel cell — four cells, three drawn kinds plus the empty kind, two of them a single pixel. */
 function drawing() {
   const px = new Uint32Array(16 * 16);
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) px[y * 16 + x] = RED; // cell (0, 0)
@@ -17,15 +17,16 @@ function drawing() {
 }
 
 describe('counting unique tiles', () => {
-  it('counts repeats once and leaves empty cells out', () => {
+  it('counts repeats once and the empty cells as one kind', () => {
     const c = countUniqueTiles(drawing(), 16, 16, {
       tileWidth: 8,
       tileHeight: 8,
       dropEmpty: true,
       dropRepeats: true,
     });
-    // The full-red cell, the one-red-pixel cell and the one-blue-pixel cell; cell (0, 1) is empty.
-    expect(c.unique).toBe(3);
+    // The full-red cell, the one-red-pixel cell, the one-blue-pixel cell, and the empty cell
+    // (0, 1) as one kind: on hardware an empty tile still takes a slot in the 192.
+    expect(c.unique).toBe(4);
     expect(c.cells).toBe(4);
     expect(c.empty).toBe(1);
   });
@@ -48,7 +49,9 @@ describe('counting unique tiles', () => {
       dropEmpty: true,
       dropRepeats: true,
     });
+    // The one kind is the empty kind.
     expect(c.unique).toBe(1);
+    expect(c.empty).toBe(4);
   });
 
   it('pads cells past the edges, like the tileset export', () => {
