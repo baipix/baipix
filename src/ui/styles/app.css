@@ -1773,7 +1773,8 @@ body.is-dragging-swatch * {
   opacity: 0.85;
 }
 /* A palette in a menu: its name and size, then its colors in a strip. */
-.menu-item.has-swatches {
+.menu-item.has-swatches,
+.menu-item.has-preview {
   height: auto;
   flex-wrap: wrap;
   row-gap: 4px;
@@ -1788,6 +1789,17 @@ body.is-dragging-swatch * {
 }
 .menu-swatches i {
   flex: 1;
+}
+.menu-preview {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  overflow: hidden;
+}
+.menu-preview svg {
+  display: block;
+  flex: none;
 }
 /* A submenu: › at the end, kept highlighted while its menu is open. */
 .menu-chevron {

@@ -3,6 +3,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ReactNode,
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,6 +22,8 @@ export type MenuItem =
       disabled?: boolean;
       /** CSS colors shown as a strip under the label (a palette). */
       swatches?: string[];
+      /** A visual sample shown below the menu item's label. */
+      preview?: ReactNode;
       /** Hovered or reached with the arrow keys: a live preview of what it would do. */
       onHover?: () => void;
       /** A submenu, opened on hover, click or →. */
@@ -214,7 +217,7 @@ function MenuPanel({
             aria-expanded={item.items ? open?.index === i : undefined}
             className={`menu-item${item.checked ? ' is-checked' : ''}${item.items ? ' has-submenu' : ''}${
               item.swatches ? ' has-swatches' : ''
-            }`}
+            }${item.preview ? ' has-preview' : ''}`}
             disabled={item.disabled}
             onPointerEnter={(e) => {
               item.onHover?.();
@@ -239,6 +242,11 @@ function MenuPanel({
                 {item.swatches.map((c, k) => (
                   <i key={k} style={{ background: c }} />
                 ))}
+              </span>
+            )}
+            {item.preview && (
+              <span className="menu-preview" aria-hidden="true">
+                {item.preview}
               </span>
             )}
           </button>
@@ -293,14 +301,32 @@ export function MenuHost() {
         onSwitch(e.key === 'ArrowRight' ? 1 : -1);
       }
     };
+    const onScroll = (e: Event) => {
+      const target = e.target;
+
+      if (target instanceof Node) {
+        // Keep the menu open when scrolling its own content.
+        if (ref.current?.contains(target)) {
+          return;
+        }
+        // Close only when the viewport or an ancestor of the anchor scrolls.
+        if (!target.contains(anchor)) {
+          return;
+        }
+      }
+
+      closeMenu();
+    };
     const onResize = () => closeMenu();
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onResize);
+    document.addEventListener('scroll', onScroll, true);
     return () => {
       document.removeEventListener('pointerdown', onDown, true);
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('scroll', onScroll, true);
     };
   }, [anchor]);
 

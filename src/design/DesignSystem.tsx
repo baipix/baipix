@@ -11,6 +11,8 @@ import { ColorChips } from '../ui/components/ColorChips';
 import { Checkbox } from '../ui/components/Checkbox';
 import { Icon } from '../ui/components/Icon';
 import { MenuHost } from '../ui/components/Menu';
+import { NatureStampSample } from '../ui/components/NatureStampSample';
+import { NATURE_STAMP_PRESETS } from '../engine/stampBrushes';
 import { IconButton } from '../ui/components/IconButton';
 import { NumberField } from '../ui/components/NumberField';
 import { SelectField } from '../ui/components/SelectField';
@@ -708,6 +710,7 @@ function PillTabsDemo() {
 }
 
 function SurfacesBlock() {
+  const grassPreset = NATURE_STAMP_PRESETS.find((preset) => preset.id === 'grassTufts');
   return (
     <Block id="surfaces" title="Surfaces">
       <div className="ds-grid">
@@ -770,7 +773,7 @@ function SurfacesBlock() {
         </Specimen>
         <Specimen
           label="Menu"
-          use="Menu bar, right-click and … menus. Blue on hover; › opens a submenu. An item can show a palette under its name (the palette picker)."
+          use="Menu bar, right-click and … menus. Blue on hover; › opens a submenu. An item can show palette swatches or a visual preview below its name."
         >
           <div className="menu ds-static" role="menu">
             <button type="button" className="menu-item is-checked has-swatches" role="menuitem">
@@ -789,6 +792,14 @@ function SurfacesBlock() {
               <span>Recent</span>
               <span className="menu-chevron" />
             </button>
+            {grassPreset && (
+              <button type="button" className="menu-item has-preview" role="menuitem">
+                <span>Grass</span>
+                <span className="menu-preview" aria-hidden="true">
+                  <NatureStampSample preset={grassPreset} />
+                </span>
+              </button>
+            )}
             <button type="button" className="menu-item" role="menuitem">
               Duplicate
             </button>
