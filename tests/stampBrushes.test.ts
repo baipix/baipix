@@ -25,6 +25,12 @@ describe('nature stamp presets', () => {
       'sprouts',
       'smallLeaves',
       'clovers',
+      'dayClouds',
+      'duskClouds',
+      'outlinedClouds',
+      'flatClouds',
+      'cuteClouds',
+      'smallClouds',
     ]);
   });
 
@@ -60,6 +66,12 @@ describe('nature stamp presets', () => {
     expect(getNatureStampPreset('fallenLeaves')?.allowVerticalFlip).toBe(true);
     expect(getNatureStampPreset('sprouts')?.allowVerticalFlip).toBe(false);
     expect(getNatureStampPreset('ferns')?.allowVerticalFlip).toBe(false);
+  });
+
+  it('never turns clouds upside down', () => {
+    for (const preset of NATURE_STAMP_PRESETS.filter((p) => p.id.endsWith('Clouds'))) {
+      expect(preset.allowVerticalFlip).toBe(false);
+    }
   });
 
   it('keeps windswept grass leaning one way', () => {

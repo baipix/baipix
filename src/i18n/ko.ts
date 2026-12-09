@@ -421,6 +421,12 @@ export const ko: Record<MessageKey, string> = {
   'stamp.sprouts': '새싹',
   'stamp.smallLeaves': '작은 잎',
   'stamp.clovers': '클로버',
+  'stamp.dayClouds': '낮 구름',
+  'stamp.duskClouds': '저녁 구름',
+  'stamp.outlinedClouds': '외곽선 구름',
+  'stamp.flatClouds': '단순한 구름',
+  'stamp.cuteClouds': '귀여운 구름',
+  'stamp.smallClouds': '작은 구름',
   'stamp.densityHint': '밀도를 높이면 스탬프 간격이 좁아집니다.',
 
   'options.stabilizer': '손떨림 보정',

@@ -380,6 +380,12 @@ export const ja: Record<MessageKey, string> = {
   'stamp.sprouts': '新芽',
   'stamp.smallLeaves': '小さな葉',
   'stamp.clovers': 'クローバー',
+  'stamp.dayClouds': '昼の雲',
+  'stamp.duskClouds': '夕方の雲',
+  'stamp.outlinedClouds': '縁取りの雲',
+  'stamp.flatClouds': 'シンプルな雲',
+  'stamp.cuteClouds': 'かわいい雲',
+  'stamp.smallClouds': '小さな雲',
   'stamp.densityHint': '密度を上げるとスタンプの間隔が狭くなります。',
   'options.stabilizer': '手ぶれ補正',
   'options.stabilizerHint':

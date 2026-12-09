@@ -379,6 +379,12 @@ export const en = {
   'stamp.sprouts': 'Sprouts',
   'stamp.smallLeaves': 'Small leaves',
   'stamp.clovers': 'Clovers',
+  'stamp.dayClouds': 'Daytime clouds',
+  'stamp.duskClouds': 'Evening clouds',
+  'stamp.outlinedClouds': 'Outlined clouds',
+  'stamp.flatClouds': 'Flat clouds',
+  'stamp.cuteClouds': 'Cute clouds',
+  'stamp.smallClouds': 'Small clouds',
   'stamp.densityHint': 'Higher density places stamps closer together.',
   'options.stabilizer': 'Stabilizer',
   'options.stabilizerHint':

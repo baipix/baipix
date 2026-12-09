@@ -380,6 +380,12 @@ export const es: Record<MessageKey, string> = {
   'stamp.sprouts': 'Brotes',
   'stamp.smallLeaves': 'Hojas pequeñas',
   'stamp.clovers': 'Tréboles',
+  'stamp.dayClouds': 'Nubes de día',
+  'stamp.duskClouds': 'Nubes de tarde',
+  'stamp.outlinedClouds': 'Nubes con contorno',
+  'stamp.flatClouds': 'Nubes planas',
+  'stamp.cuteClouds': 'Nubes tiernas',
+  'stamp.smallClouds': 'Nubes pequeñas',
   'stamp.densityHint': 'Una densidad mayor coloca los sellos más cerca.',
   'options.stabilizer': 'Estabilizador',
   'options.stabilizerHint':

@@ -380,6 +380,12 @@ export const uk: Record<MessageKey, string> = {
   'stamp.sprouts': 'Паростки',
   'stamp.smallLeaves': 'Дрібне листя',
   'stamp.clovers': 'Конюшина',
+  'stamp.dayClouds': 'Денні хмари',
+  'stamp.duskClouds': 'Вечірні хмари',
+  'stamp.outlinedClouds': 'Хмари з контуром',
+  'stamp.flatClouds': 'Прості хмари',
+  'stamp.cuteClouds': 'Милі хмари',
+  'stamp.smallClouds': 'Маленькі хмари',
   'stamp.densityHint': 'Вища щільність розміщує штампи ближче один до одного.',
   'options.stabilizer': 'Стабілізатор',
   'options.stabilizerHint':
