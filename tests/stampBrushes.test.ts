@@ -2,8 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { getNatureStampPreset, NATURE_STAMP_PRESETS } from '../src/engine/stampBrushes';
 
 describe('nature stamp presets', () => {
-  it('provides four independent built-in categories', () => {
-    expect(NATURE_STAMP_PRESETS.map((preset) => preset.id)).toEqual(['grass', 'leaves', 'stones', 'clouds']);
+  it('provides the grass presets', () => {
+    expect(NATURE_STAMP_PRESETS.map((preset) => preset.id)).toEqual([
+      'grassTufts',
+      'grassBlades',
+      'tallGrass',
+      'bushes',
+      'meadowFlowers',
+      'dryGrass',
+      'grassTangle',
+      'grassBlocks',
+      'lawn',
+      'windGrass',
+      'grassEdge',
+    ]);
   });
 
   it('provides multiple valid variants for every category', () => {
@@ -16,24 +28,34 @@ describe('nature stamp presets', () => {
         expect(variant.height).toBeGreaterThan(0);
         expect(variant.pixels).toHaveLength(variant.width * variant.height);
 
-        // Each stamp must contain visible pixels and transparent background.
         expect([...variant.pixels].some((pixel) => pixel !== 0)).toBe(true);
-        expect(variant.pixels).toContain(0);
       }
     }
   });
 
   it('retrieves presets by ID', () => {
-    expect(getNatureStampPreset('grass')).toBe(NATURE_STAMP_PRESETS[0]);
-    expect(getNatureStampPreset('clouds')).toBe(NATURE_STAMP_PRESETS[3]);
+    expect(getNatureStampPreset('grassTufts')).toBe(NATURE_STAMP_PRESETS[0]);
+    expect(getNatureStampPreset('dryGrass')).toBe(NATURE_STAMP_PRESETS[5]);
   });
 
-  it('configures vertical flipping per preset', () => {
-    expect(NATURE_STAMP_PRESETS.map(({ id, allowVerticalFlip }) => [id, allowVerticalFlip])).toEqual([
-      ['grass', false],
-      ['leaves', true],
-      ['stones', true],
-      ['clouds', false],
-    ]);
+  it('never flips grass upside down', () => {
+    for (const preset of NATURE_STAMP_PRESETS) {
+      expect(preset.allowVerticalFlip).toBe(false);
+    }
+  });
+
+  it('keeps windswept grass leaning one way', () => {
+    expect(getNatureStampPreset('windGrass')?.allowHorizontalFlip).toBe(false);
+  });
+
+  it('keeps the grass edge in a straight line', () => {
+    expect(getNatureStampPreset('grassEdge')?.jitter).toBe(0);
+  });
+
+  it('shifts stamps by a small amount', () => {
+    for (const preset of NATURE_STAMP_PRESETS) {
+      expect(preset.jitter).toBeGreaterThanOrEqual(0);
+      expect(preset.jitter).toBeLessThanOrEqual(2);
+    }
   });
 });

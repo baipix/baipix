@@ -710,7 +710,7 @@ function PillTabsDemo() {
 }
 
 function SurfacesBlock() {
-  const grassPreset = NATURE_STAMP_PRESETS.find((preset) => preset.id === 'grass');
+  const grassPreset = NATURE_STAMP_PRESETS.find((preset) => preset.id === 'grassTufts');
   return (
     <Block id="surfaces" title="Surfaces">
       <div className="ds-grid">

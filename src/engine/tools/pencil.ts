@@ -18,7 +18,8 @@ import {
 import type { Stroke, Tool } from './types';
 
 /**
- * Paints one randomly selected variant of a Nature Stamp with random flips.
+ * Paints one randomly selected variant of a Nature Stamp with random flips,
+ * shifted by up to `jitter` pixels so a filled area does not look like a grid.
  * Stamp colors are preserved; canvas symmetry is applied to every pixel.
  */
 function stampNatureVariant(s: Stroke, p: Point): void {
@@ -28,12 +29,17 @@ function stampNatureVariant(s: Stroke, p: Point): void {
   const index = Math.floor(Math.random() * preset.variants.length);
   const variant = preset.variants[index];
 
-  const flipX = Math.random() < 0.5;
+  const randomFlipX = Math.random() < 0.5;
+  const flipX = preset.allowHorizontalFlip && randomFlipX;
   const randomFlipY = Math.random() < 0.5;
   const flipY = preset.allowVerticalFlip && randomFlipY;
 
-  const ox = Math.floor((variant.width - 1) / 2);
-  const oy = Math.floor((variant.height - 1) / 2);
+  const randomShift = () => Math.floor(Math.random() * (2 * preset.jitter + 1)) - preset.jitter;
+  const shiftX = randomShift();
+  const shiftY = randomShift();
+
+  const ox = Math.floor((variant.width - 1) / 2) - shiftX;
+  const oy = Math.floor((variant.height - 1) / 2) - shiftY;
 
   for (let by = 0; by < variant.height; by++) {
     for (let bx = 0; bx < variant.width; bx++) {
