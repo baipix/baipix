@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fileNameOf, isBoard } from '../../engine/document';
 import { useT } from '../../i18n';
 import { useActions } from '../ActionsContext';
 import { useEditor, useEditorState } from '../EditorContext';
-import { MENU_BAR, filesMenu, mainMenu, zoomMenu } from '../menus';
+import { MENU_BAR, filesMenu, mainMenu } from '../menus';
 import { DisplayOptions } from '../panels/RightPanel';
 import { frameCount } from '../../engine/frames';
 import { openDialog, toggleTimeline, uiStore } from '../uiStore';
-import { viewport } from '../viewport';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 import { menuAnchor, openMenu } from './Menu';
+import { ZoomControl } from './ZoomControl';
 
 /** The file's name, renamed in place, with the files menu and the canvas size beside it. */
 function FileTitle() {
@@ -118,7 +118,6 @@ export function MenuBar() {
   const t = useT();
   const editor = useEditor();
   const actions = useActions();
-  const zoom = useSyncExternalStore(viewport.subscribe, () => viewport.pixelZoom);
   const board = useEditorState((s) => isBoard(s.doc));
   const animated = useEditorState((s) => frameCount(s.doc) > 1);
   const timeline = uiStore.use((s) => s.timeline);
@@ -194,15 +193,7 @@ export function MenuBar() {
       <FileTitle />
       <div className="menubar-end">
         <DisplayButton />
-        <button
-          type="button"
-          className="zoom-button"
-          aria-haspopup="menu"
-          onClick={(e) => openMenu(e.currentTarget, zoomMenu(editor))}
-          onDoubleClick={() => viewport.fit(editor.getState().doc)}
-        >
-          {Math.round(zoom * 100)} %<span className="caret">▾</span>
-        </button>
+        <ZoomControl showCaret={true} />
         <IconButton
           icon="search"
           className="icon-btn"

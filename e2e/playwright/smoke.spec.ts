@@ -24,10 +24,9 @@ test.describe('on a touch screen', () => {
     expect(await height('.panel-left .item')).toBe(44);
     expect(await height('.panel-right .field')).toBe(36);
 
-    await page
-      .getByRole('menubar', { name: 'Main menu' })
-      .getByRole('menuitem', { name: 'Layer', exact: true })
-      .click();
+    await page.getByRole('button', { name: 'Main menu' }).click();
+
+    await page.getByRole('menu').getByRole('menuitem', { name: 'Layer', exact: true }).click();
     expect(await height('.menu .menu-item')).toBe(44);
     // A tablet: the tools stand in a rail down the left edge, the options at the bottom, clear of it.
     const toolbar = (await page.locator('.toolbar').boundingBox())!;
@@ -49,7 +48,10 @@ test.describe('on a tablet held upright', () => {
     await expect(page.locator('.panel-left')).toBeHidden();
     await expect(page.locator('.panel-right')).toBeHidden();
 
-    await page.locator('.menubar-panels').getByRole('button', { name: 'Layers' }).click();
+    await page
+      .locator('.tablet-bar-workspace-controls')
+      .getByRole('button', { name: 'Files and layers' })
+      .click();
     await expect(page.locator('.panel-left')).toBeVisible();
     // A tap beside closes it.
     await page.locator('.canvas-wrap').click({ position: { x: 400, y: 300 } });

@@ -2843,6 +2843,104 @@ body.is-dragging-swatch * {
   }
 }
 
+/* ---------- Tablet top bar ---------- */
+@media (min-width: 700px) and (pointer: coarse) {
+  .tablet-bar {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+
+  .tablet-bar-file-controls,
+  .tablet-bar-workspace-controls {
+    display: flex;
+    align-items: center;
+  }
+
+  .tablet-bar-file-controls {
+    gap: 4px;
+  }
+
+  .tablet-bar-workspace-controls {
+    gap: 8px;
+  }
+
+  /* Keep the logo at its natural size. */
+  .tablet-bar > .icon-btn {
+    flex: none;
+  }
+
+  /* File name takes the remaining available space. */
+  .tablet-bar .mobile-name {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding-left: 4px;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tablet-bar .mobile-name-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tablet-bar input.mobile-name.is-editing {
+    height: 32px;
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+    border: 1px solid var(--glow-line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    font-weight: 600;
+    outline: none;
+    user-select: text;
+  }
+
+  /* Vertical separators between the control groups. */
+  .tablet-bar-divider {
+    align-self: center;
+    width: 1px;
+    height: 20px;
+    margin: 0 4px;
+    flex: none;
+    background-color: gray;
+  }
+
+  .tablet-bar .zoom-button {
+    flex: none;
+  }
+
+  /* Export button matches the mobile bar. */
+  .tablet-bar .btn-primary {
+    height: 36px;
+    margin: 0 4px;
+    padding: 0 14px;
+    font-weight: 600;
+    flex: none;
+  }
+}
+
 /* One accent, a soft violet, for what's selected or acted on: the active tool, the main button,
    focus, menus, drops. Hovers stay neutral. Fills carry white text and icons in both themes (5.4:1
    and 5:1); lines (the selection's frame, the rulers) take a lighter violet on the dark theme, so
