@@ -385,6 +385,11 @@ export const en = {
   'stamp.flatClouds': 'Flat clouds',
   'stamp.cuteClouds': 'Cute clouds',
   'stamp.smallClouds': 'Small clouds',
+  'stamp.softStones': 'Soft stones',
+  'stamp.outlinedStones': 'Outlined stones',
+  'stamp.grayStones': 'Gray stones',
+  'stamp.darkPebbles': 'Dark pebbles',
+  'stamp.grassyRocks': 'Rocks in grass',
   'stamp.densityHint': 'Higher density places stamps closer together.',
   'options.stabilizer': 'Stabilizer',
   'options.stabilizerHint':

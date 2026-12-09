@@ -31,6 +31,11 @@ describe('nature stamp presets', () => {
       'flatClouds',
       'cuteClouds',
       'smallClouds',
+      'softStones',
+      'outlinedStones',
+      'grayStones',
+      'darkPebbles',
+      'grassyRocks',
     ]);
   });
 
@@ -66,6 +71,12 @@ describe('nature stamp presets', () => {
     expect(getNatureStampPreset('fallenLeaves')?.allowVerticalFlip).toBe(true);
     expect(getNatureStampPreset('sprouts')?.allowVerticalFlip).toBe(false);
     expect(getNatureStampPreset('ferns')?.allowVerticalFlip).toBe(false);
+  });
+
+  it('keeps the light on top of stones', () => {
+    for (const id of ['softStones', 'outlinedStones', 'grayStones', 'darkPebbles', 'grassyRocks'] as const) {
+      expect(getNatureStampPreset(id)?.allowVerticalFlip).toBe(false);
+    }
   });
 
   it('never turns clouds upside down', () => {

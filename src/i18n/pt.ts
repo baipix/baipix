@@ -387,6 +387,11 @@ export const pt: Record<MessageKey, string> = {
   'stamp.flatClouds': 'Nuvens simples',
   'stamp.cuteClouds': 'Nuvens fofas',
   'stamp.smallClouds': 'Nuvens pequenas',
+  'stamp.softStones': 'Pedras suaves',
+  'stamp.outlinedStones': 'Pedras com contorno',
+  'stamp.grayStones': 'Pedras cinzentas',
+  'stamp.darkPebbles': 'Seixos escuros',
+  'stamp.grassyRocks': 'Rochas na grama',
   'stamp.densityHint': 'Uma densidade maior aproxima os carimbos.',
   'options.stabilizer': 'Estabilizador',
   'options.stabilizerHint':

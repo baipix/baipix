@@ -427,6 +427,11 @@ export const ko: Record<MessageKey, string> = {
   'stamp.flatClouds': '단순한 구름',
   'stamp.cuteClouds': '귀여운 구름',
   'stamp.smallClouds': '작은 구름',
+  'stamp.softStones': '부드러운 돌',
+  'stamp.outlinedStones': '외곽선 돌',
+  'stamp.grayStones': '회색 돌',
+  'stamp.darkPebbles': '어두운 자갈',
+  'stamp.grassyRocks': '풀 속 바위',
   'stamp.densityHint': '밀도를 높이면 스탬프 간격이 좁아집니다.',
 
   'options.stabilizer': '손떨림 보정',

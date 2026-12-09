@@ -386,6 +386,11 @@ export const uk: Record<MessageKey, string> = {
   'stamp.flatClouds': 'Прості хмари',
   'stamp.cuteClouds': 'Милі хмари',
   'stamp.smallClouds': 'Маленькі хмари',
+  'stamp.softStones': "М'які камені",
+  'stamp.outlinedStones': 'Камені з контуром',
+  'stamp.grayStones': 'Сірі камені',
+  'stamp.darkPebbles': 'Темна галька',
+  'stamp.grassyRocks': 'Скелі в траві',
   'stamp.densityHint': 'Вища щільність розміщує штампи ближче один до одного.',
   'options.stabilizer': 'Стабілізатор',
   'options.stabilizerHint':

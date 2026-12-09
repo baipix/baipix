@@ -386,6 +386,11 @@ export const it: Record<MessageKey, string> = {
   'stamp.flatClouds': 'Nuvole piatte',
   'stamp.cuteClouds': 'Nuvole carine',
   'stamp.smallClouds': 'Nuvolette',
+  'stamp.softStones': 'Pietre morbide',
+  'stamp.outlinedStones': 'Pietre con contorno',
+  'stamp.grayStones': 'Pietre grigie',
+  'stamp.darkPebbles': 'Ciottoli scuri',
+  'stamp.grassyRocks': "Rocce nell'erba",
   'stamp.densityHint': 'Una densità maggiore avvicina i timbri.',
   'options.stabilizer': 'Stabilizzatore',
   'options.stabilizerHint':
