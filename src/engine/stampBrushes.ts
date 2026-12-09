@@ -12,7 +12,17 @@ export type NatureStampId =
   | 'grassBlocks'
   | 'lawn'
   | 'windGrass'
-  | 'grassEdge';
+  | 'grassEdge'
+  | 'greenLeaves'
+  | 'autumnLeaves'
+  | 'mapleLeaves'
+  | 'ivy'
+  | 'ferns'
+  | 'fallenLeaves'
+  | 'outlinedLeaves'
+  | 'sprouts'
+  | 'smallLeaves'
+  | 'clovers';
 
 export interface NatureStampPreset {
   id: NatureStampId;
@@ -131,6 +141,105 @@ const grassEdgePalette = {
   d: pack(58, 95, 31),
   b: pack(107, 61, 46),
   t: pack(138, 90, 60),
+};
+
+const greenLeavesPalette = {
+  o: pack(43, 94, 46),
+  g: pack(76, 154, 58),
+  G: pack(124, 196, 74),
+  L: pack(189, 230, 109),
+  s: pack(122, 90, 51),
+};
+
+const orangeLeafPalette = {
+  o: pack(122, 59, 30),
+  g: pack(217, 117, 43),
+  G: pack(240, 160, 75),
+  L: pack(247, 208, 122),
+  s: pack(107, 74, 43),
+};
+
+const redLeafPalette = {
+  o: pack(94, 31, 28),
+  g: pack(184, 68, 47),
+  G: pack(217, 99, 74),
+  L: pack(240, 160, 122),
+  s: pack(107, 74, 43),
+};
+
+const yellowLeafPalette = {
+  o: pack(122, 90, 30),
+  g: pack(217, 169, 43),
+  G: pack(240, 204, 75),
+  L: pack(250, 234, 160),
+  s: pack(107, 74, 43),
+};
+
+const ivyPalette = {
+  o: pack(31, 74, 42),
+  g: pack(47, 122, 58),
+  G: pack(79, 166, 74),
+  L: pack(143, 208, 106),
+  s: pack(90, 74, 42),
+};
+
+const fernsPalette = {
+  g: pack(47, 122, 58),
+  G: pack(90, 175, 69),
+  L: pack(154, 214, 94),
+};
+
+const fallenLeavesPalette = {
+  o: pack(217, 117, 43),
+  O: pack(240, 160, 75),
+  y: pack(232, 197, 71),
+  Y: pack(247, 224, 138),
+  r: pack(184, 68, 47),
+  R: pack(217, 99, 74),
+  b: pack(138, 90, 43),
+};
+
+const outlinedLeavesPalette = {
+  k: pack(26, 42, 31),
+  t: pack(31, 111, 106),
+  g: pack(58, 154, 58),
+  G: pack(79, 184, 74),
+  L: pack(143, 220, 110),
+};
+
+const sproutsPalette = {
+  k: pack(26, 42, 31),
+  t: pack(31, 111, 106),
+  g: pack(58, 154, 58),
+  G: pack(79, 184, 74),
+  L: pack(143, 220, 110),
+  b: pack(107, 61, 30),
+  B: pack(138, 90, 43),
+};
+
+const smallGreenLeafPalette = {
+  d: pack(47, 138, 74),
+  G: pack(92, 196, 106),
+  L: pack(166, 227, 154),
+};
+
+const smallOrangeLeafPalette = {
+  o: pack(200, 102, 42),
+  O: pack(224, 138, 58),
+};
+
+const smallRedLeafPalette = {
+  r: pack(168, 48, 43),
+  R: pack(217, 74, 58),
+};
+
+const cloversPalette = {
+  k: pack(30, 74, 58),
+  d: pack(63, 154, 58),
+  g: pack(92, 196, 74),
+  G: pack(127, 214, 85),
+  L: pack(196, 238, 122),
+  s: pack(63, 154, 58),
 };
 
 export const NATURE_STAMP_PRESETS: readonly NatureStampPreset[] = [
@@ -401,6 +510,446 @@ export const NATURE_STAMP_PRESETS: readonly NatureStampPreset[] = [
           'bttbbbbbbbbb',
         ],
         grassEdgePalette,
+      ),
+    ],
+  },
+  {
+    id: 'greenLeaves',
+    labelKey: 'stamp.greenLeaves',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: true,
+    jitter: 2,
+    variants: [
+      pixelArt(
+        [
+          '.......o.',
+          '.....ooLo',
+          '....oGLGo',
+          '...oGGLgo',
+          '..oGGLgo.',
+          '.oGGLgo..',
+          '.oGLgo...',
+          'osLoo....',
+          's.o......',
+        ],
+        greenLeavesPalette,
+      ),
+      pixelArt(
+        [
+          '....o....',
+          '...oLo...',
+          '..oGLGo..',
+          '..oGLgo..',
+          '.oGGLgGo.',
+          '.oGGLggo.',
+          '..oGLgo..',
+          '...oso...',
+          '....s....',
+        ],
+        greenLeavesPalette,
+      ),
+      pixelArt(
+        [
+          '.........',
+          '..ooo....',
+          '.oLGGo...',
+          '.oGLGGo..',
+          '.oGGLGgo.',
+          '..oGGLgo.',
+          '...oggLo.',
+          '....oo.s.',
+          '........s',
+        ],
+        greenLeavesPalette,
+      ),
+    ],
+  },
+  {
+    id: 'autumnLeaves',
+    labelKey: 'stamp.autumnLeaves',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: true,
+    jitter: 2,
+    variants: [
+      pixelArt(
+        [
+          '.......o.',
+          '.....ooLo',
+          '....oGLGo',
+          '...oGGLgo',
+          '..oGGLgo.',
+          '.oGGLgo..',
+          '.oGLgo...',
+          'osLoo....',
+          's.o......',
+        ],
+        orangeLeafPalette,
+      ),
+      pixelArt(
+        [
+          '....o....',
+          '...oLo...',
+          '..oGLGo..',
+          '..oGLgo..',
+          '.oGGLgGo.',
+          '.oGGLggo.',
+          '..oGLgo..',
+          '...oso...',
+          '....s....',
+        ],
+        redLeafPalette,
+      ),
+      pixelArt(
+        [
+          '.........',
+          '..ooo....',
+          '.oLGGo...',
+          '.oGLGGo..',
+          '.oGGLGgo.',
+          '..oGGLgo.',
+          '...oggLo.',
+          '....oo.s.',
+          '........s',
+        ],
+        yellowLeafPalette,
+      ),
+    ],
+  },
+  {
+    id: 'mapleLeaves',
+    labelKey: 'stamp.mapleLeaves',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: true,
+    jitter: 2,
+    variants: [
+      pixelArt(
+        [
+          '....o....',
+          '...oGo...',
+          '.o.oGo.o.',
+          'oGooGooGo',
+          '.oGGLGGo.',
+          'oGGGLGGgo',
+          '.oogLgoo.',
+          '...oso...',
+          '....s....',
+        ],
+        redLeafPalette,
+      ),
+      pixelArt(
+        [
+          '...o.o...',
+          '..oGoGo..',
+          'o.oGLGo.o',
+          'oGoGLGoGo',
+          '.oGGLGGo.',
+          '..oGLgo..',
+          '...oso...',
+          '....s....',
+          '....s....',
+        ],
+        orangeLeafPalette,
+      ),
+      pixelArt(
+        [
+          '....o....',
+          '...oGo...',
+          '.o.oGo.o.',
+          'oGooGooGo',
+          '.oGGLGGo.',
+          'oGGGLGGgo',
+          '.oogLgoo.',
+          '...oso...',
+          '....s....',
+        ],
+        yellowLeafPalette,
+      ),
+    ],
+  },
+  {
+    id: 'ivy',
+    labelKey: 'stamp.ivy',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: true,
+    jitter: 2,
+    variants: [
+      pixelArt(
+        [
+          '..o.o......',
+          '.oGoGo.....',
+          'oGGLGGo....',
+          'oGGLGgo.o.o',
+          '.oGLgo.oGoG',
+          '..oso.oGGLG',
+          '...s..oGGLg',
+          '....s..oGLg',
+          '.....ss.os.',
+        ],
+        ivyPalette,
+      ),
+      pixelArt(
+        [
+          '.o.o....',
+          'oGoGo...',
+          'oGLGgo..',
+          '.oLgo...',
+          '..s.o.o.',
+          '..soGoGo',
+          '...oGLGg',
+          '....oLgo',
+          '.....s..',
+        ],
+        ivyPalette,
+      ),
+    ],
+  },
+  {
+    id: 'ferns',
+    labelKey: 'stamp.ferns',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: false,
+    jitter: 2,
+    variants: [
+      pixelArt(
+        [
+          '...L...',
+          '..LgL..',
+          '.L.g.L.',
+          'LG.g.GL',
+          '.GGgGG.',
+          'L..g..L',
+          'GG.g.GG',
+          '.GGgGG.',
+          'G..g..G',
+          '.G.g.G.',
+          '...g...',
+        ],
+        fernsPalette,
+      ),
+      pixelArt(
+        [
+          '......L.',
+          '....LGL.',
+          '..L.Gg.L',
+          'LGG.g.GG',
+          '.GGgGG..',
+          'L.g...L.',
+          'GGg.GGG.',
+          '.g.GG...',
+          'g.......',
+        ],
+        fernsPalette,
+      ),
+    ],
+  },
+  {
+    id: 'fallenLeaves',
+    labelKey: 'stamp.fallenLeaves',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: true,
+    jitter: 2,
+    variants: [
+      pixelArt(['..oo...', '.oOo.y.', '..o.yYy', 'r...yy.', 'rR.r...', '.rrR...'], fallenLeavesPalette),
+      pixelArt(['.yy..r.', 'yYy.rR.', '.y..r..', '...oo..', '..oOOo.', '...oo..'], fallenLeavesPalette),
+      pixelArt(['R......', 'rRr.oO.', '.r.oOo.', '..b..o.', 'yy...b.', 'yYy....'], fallenLeavesPalette),
+    ],
+  },
+  {
+    id: 'outlinedLeaves',
+    labelKey: 'stamp.outlinedLeaves',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: false,
+    jitter: 2,
+    variants: [
+      pixelArt(
+        [
+          '........kkk.',
+          '......kkGGGk',
+          '....kkGGLGgk',
+          '...kGGGLGGgk',
+          '..kGGLLGGgtk',
+          '.kGGLGGGgtk.',
+          '.kGLGGgttk..',
+          'kLLgkkkkk...',
+          'kgk.........',
+        ],
+        outlinedLeavesPalette,
+      ),
+      pixelArt(
+        [
+          '..........kk.',
+          '........kkGGk',
+          'kkk....kGGLGk',
+          'kGGk..kGGLGgk',
+          'kGLGk.kGLGGgk',
+          '.kGLGkkGLGgtk',
+          '.kgGLGkLGgtk.',
+          '..ktgGLGgtk..',
+          '...kttgGtk...',
+          '....kkkkk....',
+        ],
+        outlinedLeavesPalette,
+      ),
+      pixelArt(
+        [
+          '.....kkk.....',
+          '....kGLGk....',
+          '...kGGLGgk...',
+          '...kGGLGgk...',
+          '...kGGLGgk...',
+          '...ktGLGtk...',
+          'kkk.ktLtk.kkk',
+          'kGLkk.L.kkLgk',
+          'ktGLGkLkGLgtk',
+          '.kttgGLGgttk.',
+          '..kkk.L.kkk..',
+          '......L......',
+          '......k......',
+        ],
+        outlinedLeavesPalette,
+      ),
+    ],
+  },
+  {
+    id: 'sprouts',
+    labelKey: 'stamp.sprouts',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: false,
+    jitter: 1,
+    variants: [
+      pixelArt(
+        [
+          '..kk...kk..',
+          '.kGLk.kLGk.',
+          'kGLGGkGGLGk',
+          '.kkkGgGkkk.',
+          '....kgk....',
+          '..kkkgkkk..',
+          '.kbbbbbbbk.',
+          'kbBbbbbBbbk',
+          'kkkkkkkkkkk',
+        ],
+        sproutsPalette,
+      ),
+      pixelArt(
+        [
+          'kkk.....kkk',
+          'kGGk...kGGk',
+          'kLGGk.kGGLk',
+          'ktLGGkGGLtk',
+          '.ktLGgGLtk.',
+          '..kttgttk..',
+          '...kkgkk...',
+          '.....g.....',
+          '.....g.....',
+          '.....k.....',
+        ],
+        outlinedLeavesPalette,
+      ),
+    ],
+  },
+  {
+    id: 'smallLeaves',
+    labelKey: 'stamp.smallLeaves',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: true,
+    jitter: 2,
+    variants: [
+      pixelArt(
+        ['...G...', '..GLG..', '.GGLGG.', '.GGLGd.', '.GGLdd.', '..GLd..', '...L...'],
+        smallGreenLeafPalette,
+      ),
+      pixelArt(
+        ['.GG.GG.', 'GGGdGGG', 'GGdLdGG', '.dLLLd.', 'GGdLdGG', 'GGGdGGG', '.GG.GG.'],
+        smallGreenLeafPalette,
+      ),
+      pixelArt(
+        ['..dGd..', '.dGLGd.', 'd..L..d', 'ddGLGdd', 'd..L..d', '.dGLGd.', '...L...'],
+        smallGreenLeafPalette,
+      ),
+      pixelArt(
+        ['...O...', 'O.OOO.O', 'OOOoOOO', '.OOoOO.', 'OOOoOOO', '..OoO..', '...o...'],
+        smallOrangeLeafPalette,
+      ),
+      pixelArt(['...R...', 'R.RRR.R', 'RRRrRRR', '.RRrRR.', '..RrR..', '...r...'], smallRedLeafPalette),
+      pixelArt(['...GGL', '..GGLG', '.GGLGd', 'GGLGdd', 'GLddd.', 'L.....'], smallGreenLeafPalette),
+    ],
+  },
+  {
+    id: 'clovers',
+    labelKey: 'stamp.clovers',
+    allowHorizontalFlip: true,
+    allowVerticalFlip: false,
+    jitter: 2,
+    variants: [
+      pixelArt(
+        [
+          '...kk...kk...',
+          '..kLLk.kLLk..',
+          '.kkLGLkLGdkk.',
+          'kLLggdkLGgLLk',
+          'kLGggdkLGgGdk',
+          '.kLdddkLdddk.',
+          '..kkkk.kkkk..',
+          '.kLLLLkLLLLk.',
+          'kLGGGdkLGGGLk',
+          'kLdggdkLGgddk',
+          '.kkLGdkLGdkk.',
+          '..kLdk.kLdk..',
+          '...kk...kk...',
+        ],
+        cloversPalette,
+      ),
+      pixelArt(
+        [
+          '...kk...kk......',
+          '..kLLk.kLLk.....',
+          '.kkLGLkLGdkk....',
+          'kLLggdkLGgLLk...',
+          'kLGggdkLGgGdk...',
+          '.kLdddkLdddk....',
+          '..kkkk.kkkk.....',
+          '.kLLLLkLLLLk....',
+          'kLGGGdkLGGGLk...',
+          'kLdggdkLGgddk...',
+          '.kkLGdkLGdkk....',
+          '..kLdk.kLdk.k...',
+          '...kk...kk.ksk..',
+          '............ksk.',
+          '.............ksk',
+          '..............k.',
+        ],
+        cloversPalette,
+      ),
+      pixelArt(
+        [
+          '..kk.kk..',
+          '.kLLkLLk.',
+          'kLGdkLGLk',
+          'kLddkLddk',
+          '.kkk.kkk.',
+          'kLLLkLLLk',
+          'kLGdkLGdk',
+          '.kLdkLdk.',
+          '..kk.kk..',
+        ],
+        cloversPalette,
+      ),
+      pixelArt(
+        [
+          '..kk.kk....',
+          '.kLLkLLk...',
+          'kLGdkLGLk..',
+          'kLddkLddk..',
+          '.kkk.kkk...',
+          'kLLLkLLLk..',
+          'kLGdkLGdk..',
+          '.kLdkLdkk..',
+          '..kk.kkksk.',
+          '........ksk',
+          '.........k.',
+        ],
+        cloversPalette,
       ),
     ],
   },

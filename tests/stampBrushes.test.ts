@@ -15,6 +15,16 @@ describe('nature stamp presets', () => {
       'lawn',
       'windGrass',
       'grassEdge',
+      'greenLeaves',
+      'autumnLeaves',
+      'mapleLeaves',
+      'ivy',
+      'ferns',
+      'fallenLeaves',
+      'outlinedLeaves',
+      'sprouts',
+      'smallLeaves',
+      'clovers',
     ]);
   });
 
@@ -39,9 +49,17 @@ describe('nature stamp presets', () => {
   });
 
   it('never flips grass upside down', () => {
-    for (const preset of NATURE_STAMP_PRESETS) {
+    const grass = NATURE_STAMP_PRESETS.filter((preset) => /grass|lawn|bushes|meadow/i.test(preset.id));
+
+    for (const preset of grass) {
       expect(preset.allowVerticalFlip).toBe(false);
     }
+  });
+
+  it('lets loose leaves fall any way, but keeps plants upright', () => {
+    expect(getNatureStampPreset('fallenLeaves')?.allowVerticalFlip).toBe(true);
+    expect(getNatureStampPreset('sprouts')?.allowVerticalFlip).toBe(false);
+    expect(getNatureStampPreset('ferns')?.allowVerticalFlip).toBe(false);
   });
 
   it('keeps windswept grass leaning one way', () => {
