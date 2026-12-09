@@ -2329,3 +2329,41 @@ export const NATURE_STAMP_PRESETS: readonly NatureStampPreset[] = [
 export function getNatureStampPreset(id: NatureStampId): NatureStampPreset | undefined {
   return NATURE_STAMP_PRESETS.find((preset) => preset.id === id);
 }
+
+export type StampCategoryId = 'grass' | 'leaves' | 'clouds' | 'stones';
+
+export interface StampCategory {
+  id: StampCategoryId;
+  labelKey: `stamp.category.${StampCategoryId}`;
+  presets: readonly NatureStampPreset[];
+}
+
+/**
+ * A set of stamps the Stamp tool offers, sorted into categories. Nature comes with Baipix and
+ * can't be edited; the sprite library will add its own collections next to it.
+ */
+export interface StampCollection {
+  id: 'nature';
+  labelKey: `stamp.collection.${'nature'}`;
+  categories: readonly StampCategory[];
+}
+
+/** Where each category's stamps start in the presets list, which is sorted by category. */
+const CATEGORY_STARTS: readonly [StampCategoryId, NatureStampId][] = [
+  ['grass', 'grassTufts'],
+  ['leaves', 'greenLeaves'],
+  ['clouds', 'dayClouds'],
+  ['stones', 'softStones'],
+];
+
+const natureCategories = (): StampCategory[] =>
+  CATEGORY_STARTS.map(([id, first], k) => {
+    const start = NATURE_STAMP_PRESETS.findIndex((preset) => preset.id === first);
+    const next = CATEGORY_STARTS[k + 1];
+    const end = next ? NATURE_STAMP_PRESETS.findIndex((preset) => preset.id === next[1]) : undefined;
+    return { id, labelKey: `stamp.category.${id}`, presets: NATURE_STAMP_PRESETS.slice(start, end) };
+  });
+
+export const STAMP_COLLECTIONS: readonly StampCollection[] = [
+  { id: 'nature', labelKey: 'stamp.collection.nature', categories: natureCategories() },
+];

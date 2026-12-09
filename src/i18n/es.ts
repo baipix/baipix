@@ -78,6 +78,7 @@ export const es: Record<MessageKey, string> = {
   'tool.lighten': 'Aclarar',
   'tool.blur': 'Desenfocar',
   'tool.spray': 'Spray',
+  'tool.stamp': 'Sello',
   'tool.jumble': 'Mezclador',
   'tool.liquify': 'Licuar',
   'tool.picker': 'Cuentagotas',
@@ -357,8 +358,12 @@ export const es: Record<MessageKey, string> = {
   'brush.fromSelection': 'Crear un pincel a partir de la selección',
   'brush.ownColors': 'Pintar con los colores del pincel',
   'brush.delete': 'Eliminar {name}',
-  'stamp.menu': 'Sellos naturales',
-  'stamp.none': 'Sin sello natural',
+  'stamp.pick': 'Elegir un sello',
+  'stamp.collection.nature': 'Naturaleza',
+  'stamp.category.grass': 'Hierba',
+  'stamp.category.leaves': 'Hojas',
+  'stamp.category.clouds': 'Nubes',
+  'stamp.category.stones': 'Piedras',
   'stamp.grassTufts': 'Matas de hierba',
   'stamp.grassBlades': 'Briznas de hierba',
   'stamp.tallGrass': 'Hierba alta',
@@ -525,6 +530,8 @@ export const es: Record<MessageKey, string> = {
     'Mezcla los píxeles vecinos creando colores nuevos y semitransparencias. Vuelve a pasar el pincel para desenfocar más.',
   'hint.spray':
     'Distribuye píxeles aleatorios dentro de un círculo, como un aerosol. Mantén el puntero inmóvil para seguir aplicando el efecto. Haz clic derecho para utilizar el color secundario.',
+  'hint.stamp':
+    'Coloca piezas de pixel art ya hechas, que conservan sus colores. Un clic pone una, arrastrar pone una serie: cada una toma una forma, un volteo y un pequeño desplazamiento. La densidad ajusta el espaciado.',
   'hint.jumble':
     'Mezcla los píxeles bajo el pincel sin añadir colores: crea texturas de follaje, roca o ruido. Mantén el puntero inmóvil para continuar.',
   'hint.liquify':

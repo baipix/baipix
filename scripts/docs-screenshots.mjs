@@ -86,6 +86,12 @@ const SHOTS = [
       [...document.querySelectorAll('.menu-item.has-submenu')].find((b) => b.textContent.includes('Dithering')).click();`,
     frame: ['.tool-options', '.menu', '.menu .menu'],
   },
+  {
+    name: 'stamp',
+    setup: `__ed.setTool('stamp'); __ed.setOption('natureStamp', 'meadowFlowers'); await wait(200);
+      document.querySelector('.stamp-picker-button').click();`,
+    frame: ['.tool-options', '.stamp-picker'],
+  },
   { name: 'gradient', setup: `__ed.setTool('gradient');`, frame: ['.tool-options', '.toolbar'] },
   {
     name: 'shapes-menu',

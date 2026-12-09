@@ -77,6 +77,7 @@ export const en = {
   'tool.lighten': 'Lighten',
   'tool.blur': 'Blur',
   'tool.spray': 'Spray',
+  'tool.stamp': 'Stamp',
   'tool.jumble': 'Jumble',
   'tool.liquify': 'Liquify',
   'tool.picker': 'Eyedropper',
@@ -356,8 +357,12 @@ export const en = {
   'brush.fromSelection': 'Make a brush from the selection',
   'brush.ownColors': "Paint with the brush's own colors",
   'brush.delete': 'Delete {name}',
-  'stamp.menu': 'Nature stamps',
-  'stamp.none': 'No nature stamp',
+  'stamp.pick': 'Choose a stamp',
+  'stamp.collection.nature': 'Nature',
+  'stamp.category.grass': 'Grass',
+  'stamp.category.leaves': 'Leaves',
+  'stamp.category.clouds': 'Clouds',
+  'stamp.category.stones': 'Stones',
   'stamp.grassTufts': 'Grass tufts',
   'stamp.grassBlades': 'Grass blades',
   'stamp.tallGrass': 'Tall grass',
@@ -520,6 +525,8 @@ export const en = {
     'Mixes neighboring pixels, with new colors and semi-transparency. Paint again to blur more.',
   'hint.spray':
     'Drops random pixels in a circle, like a spray can. Hold still to keep spraying. Right-click sprays the secondary color.',
+  'hint.stamp':
+    'Places ready-made pixel-art pieces that keep their own colors. Click for one, drag for a series: each picks a shape, a flip and a small shift. Density sets the spacing.',
   'hint.jumble':
     'Shuffles the pixels under the brush, without adding any color: texture for foliage, rock or noise. Hold still to keep going.',
   'hint.liquify':

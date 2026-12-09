@@ -83,6 +83,7 @@ export const ko: Record<MessageKey, string> = {
   'tool.lighten': '밝게 하기',
   'tool.blur': '흐림',
   'tool.spray': '스프레이',
+  'tool.stamp': '스탬프',
   'tool.jumble': '섞기',
   'tool.liquify': '픽셀 유동화',
   'tool.picker': '스포이트',
@@ -398,8 +399,12 @@ export const ko: Record<MessageKey, string> = {
   'brush.fromSelection': '선택 영역으로 브러시 만들기',
   'brush.ownColors': '브러시 고유 색상으로 칠하기',
   'brush.delete': '{name} 삭제',
-  'stamp.menu': '자연 스탬프',
-  'stamp.none': '스탬프 없음',
+  'stamp.pick': '스탬프 선택',
+  'stamp.collection.nature': '자연',
+  'stamp.category.grass': '풀',
+  'stamp.category.leaves': '잎',
+  'stamp.category.clouds': '구름',
+  'stamp.category.stones': '돌',
   'stamp.grassTufts': '풀 덤불',
   'stamp.grassBlades': '풀잎',
   'stamp.tallGrass': '키 큰 풀',
@@ -577,6 +582,8 @@ export const ko: Record<MessageKey, string> = {
   'hint.blurFree': '인접한 픽셀을 혼합하여 새로운 색상과 반투명도를 만듭니다. 다시 칠하면 더 흐려집니다.',
   'hint.spray':
     '스프레이 캔처럼 원형 영역 내에 임의의 픽셀을 뿌립니다. 가만히 누르고 있으면 계속 뿌려집니다. 우클릭하면 보조 색상을 뿌립니다.',
+  'hint.stamp':
+    '색을 그대로 유지하는 완성된 픽셀 아트 조각을 찍습니다. 클릭하면 하나, 드래그하면 여러 개가 찍히며, 각각 모양·뒤집기·작은 이동이 무작위로 정해집니다. 밀도로 간격을 조절합니다.',
   'hint.jumble':
     '색상을 추가하지 않고 브러시 아래의 픽셀을 섞어 나뭇잎, 암석, 노이즈 질감을 만듭니다. 누르고 있으면 계속 섞입니다.',
   'hint.liquify':

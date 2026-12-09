@@ -18,7 +18,7 @@ Baipix is made for pixel artists, game developers and designers who want pixel a
 
 ## What it does
 
-- Drawing: a pixel-perfect pencil with a stabilizer, eraser, lasso fill, spray, paint bucket, gradients in palette colors with dithering (checkerboard, Bayer and more), shapes (line, rectangle, rounded rectangle, ellipse, triangle, star, heart), selections (rectangle, lasso, magic wand).
+- Drawing: a pixel-perfect pencil with a stabilizer, eraser, lasso fill, spray, stamps (grass, leaves, clouds, stones), paint bucket, gradients in palette colors with dithering (checkerboard, Bayer and more), shapes (line, rectangle, rounded rectangle, ellipse, triangle, star, heart), selections (rectangle, lasso, magic wand).
 - Colors: each file keeps its own palette (presets like PICO-8, Game Boy, Sweetie 16, Endesga 32, or the drawing's own colors), shade and lighten along palette ramps, remap a drawing to another palette, .hex and .gpl palette files, any Lospec palette.
 - Rework without new colors: liquify, jumble, blur that stays within the palette.
 - Isometric: a 2:1 isometric grid, and boxes, cylinders, pyramids, stairs and ramps drawn in one drag, already shaded, with bevels and a color per face.

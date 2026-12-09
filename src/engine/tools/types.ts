@@ -45,6 +45,7 @@ export type ToolId =
   | 'lighten'
   | 'blur'
   | 'spray'
+  | 'stamp'
   | 'jumble'
   | 'lassoFill'
   | 'liquify'
@@ -85,9 +86,9 @@ export interface ToolOptions {
   outlinePaint: boolean;
   /** Pencil: id of the custom brush to paint with, or null for the normal tip. */
   customBrush: string | null;
-  /** Pencil: selected built-in Nature Stamp preset, or null for the normal brush. */
-  natureStamp: NatureStampId | null;
-  /** Nature Stamp: density as a percentage of the default spacing (100: normal). */
+  /** Stamp tool: the stamp it places. */
+  natureStamp: NatureStampId;
+  /** Stamp tool: density as a percentage of the default spacing (100: normal). */
   natureStampDensity: number;
   /** Custom brush: paint with its own colors (true) or as a stencil in the current color. */
   brushOwnColors: boolean;
@@ -179,7 +180,7 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
   lassoFill: false,
   outlinePaint: false,
   customBrush: null,
-  natureStamp: null,
+  natureStamp: 'grassTufts',
   natureStampDensity: 100,
   brushOwnColors: true,
   liquifyMode: 'push',
@@ -269,7 +270,7 @@ export interface Stroke {
   wrap: false | 'rect' | 'iso';
   /** The custom brush the Pencil paints with, if any. */
   customBrush: PixelBlock | null;
-  /** Built-in Nature Stamp preset for this Pencil stroke. */
+  /** The Nature Stamp preset the Stamp tool places, for this stroke. */
   natureStamp: NatureStampPreset | null;
   selection: Selection | null;
   /** Per-pixel marks, for tools that must affect each pixel once per stroke. */

@@ -79,6 +79,7 @@ export const pt: Record<MessageKey, string> = {
   'tool.lighten': 'Clarear',
   'tool.blur': 'Desfocar',
   'tool.spray': 'Spray',
+  'tool.stamp': 'Carimbo',
   'tool.jumble': 'Misturar',
   'tool.liquify': 'Dissolver',
   'tool.picker': 'Conta-gotas',
@@ -358,8 +359,12 @@ export const pt: Record<MessageKey, string> = {
   'brush.fromSelection': 'Criar um pincel a partir da seleção',
   'brush.ownColors': 'Pintar com as cores do próprio pincel',
   'brush.delete': 'Excluir {name}',
-  'stamp.menu': 'Carimbos naturais',
-  'stamp.none': 'Sem carimbo natural',
+  'stamp.pick': 'Escolher um carimbo',
+  'stamp.collection.nature': 'Natureza',
+  'stamp.category.grass': 'Grama',
+  'stamp.category.leaves': 'Folhas',
+  'stamp.category.clouds': 'Nuvens',
+  'stamp.category.stones': 'Pedras',
   'stamp.grassTufts': 'Tufos de grama',
   'stamp.grassBlades': 'Folhas de grama',
   'stamp.tallGrass': 'Grama alta',
@@ -523,6 +528,8 @@ export const pt: Record<MessageKey, string> = {
     'Mistura os pixels vizinhos, com cores novas e semitransparência. Pinte de novo para desfocar mais.',
   'hint.spray':
     'Solta pixels aleatórios em um círculo, como uma lata de spray. Mantenha parado para continuar borrifando. Clique com o botão direito para borrifar a cor secundária.',
+  'hint.stamp':
+    'Coloca peças de pixel art prontas, que mantêm as próprias cores. Um clique coloca uma, arrastar coloca uma série: cada uma ganha uma forma, uma inversão e um pequeno deslocamento. A densidade ajusta o espaçamento.',
   'hint.jumble':
     'Embaralha os pixels sob o pincel, sem adicionar nenhuma cor: textura para folhagem, pedra ou ruído. Mantenha parado para continuar.',
   'hint.liquify':

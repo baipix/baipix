@@ -24,8 +24,6 @@ export type MenuItem =
       swatches?: string[];
       /** A small picture before the label, in place of an icon: a pattern, a color. */
       thumb?: ReactNode;
-      /** A visual sample shown below the menu item's label. */
-      preview?: ReactNode;
       /** Hovered or reached with the arrow keys: a live preview of what it would do. */
       onHover?: () => void;
       /** A submenu, opened on hover, click or →. */
@@ -219,7 +217,7 @@ function MenuPanel({
             aria-expanded={item.items ? open?.index === i : undefined}
             className={`menu-item${item.checked ? ' is-checked' : ''}${item.items ? ' has-submenu' : ''}${
               item.swatches ? ' has-swatches' : ''
-            }${item.preview ? ' has-preview' : ''}`}
+            }`}
             disabled={item.disabled}
             onPointerEnter={(e) => {
               item.onHover?.();
@@ -245,11 +243,6 @@ function MenuPanel({
                 {item.swatches.map((c, k) => (
                   <i key={k} style={{ background: c }} />
                 ))}
-              </span>
-            )}
-            {item.preview && (
-              <span className="menu-preview" aria-hidden="true">
-                {item.preview}
               </span>
             )}
           </button>
