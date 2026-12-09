@@ -28,6 +28,8 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The Dithering patterns are in a submenu of the Pencil's and Lasso fill's "…" menu, each with a small sample in your two colors, and the one in use shows next to Dithering. If the two colors look alike, the samples use the menu's text color so the pattern still shows. ([#967](https://github.com/baipix/baipix/pull/967))
+- With a nature stamp on, the Pencil's "…" menu still shows Dithering, Lasso fill, Outline and Blend, unchecked, since they don't apply to stamps. Turning one on goes back to the normal tip. ([#969](https://github.com/baipix/baipix/pull/969))
 - On a tablet, the tools stand in a rail down the left edge, with Undo and Redo at its foot, and the tool's options sit at the bottom. An iPad held upright no longer gets the phone's layout: its panels are closed, to leave the drawing room, and open over it from two buttons in the top bar; a tap beside closes them. ([#926](https://github.com/baipix/baipix/pull/926))
 - Lines snap to 3:1 and 4:1 too, with Shift or Perfect angles, drawn in even runs of three and four pixels like 2:1. On an isometric grid, a Shift-click line keeps to 2:1. ([#922](https://github.com/baipix/baipix/pull/922))
 - On a touch screen or a phone, the timeline is one strip: play, the frames as thumbnails that scroll under the finger, a new frame and the onion skin, and the duration at a tablet's width. A long press on a frame opens its menu, its duration first. A film button in the phone's top bar opens and closes it. ([#906](https://github.com/baipix/baipix/pull/906))
