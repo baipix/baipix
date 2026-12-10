@@ -11,8 +11,8 @@ import Screenshots from '../components/Screenshots.astro';
 import SectionHead from '../components/SectionHead.astro';
 import Base from '../layouts/Base.astro';
 import { APP_URL, BLUESKY_URL, REPO_URL, WIKIDATA_URL, YOUTUBE_URL } from '../links';
-import slimeUrl from '../art/slime.baipix?url';
-import { slimeFrames } from '../slime';
+import frogUrl from '../art/frog.baipix?url';
+import { frogFrames } from '../frog';
 
 const base = import.meta.env.BASE_URL;
 const ARROW = ['...#...', '....#..', '.....#.', '#######', '.....#.', '....#..', '...#...'];
@@ -229,15 +229,18 @@ const features = [
             file.
           </p>
           <div class="animate-actions">
-            <a class="btn btn-dark" href={`${APP_URL}?open=${encodeURIComponent(slimeUrl)}`}>
-              Animate the slime <ArrowIcon />
+            <a class="btn btn-dark" href={`${APP_URL}?open=${encodeURIComponent(frogUrl)}`}>
+              Animate the frog <ArrowIcon />
             </a>
             <a class="btn" href={`${base}pixel-art-animation/`}>
               How it works
             </a>
           </div>
         </div>
-        <Flipbook frames={slimeFrames} label="A green slime squashes, jumps and lands, frame by frame" />
+        <Flipbook
+          frames={frogFrames}
+          label="A frog on a lily pad crouches, jumps and lands, frame by frame"
+        />
       </div>
     </section>
 

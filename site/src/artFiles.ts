@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 
 /**
  * Big pixel art goes in .svg files of its own instead of inside the page, so the HTML stays light
- * and the browser caches each picture once (a flipbook frame is shown twice, the slime on three
+ * and the browser caches each picture once (a flipbook frame is shown twice, the frog on three
  * pages). A file is named after its content, so a changed picture gets a new address.
  */
 export const artFile = (svg: string) => `${createHash('sha1').update(svg).digest('hex').slice(0, 12)}.svg`;

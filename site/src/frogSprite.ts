@@ -1,15 +1,15 @@
 import { flattenFrame } from '../../src/engine/composite';
 import { DEFAULT_DURATION, frameCount } from '../../src/engine/frames';
 import { renderGeometry, toSvg } from '../../src/engine/export/svg';
-import { slime } from './slime';
+import { frog } from './frog';
 
 /**
- * The slime on its own, for small places like the roadmap: its jump without the sky and the
+ * The frog on its own, for small places like the roadmap: its jump without the sky and the
  * ground, every frame cropped to the same box around what moves.
  */
 const doc = {
-  ...slime,
-  layers: slime.layers.map((l) => (l.name === 'Sky' || l.name === 'Ground' ? { ...l, visible: false } : l)),
+  ...frog,
+  layers: frog.layers.map((l) => (l.name === 'Sky' || l.name === 'Ground' ? { ...l, visible: false } : l)),
 };
 const frames = Array.from({ length: frameCount(doc) }, (_, f) =>
   flattenFrame(doc, f, { includeBackground: false }),
@@ -36,7 +36,7 @@ const crop = (pixels: Uint32Array) => {
   return out;
 };
 
-export const slimeSprite = {
+export const frogSprite = {
   width: w,
   height: h,
   frames: frames.map((pixels, f) => {

@@ -2,12 +2,12 @@
 /**
  * The roadmap as a pixel map: on an 8 px grid, a road one pixel thick climbs in steps from stop to
  * stop. Each stop is a small sprite: a checked block for what's out, a violet frame where work is
- * going on, with the slime jumping on it, an empty frame for what's next, a frame for 1.0 and a dotted
+ * going on, with the frog jumping on it, an empty frame for what's next, a frame for 1.0 and a dotted
  * one for later. The road lights up in violet pixel by pixel up to the current stop, then the
- * slime starts jumping; all still with reduced motion. The stops' labels are buttons over the map,
+ * frog starts jumping; all still with reduced motion. The stops' labels are buttons over the map,
  * which show their details on the page.
  */
-import { slimeSprite } from '../slimeSprite';
+import { frogSprite } from '../frogSprite';
 
 export interface MapStop {
   id: string;
@@ -27,7 +27,7 @@ const LOW = 21;
 const HIGH = 9;
 const centers = stops.map((_, i) => ({
   x: Math.round(8 + (i * (COLS - 16)) / Math.max(1, stops.length - 1)),
-  // The first stop high, so the current one (the second) is low, with room above for the slime.
+  // The first stop high, so the current one (the second) is low, with room above for the frog.
   y: i % 2 ? LOW : HIGH,
 }));
 const current = Math.max(
@@ -57,8 +57,8 @@ const cellsOf = (rows: string[], cx: number, cy: number) => {
   );
 };
 const sprites = stops.map((s, i) => cellsOf(SPRITES[s.kind], centers[i].x, centers[i].y));
-/** The slime stands on the current stop, three slime pixels to eight of the map. */
-const SLIME_SCALE = 0.375;
+/** The frog stands on the current stop, three frog pixels to eight of the map. */
+const FROG_SCALE = 0.375;
 const here = centers[current];
 
 /** The road from one stop to the next: across, up or down at the middle, across again. */
@@ -104,15 +104,15 @@ const litCount = road.filter((c) => c.lit).length;
     ))}
   </svg>
   <svg
-    class="slime"
-    viewBox={`0 0 ${slimeSprite.width} ${slimeSprite.height}`}
+    class="frog"
+    viewBox={`0 0 ${frogSprite.width} ${frogSprite.height}`}
     shape-rendering="crispEdges"
     aria-hidden="true"
-    data-durations={JSON.stringify(slimeSprite.frames.map((f) => f.duration))}
+    data-durations={JSON.stringify(frogSprite.frames.map((f) => f.duration))}
     data-wait={200 + litCount * 28}
-    style={`left: ${((here.x + 0.5) / COLS) * 100}%; top: ${((here.y - 3) / ROWS) * 100}%; width: ${((slimeSprite.width * SLIME_SCALE) / COLS) * 100}%`}
+    style={`left: ${((here.x + 0.5) / COLS) * 100}%; top: ${((here.y - 3) / ROWS) * 100}%; width: ${((frogSprite.width * FROG_SCALE) / COLS) * 100}%`}
   >
-    {slimeSprite.frames.map((frame, f) => (
+    {frogSprite.frames.map((frame, f) => (
       <g visibility={f === 0 ? undefined : 'hidden'} set:html={frame.paths} />
     ))}
   </svg>
@@ -140,11 +140,11 @@ const litCount = road.filter((c) => c.lit).length;
   for (const sprite of document.querySelectorAll<SVGGElement>('.map .sprite'))
     sprite.addEventListener('click', () => document.getElementById(sprite.dataset.tab!)?.click());
 
-  // The slime jumps once the road has lit up to it, each frame for its own duration.
-  for (const slime of document.querySelectorAll<SVGSVGElement>('.map .slime')) {
+  // The frog jumps once the road has lit up to it, each frame for its own duration.
+  for (const frog of document.querySelectorAll<SVGSVGElement>('.map .frog')) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
-    const durations: number[] = JSON.parse(slime.dataset.durations!);
-    const frames = [...slime.querySelectorAll('g')];
+    const durations: number[] = JSON.parse(frog.dataset.durations!);
+    const frames = [...frog.querySelectorAll('g')];
     let f = 0;
     const step = () => {
       frames[f].setAttribute('visibility', 'hidden');
@@ -152,7 +152,7 @@ const litCount = road.filter((c) => c.lit).length;
       frames[f].removeAttribute('visibility');
       setTimeout(step, durations[f]);
     };
-    setTimeout(step, Number(slime.dataset.wait) + durations[0]);
+    setTimeout(step, Number(frog.dataset.wait) + durations[0]);
   }
 </script>
 
@@ -173,8 +173,8 @@ const litCount = road.filter((c) => c.lit).length;
   .road {
     fill: var(--line-strong);
   }
-  /* The slime, standing on the current stop. */
-  .slime {
+  /* The frog, standing on the current stop. */
+  .frog {
     position: absolute;
     height: auto;
     transform: translate(-50%, -100%);
@@ -199,7 +199,7 @@ const litCount = road.filter((c) => c.lit).length;
   .sprite-past .hole {
     fill: #fff;
   }
-  /* The road lights up pixel by pixel; the slime waits for it. */
+  /* The road lights up pixel by pixel; the frog waits for it. */
   @media (prefers-reduced-motion: no-preference) {
     .road.lit {
       animation: light 1ms steps(1) both;
