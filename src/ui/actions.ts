@@ -673,7 +673,7 @@ export function createActions(editor: Editor) {
             // The file's palette, or the drawing's colors when that's its palette (stored empty).
             palette: d.palette?.colors.length
               ? d.palette.colors
-              : uniqueColors(flatten(d, { includeBackground: false })),
+              : uniqueColors(flatten(d, { includeBackground: false, skipGuides: true })),
             background: withBackground(d) ? d.background : undefined,
           });
         else if (format === 'svg') {
@@ -684,7 +684,7 @@ export function createActions(editor: Editor) {
         } else {
           // Over the background when it's included, as on the canvas (see pictureInput).
           const over = alpha(background) > 0;
-          const pixels = flatten(d, { includeBackground: over });
+          const pixels = flatten(d, { includeBackground: over, skipGuides: true });
 
           const png = await canvasToBlob(
             renderToCanvas(pixels, d.width, d.height, geometry, over && geometry.gap > 0 ? background : 0),
@@ -831,7 +831,9 @@ export function createActions(editor: Editor) {
       const name = baseName();
       const { exportTileWidth, exportTileHeight, exportTileDrop } = uiStore.get();
       const pixels = editor.flatten(
-        onlyActiveLayer ? { onlyLayer: d.layers[d.activeLayer] } : { includeBackground: false },
+        onlyActiveLayer
+          ? { onlyLayer: d.layers[d.activeLayer] }
+          : { includeBackground: false, skipGuides: true },
       );
       const tiles = cutTiles(pixels, d.width, d.height, {
         tileWidth: exportTileWidth,
