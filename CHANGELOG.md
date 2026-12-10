@@ -59,6 +59,10 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 - On a phone, the file can be renamed: Rename in its menu, or File › Rename file, turns its name into a field. ([#856](https://github.com/baipix/baipix/pull/856))
 - In the tool's options, the pressed button of a group (the brush's square or round shape) keeps to the group's rounded corners. ([#852](https://github.com/baipix/baipix/pull/852))
 
+### Website
+
+- A frog jumping on its lily pad replaces the slime on the home page, /draw, the animation page, the roadmap and the docs. Its pond was made with the Stamp tool. ([#974](https://github.com/baipix/baipix/pull/974))
+
 ### Thanks
 
 - [@Ben8t](https://github.com/Ben8t) for scripting the editor through `window.baipix`, and its guide. ([#711](https://github.com/baipix/baipix/pull/711))
