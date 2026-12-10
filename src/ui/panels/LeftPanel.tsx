@@ -398,6 +398,11 @@ function LayersSection() {
                   <Icon name="instance" size={12} />
                 </span>
               )}
+              {row.layer.guide && (
+                <span className="component-icon" title={t('layer.guideOn')}>
+                  <Icon name="grid" size={12} />
+                </span>
+              )}
               <EditableName
                 value={row.layer.name}
                 onRename={(v) => editor.renameLayer(row.index, v)}
