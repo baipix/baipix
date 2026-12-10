@@ -3,11 +3,11 @@ import { artFile } from '../../artFiles';
 import { carFrames } from '../../car';
 import { gallery } from '../../gallery';
 import { hobbitBoards } from '../../hobbit';
-import { slimeFrames } from '../../slime';
+import { frogFrames } from '../../frog';
 
 /** The pictures the pages show with artImage(), as files: the gallery, the flipbooks' frames and the hobbit house. */
 export const getStaticPaths = (() => {
-  const svgs = new Set([...gallery, ...slimeFrames, ...carFrames, ...hobbitBoards].map((p) => p.svg));
+  const svgs = new Set([...gallery, ...frogFrames, ...carFrames, ...hobbitBoards].map((p) => p.svg));
   return [...svgs].map((svg) => ({ params: { file: artFile(svg) }, props: { svg } }));
 }) satisfies GetStaticPaths;
 
