@@ -6,7 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
-- Nature stamps for the Pencil, in More › Nature stamps: 33 ready-made pixel-art stamps of grass, leaves, clouds and stones, each in a few shapes. Drag to scatter them: each stamp picks a shape, a flip and a small shift, and keeps its own colors. Density sets the spacing. ([#954](https://github.com/baipix/baipix/pull/954))
+- The Stamp tool, N: paint with ready-made pixel-art pieces. It starts with 33 Nature stamps of grass, leaves, clouds and stones, each in a few shapes, picked from a grid in its options. Click to place one, or drag to scatter them: each stamp picks a shape, a flip and a small shift, and keeps its own colors. Density sets the spacing. ([#954](https://github.com/baipix/baipix/pull/954), [#971](https://github.com/baipix/baipix/pull/971))
 - When you export a sprite sheet, you can add space between the cells and a margin around the sheet, and round its size up to a power of two (64, 128, 256…) for game engines that want it. The preview and the JSON follow. ([#948](https://github.com/baipix/baipix/pull/948))
 - The timeline shows how long the loop lasts, and with several frames picked, how long they last (not on a phone). Speed, in the frame menu, makes the picked frames twice as fast or twice as slow, keeping their rhythm: 100, 100 and 200 ms become 50, 50 and 100. ([#949](https://github.com/baipix/baipix/pull/949))
 - Two more Dithering patterns, crosshatching and bricks, for floors, walls and fabric. Like the others, they line up on the canvas grid, so strokes that cross stay in step, with the pencil, the lasso fill and the paint bucket. ([#953](https://github.com/baipix/baipix/pull/953))
@@ -29,7 +29,6 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 ### Changed
 
 - The Dithering patterns are in a submenu of the Pencil's and Lasso fill's "…" menu, each with a small sample in your two colors, and the one in use shows next to Dithering. If the two colors look alike, the samples use the menu's text color so the pattern still shows. ([#967](https://github.com/baipix/baipix/pull/967))
-- With a nature stamp on, the Pencil's "…" menu still shows Dithering, Lasso fill, Outline and Blend, unchecked, since they don't apply to stamps. Turning one on goes back to the normal tip. ([#969](https://github.com/baipix/baipix/pull/969))
 - On a tablet, the tools stand in a rail down the left edge, with Undo and Redo at its foot, and the tool's options sit at the bottom. An iPad held upright no longer gets the phone's layout: its panels are closed, to leave the drawing room, and open over it from two buttons in the top bar; a tap beside closes them. ([#926](https://github.com/baipix/baipix/pull/926))
 - Lines snap to 3:1 and 4:1 too, with Shift or Perfect angles, drawn in even runs of three and four pixels like 2:1. On an isometric grid, a Shift-click line keeps to 2:1. ([#922](https://github.com/baipix/baipix/pull/922))
 - On a touch screen or a phone, the timeline is one strip: play, the frames as thumbnails that scroll under the finger, a new frame and the onion skin, and the duration at a tablet's width. A long press on a frame opens its menu, its duration first. A film button in the phone's top bar opens and closes it. ([#906](https://github.com/baipix/baipix/pull/906))
