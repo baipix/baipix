@@ -5,8 +5,8 @@ description: 'Draw pixel art shapes in Baipix: lines, rectangles, rounded rectan
 ---
 
 <figure class="shot">
-  <img class="for-light" src="../../shots/shapes-menu-light.webp" width="662" height="376" alt="The shapes menu open from the toolbar: line, rectangle, rounded rectangle, ellipse, triangle, star, heart, polygon, and the isometric volumes." loading="lazy" />
-  <img class="for-dark" src="../../shots/shapes-menu-dark.webp" width="662" height="376" alt="The shapes menu open from the toolbar: line, rectangle, rounded rectangle, ellipse, triangle, star, heart, polygon, and the isometric volumes." loading="lazy" />
+  <img class="for-light" src="../../shots/shapes-menu-light.webp" width="696" height="376" alt="The shapes menu open from the toolbar: line, rectangle, rounded rectangle, ellipse, triangle, star, heart, polygon, and the isometric volumes." loading="lazy" />
+  <img class="for-dark" src="../../shots/shapes-menu-dark.webp" width="696" height="376" alt="The shapes menu open from the toolbar: line, rectangle, rounded rectangle, ellipse, triangle, star, heart, polygon, and the isometric volumes." loading="lazy" />
 </figure>
 
 The shapes share a button in the toolbar: the arrow next to it opens the others. Line (<kbd>L</kbd>), rectangle (<kbd>R</kbd>) and ellipse (<kbd>C</kbd>) have their own key.

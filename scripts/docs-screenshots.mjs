@@ -82,8 +82,15 @@ const SHOTS = [
   {
     name: 'pencil-more',
     setup: `__ed.setTool('pencil'); await new Promise((r) => setTimeout(r, 200));
-      document.querySelector('.options-more').click();`,
-    frame: ['.tool-options', '.menu'],
+      document.querySelector('.options-more').click(); await wait(200);
+      [...document.querySelectorAll('.menu-item.has-submenu')].find((b) => b.textContent.includes('Dithering')).click();`,
+    frame: ['.tool-options', '.menu', '.menu .menu'],
+  },
+  {
+    name: 'stamp',
+    setup: `__ed.setTool('stamp'); __ed.setOption('natureStamp', 'meadowFlowers'); await wait(200);
+      document.querySelector('.stamp-picker-button').click();`,
+    frame: ['.tool-options', '.stamp-picker'],
   },
   { name: 'gradient', setup: `__ed.setTool('gradient');`, frame: ['.tool-options', '.toolbar'] },
   {

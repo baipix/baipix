@@ -22,6 +22,7 @@ export const SHORTCUT_GROUPS: { title: MessageKey; items: [MessageKey, string][]
       ['tool.lighten', 'O'],
       ['tool.blur', 'F'],
       ['tool.spray', 'P'],
+      ['tool.stamp', 'N'],
       ['tool.jumble', 'J'],
       ['tool.liquify', 'W'],
       ['tool.picker', 'I / Alt'],

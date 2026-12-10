@@ -11,6 +11,9 @@ import { ColorChips } from '../ui/components/ColorChips';
 import { Checkbox } from '../ui/components/Checkbox';
 import { Icon } from '../ui/components/Icon';
 import { MenuHost } from '../ui/components/Menu';
+import { DitherSample } from '../ui/components/DitherSample';
+import { StampThumb } from '../ui/components/StampThumb';
+import { STAMP_COLLECTIONS } from '../engine/stampBrushes';
 import { IconButton } from '../ui/components/IconButton';
 import { NumberField } from '../ui/components/NumberField';
 import { SelectField } from '../ui/components/SelectField';
@@ -708,6 +711,7 @@ function PillTabsDemo() {
 }
 
 function SurfacesBlock() {
+  const grass = STAMP_COLLECTIONS[0].categories[0];
   return (
     <Block id="surfaces" title="Surfaces">
       <div className="ds-grid">
@@ -770,7 +774,7 @@ function SurfacesBlock() {
         </Specimen>
         <Specimen
           label="Menu"
-          use="Menu bar, right-click and … menus. Blue on hover; › opens a submenu. An item can show a palette under its name (the palette picker)."
+          use="Menu bar, right-click and … menus. Blue on hover; › opens a submenu. An item can show palette swatches, or a small picture before its name (a dithering pattern in the current colors)."
         >
           <div className="menu ds-static" role="menu">
             <button type="button" className="menu-item is-checked has-swatches" role="menuitem">
@@ -789,6 +793,10 @@ function SurfacesBlock() {
               <span>Recent</span>
               <span className="menu-chevron" />
             </button>
+            <button type="button" className="menu-item is-checked" role="menuitem">
+              <DitherSample pattern="bricks" first={pack(138, 95, 58)} second={pack(232, 216, 176)} />
+              <span>Bricks</span>
+            </button>
             <button type="button" className="menu-item" role="menuitem">
               Duplicate
             </button>
@@ -800,6 +808,37 @@ function SurfacesBlock() {
               Delete
             </button>
           </div>
+        </Specimen>
+        <Specimen
+          label="Stamp picker"
+          use="The Stamp tool's choice: a button with the current stamp, which opens a grid by collection and category, to pick one by how it looks. The current one has the violet frame. Collections from the library will join Nature here."
+        >
+          <div className="popover stamp-picker ds-static" style={{ position: 'static' }}>
+            <div className="popover-header">Nature</div>
+            <div className="stamp-picker-body">
+              <div className="stamp-picker-category">
+                <div className="stamp-picker-label">Grass</div>
+                <div className="stamp-picker-grid">
+                  {grass.presets.slice(0, 6).map((p, k) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className="stamp-tile"
+                      aria-label={p.id}
+                      aria-pressed={k === 0}
+                    >
+                      <StampThumb preset={p} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="button" className="stamp-picker-button" aria-expanded="true">
+            <StampThumb preset={grass.presets[0]} size={20} />
+            <span>Grass tufts</span>
+            <Icon name="caret" size={12} />
+          </button>
         </Specimen>
         <Specimen
           label="Size list"
