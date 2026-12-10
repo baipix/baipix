@@ -34,7 +34,7 @@ export const DOCS: DocSection[] = [
       { slug: 'drawing/fills-and-gradients', title: 'Fills and gradients' },
       { slug: 'drawing/shapes', title: 'Shapes' },
       { slug: 'drawing/selections', title: 'Selections' },
-      { slug: 'drawing/spray-and-rework', title: 'Spray and rework' },
+      { slug: 'drawing/spray-and-rework', title: 'Spray, stamps and rework' },
     ],
   },
   {
