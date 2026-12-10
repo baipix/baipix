@@ -14,6 +14,7 @@ import { Checkbox } from './Checkbox';
 import { Icon } from './Icon';
 import { DITHER_PATTERNS, type DitherPattern } from '../../engine/dither';
 import { DitherSample } from './DitherSample';
+import { StampPicker } from './StampPicker';
 import { GRADIENT_DITHERS, GRADIENT_SHAPES } from '../../engine/gradient';
 import { GradientEditor } from './GradientEditor';
 import { IconButton } from './IconButton';
@@ -21,8 +22,6 @@ import { openMenu, type MenuItem } from './Menu';
 import { NumberField } from './NumberField';
 import { Row } from './Section';
 import { SelectField } from './SelectField';
-import { NATURE_STAMP_PRESETS } from '../../engine/stampBrushes';
-import { NatureStampSample } from './NatureStampSample';
 
 /** Options of the active tool, in a small bar right above the toolbar. Hidden for tools without any. */
 /** Options of the "…" menu, with labels that say what they do on their own. */
@@ -116,7 +115,7 @@ export function ToolOptionsBar() {
   );
 
   const pressureControls =
-    stylusPressureDetected && !(tool === 'pencil' && (options.customBrush || options.natureStamp)) ? (
+    stylusPressureDetected && !(tool === 'pencil' && options.customBrush) ? (
       <>
         <Checkbox
           checked={options.pressureEnabled}
@@ -152,11 +151,8 @@ export function ToolOptionsBar() {
     return [
       {
         label: t('brush.normal'),
-        checked: !active && !options.natureStamp,
-        onSelect: () => {
-          editor.setOption('natureStamp', null);
-          editor.setOption('customBrush', null);
-        },
+        checked: !active,
+        onSelect: () => editor.setOption('customBrush', null),
       },
       ...brushes.map((b) => ({
         label: t('brush.item', { name: b.name, w: b.width, h: b.height }),
@@ -185,64 +181,36 @@ export function ToolOptionsBar() {
     ];
   };
 
-  const natureStampItems = (): MenuItem[] => [
-    {
-      label: t('stamp.none'),
-      checked: !options.natureStamp,
-      onSelect: () => editor.setOption('natureStamp', null),
-    },
-    ...NATURE_STAMP_PRESETS.map((preset) => ({
-      label: t(preset.labelKey),
-      checked: options.natureStamp === preset.id,
-      preview: <NatureStampSample preset={preset} />,
-      onSelect: () => editor.setOption('natureStamp', preset.id),
-    })),
-  ];
-
   const ditherSample = (p: DitherPattern) => <DitherSample pattern={p} first={primary} second={secondary} />;
   /** Dithering: off, or one of the patterns, picked like a radio group, each with a sample. */
-  const ditherMenu = (stamping: boolean): MenuItem[] => {
-    const on = options.dither && !stamping;
-    return [
-      {
-        label: t('options.dither'),
-        checked: on,
-        thumb: on ? ditherSample(options.ditherPattern) : undefined,
-        items: [
-          {
-            label: t('dither.none'),
-            checked: !on,
-            onSelect: () => editor.setOption('dither', false),
+  const ditherMenu = (): MenuItem[] => [
+    {
+      label: t('options.dither'),
+      checked: options.dither,
+      thumb: options.dither ? ditherSample(options.ditherPattern) : undefined,
+      items: [
+        {
+          label: t('dither.none'),
+          checked: !options.dither,
+          onSelect: () => editor.setOption('dither', false),
+        },
+        '-',
+        ...DITHER_PATTERNS.map((p) => ({
+          label: t(`dither.${p}`),
+          checked: options.dither && options.ditherPattern === p,
+          thumb: ditherSample(p),
+          onSelect: () => {
+            editor.setOption('ditherPattern', p);
+            editor.setOption('dither', true);
           },
-          '-',
-          ...DITHER_PATTERNS.map((p) => ({
-            label: t(`dither.${p}`),
-            checked: on && options.ditherPattern === p,
-            thumb: ditherSample(p),
-            onSelect: () => {
-              if (stamping) editor.setOption('natureStamp', null);
-              editor.setOption('ditherPattern', p);
-              editor.setOption('dither', true);
-            },
-          })),
-        ],
-      },
-    ];
-  };
-  const more = (
-    keys: ('dither' | 'lassoFill' | 'outlinePaint' | 'blend')[],
-    withBrushes = false,
-    withNatureStamps = false,
-  ) => {
-    // A nature stamp keeps its own colors and shape, so these options don't apply to it: they show
-    // as off while it's on, and turning one on goes back to the normal tip.
-    const stamping = withNatureStamps && !!options.natureStamp;
-    const isOn = (k: (typeof keys)[number]) => options[k] && !stamping;
-    const hasEnabledKey = keys.some(isOn);
+        })),
+      ],
+    },
+  ];
+  const more = (keys: ('dither' | 'lassoFill' | 'outlinePaint' | 'blend')[], withBrushes = false) => {
+    const hasEnabledKey = keys.some((k) => options[k]);
     const hasCustomBrush = withBrushes && !!options.customBrush;
-    const hasNatureStamp = stamping;
-
-    const anyOn = hasEnabledKey || hasCustomBrush || hasNatureStamp;
+    const anyOn = hasEnabledKey || hasCustomBrush;
 
     return (
       <IconButton
@@ -253,29 +221,13 @@ export function ToolOptionsBar() {
         onClick={(e) =>
           openMenu(e.currentTarget, [
             ...(withBrushes ? brushItems() : []),
-            ...(withNatureStamps
-              ? [
-                  {
-                    label: t('stamp.menu'),
-                    checked: !!options.natureStamp,
-                    items: natureStampItems(),
-                  },
-                ]
-              : []),
-            ...(keys.includes('dither') ? ditherMenu(stamping) : []),
+            ...(keys.includes('dither') ? ditherMenu() : []),
             ...keys
               .filter((k) => k !== 'dither')
               .map((k) => ({
                 label: t(MORE_LABELS[k]),
-                checked: isOn(k),
-                onSelect: () => {
-                  if (stamping) {
-                    editor.setOption('natureStamp', null);
-                    editor.setOption(k, true);
-                    return;
-                  }
-                  editor.setOption(k, !options[k]);
-                },
+                checked: options[k],
+                onSelect: () => editor.setOption(k, !options[k]),
               })),
           ])
         }
@@ -444,58 +396,35 @@ export function ToolOptionsBar() {
       info = t('hint.pencil');
       body = (
         <>
-          {options.natureStamp ? (
-            <>
-              {stabilizer}
+          {size}
+          {stabilizer}
 
-              <Row label={t('options.density')}>
-                <NumberField
-                  slider
-                  value={options.natureStampDensity}
-                  min={25}
-                  max={200}
-                  label="⋯"
-                  suffix="%"
-                  ariaLabel={t('options.density')}
-                  scrubHint={t('stamp.densityHint')}
-                  sensitivity={4}
-                  onChange={(v) => editor.setOption('natureStampDensity', v)}
-                />
-              </Row>
-            </>
-          ) : (
-            <>
-              {size}
-              {stabilizer}
+          <Checkbox
+            checked={options.pixelPerfect}
+            onChange={set('pixelPerfect')}
+            label={t('options.pixelPerfect')}
+          />
 
-              <Checkbox
-                checked={options.pixelPerfect}
-                onChange={set('pixelPerfect')}
-                label={t('options.pixelPerfect')}
+          <Checkbox checked={options.mix} onChange={set('mix')} label={t('options.mix')} />
+
+          {options.mix && (
+            <Row label={t('options.strength')}>
+              <NumberField
+                slider
+                value={options.mixStrength}
+                min={10}
+                max={90}
+                label="◐"
+                suffix="%"
+                ariaLabel={t('options.mixStrength')}
+                scrubHint={t('common.dragToAdjust')}
+                sensitivity={2}
+                onChange={(v) => editor.setOption('mixStrength', v)}
               />
-
-              <Checkbox checked={options.mix} onChange={set('mix')} label={t('options.mix')} />
-
-              {options.mix && (
-                <Row label={t('options.strength')}>
-                  <NumberField
-                    slider
-                    value={options.mixStrength}
-                    min={10}
-                    max={90}
-                    label="◐"
-                    suffix="%"
-                    ariaLabel={t('options.mixStrength')}
-                    scrubHint={t('common.dragToAdjust')}
-                    sensitivity={2}
-                    onChange={(v) => editor.setOption('mixStrength', v)}
-                  />
-                </Row>
-              )}
-            </>
+            </Row>
           )}
 
-          {more(['dither', 'lassoFill', 'outlinePaint', 'blend'], true, true)}
+          {more(['dither', 'lassoFill', 'outlinePaint', 'blend'], true)}
         </>
       );
       break;
@@ -882,6 +811,28 @@ export function ToolOptionsBar() {
             />
           </Row>
           <Checkbox checked={options.blurSnap} onChange={set('blurSnap')} label={t('options.blurSnap')} />
+        </>
+      );
+      break;
+    case 'stamp':
+      info = t('hint.stamp');
+      body = (
+        <>
+          <StampPicker />
+          <Row label={t('options.density')}>
+            <NumberField
+              slider
+              value={options.natureStampDensity}
+              min={25}
+              max={200}
+              label="⋯"
+              suffix="%"
+              ariaLabel={t('options.density')}
+              scrubHint={t('stamp.densityHint')}
+              sensitivity={4}
+              onChange={(v) => editor.setOption('natureStampDensity', v)}
+            />
+          </Row>
         </>
       );
       break;

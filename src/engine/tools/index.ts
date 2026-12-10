@@ -11,6 +11,7 @@ import { lighten, shade } from './shade';
 import { jumbleTool } from './jumble';
 import { liquifyTool } from './liquify';
 import { sprayTool } from './spray';
+import { stampTool } from './stamp';
 import { boxTool } from './box';
 import { board } from './board';
 import { cylinderTool, pyramidTool, rampTool } from './volumes';
@@ -55,6 +56,7 @@ export const TOOLS: Record<ToolId, Tool> = {
   lighten,
   blur,
   spray: sprayTool,
+  stamp: stampTool,
   jumble: jumbleTool,
   liquify: liquifyTool,
   picker,

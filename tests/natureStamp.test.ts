@@ -27,6 +27,7 @@ describe('Nature Stamp painting', () => {
     const e = new Editor();
 
     e.setColor('primary', pack(255, 0, 0));
+    e.setTool('stamp');
     e.setOption('natureStamp', 'bushes');
 
     withRandom([...smallBushNoFlipNoShift, ...smallBushNoFlipNoShift], () => {
@@ -50,6 +51,7 @@ describe('Nature Stamp painting', () => {
     const red = pack(255, 0, 0);
 
     e.setColor('primary', red);
+    e.setTool('stamp');
     e.setOption('natureStamp', 'bushes');
 
     withRandom([0, 0, 0.99, 0.5, 0.5], () => {
@@ -68,6 +70,7 @@ describe('Nature Stamp painting', () => {
   it('shifts each stamp by up to the preset jitter', () => {
     const e = new Editor();
 
+    e.setTool('stamp');
     e.setOption('natureStamp', 'bushes');
 
     withRandom([0.99, 0.99, 0.99, 0.99, 0.99], () => {
@@ -82,14 +85,14 @@ describe('Nature Stamp painting', () => {
     expect(px[7 * 32 + 9]).toBe(0);
   });
 
-  it('does not use Nature Stamps with Lasso fill', () => {
+  it('leaves the Pencil and the Lasso fill painting with their normal tip', () => {
     withRandom(Array(10).fill(0.99), () => {
       const e = new Editor();
       const red = pack(255, 0, 0);
 
       e.setColor('primary', red);
-      e.setTool('lassoFill');
       e.setOption('natureStamp', 'bushes');
+      e.setTool('lassoFill');
 
       e.beginStroke({ x: 10, y: 10 }, false, { shift: false });
       e.endStroke();
@@ -103,6 +106,7 @@ describe('Nature Stamp painting', () => {
     const paintedWithDensity = (density: number) => {
       const e = new Editor();
 
+      e.setTool('stamp');
       e.setOption('natureStamp', 'bushes');
       e.setOption('natureStampDensity', density);
 
@@ -118,9 +122,25 @@ describe('Nature Stamp painting', () => {
     expect(paintedWithDensity(50)).toBeLessThan(paintedWithDensity(100));
   });
 
-  it('switches to Custom Brush when creating one from a selection', () => {
+  it('places one stamp on a click', () => {
     const e = new Editor();
 
+    e.setTool('stamp');
+    e.setOption('natureStamp', 'bushes');
+
+    withRandom(smallBushNoFlipNoShift, () => {
+      e.beginStroke({ x: 10, y: 10 }, false, { shift: false });
+      e.endStroke();
+    });
+
+    expect([...pixels(e)].filter((color) => color === bushOutline).length).toBeGreaterThan(0);
+    expect(pixels(e)[7 * 32 + 21]).toBe(0);
+  });
+
+  it('keeps its stamp when a custom brush is made from a selection', () => {
+    const e = new Editor();
+
+    e.setTool('stamp');
     e.setOption('natureStamp', 'grassTufts');
 
     withRandom(Array(5).fill(0.99), () => {
@@ -135,7 +155,8 @@ describe('Nature Stamp painting', () => {
     e.endStroke();
 
     expect(e.brushFromSelection()).toBe(true);
-    expect(e.getState().options.natureStamp).toBeNull();
+    expect(e.getState().tool).toBe('pencil');
+    expect(e.getState().options.natureStamp).toBe('grassTufts');
     expect(e.getState().options.customBrush).not.toBeNull();
   });
 });

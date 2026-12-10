@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getNatureStampPreset, NATURE_STAMP_PRESETS } from '../src/engine/stampBrushes';
+import { getNatureStampPreset, NATURE_STAMP_PRESETS, STAMP_COLLECTIONS } from '../src/engine/stampBrushes';
 
 describe('nature stamp presets', () => {
   it('provides the grass presets', () => {
@@ -99,5 +99,12 @@ describe('nature stamp presets', () => {
       expect(preset.jitter).toBeGreaterThanOrEqual(0);
       expect(preset.jitter).toBeLessThanOrEqual(2);
     }
+  });
+
+  it('sorts every preset into one category of the Nature collection, in order', () => {
+    const nature = STAMP_COLLECTIONS.find((c) => c.id === 'nature')!;
+    expect(nature.categories.map((c) => c.id)).toEqual(['grass', 'leaves', 'clouds', 'stones']);
+    expect(nature.categories.flatMap((c) => c.presets)).toEqual([...NATURE_STAMP_PRESETS]);
+    expect(nature.categories.every((c) => c.presets.length > 0)).toBe(true);
   });
 });

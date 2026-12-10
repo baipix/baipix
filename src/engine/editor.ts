@@ -3192,9 +3192,6 @@ export class Editor {
   setOption<K extends keyof ToolOptions>(key: K, value: ToolOptions[K]): void {
     const options = { ...this.options, [key]: value };
 
-    if (key === 'natureStamp' && value) options.customBrush = null;
-    if (key === 'customBrush' && value) options.natureStamp = null;
-
     this.options = options;
 
     if (key.startsWith('gradient')) this.redrawGradient();
@@ -3324,7 +3321,10 @@ export class Editor {
       const o = { ...DEFAULT_TOOL_OPTIONS, ...p.options };
       this.options = {
         ...o,
-        natureStamp: o.natureStamp && getNatureStampPreset(o.natureStamp) ? o.natureStamp : null,
+        natureStamp:
+          o.natureStamp && getNatureStampPreset(o.natureStamp)
+            ? o.natureStamp
+            : DEFAULT_TOOL_OPTIONS.natureStamp,
         natureStampDensity: Number.isFinite(o.natureStampDensity)
           ? clamp(Math.round(o.natureStampDensity), 25, 200)
           : 100,
@@ -3389,15 +3389,13 @@ export class Editor {
   /** The custom brush the Pencil and Lasso fill paint with, if one is chosen. */
   private strokeBrush(): PixelBlock | null {
     if (this.tool !== 'pencil' && this.tool !== 'lassoFill') return null;
-    if (this.options.natureStamp) return null;
-
     const b = this.brushes.find((x) => x.id === this.options.customBrush);
     return b ? { width: b.width, height: b.height, pixels: b.pixels } : null;
   }
 
-  /** The built-in Nature Stamp preset used by the Pencil, if selected. */
+  /** The Nature Stamp the Stamp tool places. */
   private strokeNatureStamp(): NatureStampPreset | null {
-    if (this.tool !== 'pencil' || !this.options.natureStamp) return null;
+    if (this.tool !== 'stamp') return null;
 
     return getNatureStampPreset(this.options.natureStamp) ?? null;
   }
@@ -3427,7 +3425,6 @@ export class Editor {
     this.options = {
       ...this.options,
       customBrush: id,
-      natureStamp: null,
     };
     this.tool = this.tool === 'lassoFill' ? 'lassoFill' : 'pencil';
     this.commit();

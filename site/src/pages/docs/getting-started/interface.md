@@ -47,8 +47,8 @@ The button at the top right of the panel folds it into a small pill (<kbd>Ctrl</
 ## The toolbar and its options
 
 <figure class="shot">
-  <img class="for-light" src="../../shots/toolbar-light.webp" width="666" height="116" alt="The Pencil’s options above the toolbar: size, square or round tip, stabilizer, pixel perfect." loading="lazy" />
-  <img class="for-dark" src="../../shots/toolbar-dark.webp" width="666" height="116" alt="The Pencil’s options above the toolbar: size, square or round tip, stabilizer, pixel perfect." loading="lazy" />
+  <img class="for-light" src="../../shots/toolbar-light.webp" width="720" height="116" alt="The Pencil’s options above the toolbar: size, square or round tip, stabilizer, pixel perfect." loading="lazy" />
+  <img class="for-dark" src="../../shots/toolbar-dark.webp" width="720" height="116" alt="The Pencil’s options above the toolbar: size, square or round tip, stabilizer, pixel perfect." loading="lazy" />
 </figure>
 
 At the bottom. Tools of the same family share a button, and the button shows the last one you used: the small arrow next to it opens the others. Each tool also has a single key, listed in [Keyboard shortcuts](../../reference/shortcuts/).

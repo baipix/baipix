@@ -78,6 +78,7 @@ export const it: Record<MessageKey, string> = {
   'tool.lighten': 'Schiarisci',
   'tool.blur': 'Sfoca',
   'tool.spray': 'Spray',
+  'tool.stamp': 'Timbro',
   'tool.jumble': 'Rimescola',
   'tool.liquify': 'Fluidifica',
   'tool.picker': 'Contagocce',
@@ -357,8 +358,12 @@ export const it: Record<MessageKey, string> = {
   'brush.fromSelection': 'Crea un pennello dalla selezione',
   'brush.ownColors': 'Dipingi con i colori del pennello',
   'brush.delete': 'Elimina {name}',
-  'stamp.menu': 'Timbri naturali',
-  'stamp.none': 'Nessun timbro naturale',
+  'stamp.pick': 'Scegli un timbro',
+  'stamp.collection.nature': 'Natura',
+  'stamp.category.grass': 'Erba',
+  'stamp.category.leaves': 'Foglie',
+  'stamp.category.clouds': 'Nuvole',
+  'stamp.category.stones': 'Pietre',
   'stamp.grassTufts': "Ciuffi d'erba",
   'stamp.grassBlades': "Fili d'erba",
   'stamp.tallGrass': 'Erba alta',
@@ -523,6 +528,8 @@ export const it: Record<MessageKey, string> = {
   'hint.blurFree': 'Mescola i pixel vicini, con nuovi colori e semitrasparenza. Ripassa per sfocare di più.',
   'hint.spray':
     'Spruzza pixel a caso in un cerchio, come una bomboletta. Resta fermo per continuare a spruzzare. Clic destro per il colore secondario.',
+  'hint.stamp':
+    'Posa pezzi di pixel art già pronti, che mantengono i loro colori. Un clic ne posa uno, trascinando ne posi una serie: ognuno prende una forma, un ribaltamento e un piccolo spostamento. La densità regola la spaziatura.',
   'hint.jumble':
     'Rimescola i pixel sotto il pennello, senza aggiungere colori: texture per fogliame, roccia o rumore. Resta fermo per continuare.',
   'hint.liquify':

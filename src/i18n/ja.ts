@@ -78,6 +78,7 @@ export const ja: Record<MessageKey, string> = {
   'tool.lighten': '明るくする',
   'tool.blur': 'ぼかし',
   'tool.spray': 'スプレー',
+  'tool.stamp': 'スタンプ',
   'tool.jumble': 'シャッフル',
   'tool.liquify': 'ゆがみ',
   'tool.picker': 'スポイト',
@@ -357,8 +358,12 @@ export const ja: Record<MessageKey, string> = {
   'brush.fromSelection': '選択範囲からブラシを作成',
   'brush.ownColors': 'ブラシ自身の色で描く',
   'brush.delete': '{name}を削除',
-  'stamp.menu': '自然スタンプ',
-  'stamp.none': 'スタンプなし',
+  'stamp.pick': 'スタンプを選ぶ',
+  'stamp.collection.nature': '自然',
+  'stamp.category.grass': '草',
+  'stamp.category.leaves': '葉',
+  'stamp.category.clouds': '雲',
+  'stamp.category.stones': '石',
   'stamp.grassTufts': '草むら',
   'stamp.grassBlades': '草の葉',
   'stamp.tallGrass': '背の高い草',
@@ -520,6 +525,8 @@ export const ja: Record<MessageKey, string> = {
   'hint.blurFree': '隣り合うピクセルを混ぜ、新しい色や半透明が生まれます。もう一度なぞると、さらにぼけます。',
   'hint.spray':
     'スプレー缶のように、円の中にランダムにピクセルを散らします。押したまま動かさずにいると、吹き続けます。右クリックでサブカラーを吹きます。',
+  'hint.stamp':
+    '色を保ったまま、既製のドット絵パーツを置きます。クリックで1つ、ドラッグで連続して置けます。形・反転・小さなずれはそれぞれランダムです。密度で間隔を調整します。',
   'hint.jumble':
     '色を増やさずに、ブラシの下のピクセルを入れ替えます。葉・岩・ノイズなどのテクスチャに。押したまま動かさずにいると、効果がかかり続けます。',
   'hint.liquify':

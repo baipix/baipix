@@ -78,6 +78,7 @@ export const fr: Record<MessageKey, string> = {
   'tool.lighten': 'Éclaircir',
   'tool.blur': 'Flou',
   'tool.spray': 'Spray',
+  'tool.stamp': 'Tampon',
   'tool.jumble': 'Mélangeur',
   'tool.liquify': 'Fluidité',
   'tool.picker': 'Pipette',
@@ -357,8 +358,12 @@ export const fr: Record<MessageKey, string> = {
   'brush.fromSelection': 'Créer un pinceau à partir de la sélection',
   'brush.ownColors': 'Peindre avec les couleurs du pinceau',
   'brush.delete': 'Supprimer {name}',
-  'stamp.menu': 'Tampons naturels',
-  'stamp.none': 'Aucun tampon naturel',
+  'stamp.pick': 'Choisir un tampon',
+  'stamp.collection.nature': 'Nature',
+  'stamp.category.grass': 'Herbe',
+  'stamp.category.leaves': 'Feuilles',
+  'stamp.category.clouds': 'Nuages',
+  'stamp.category.stones': 'Pierres',
   'stamp.grassTufts': "Touffes d'herbe",
   'stamp.grassBlades': "Brins d'herbe",
   'stamp.tallGrass': 'Hautes herbes',
@@ -524,6 +529,8 @@ export const fr: Record<MessageKey, string> = {
     'Mélange les pixels voisins, avec de nouvelles couleurs et de la semi-transparence. Repasse pour flouter davantage.',
   'hint.spray':
     'Pose des pixels au hasard dans un cercle, comme une bombe de peinture. Reste immobile pour continuer à vaporiser. Clic droit pour la couleur secondaire.',
+  'hint.stamp':
+    'Pose des motifs en pixel art tout prêts, qui gardent leurs couleurs. Un clic en pose un, un glisser en pose une série : chacun prend une forme, un retournement et un petit décalage. La densité règle l’espacement.',
   'hint.jumble':
     'Mélange les pixels sous le pinceau, sans ajouter de couleur : de la texture pour du feuillage, de la roche ou du bruit. Reste immobile pour continuer.',
   'hint.liquify':
