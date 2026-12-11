@@ -624,6 +624,7 @@ export const it: Record<MessageKey, string> = {
   'canvas.drop': 'Rilascia un’immagine per importarla',
 
   'display.grid': 'Griglia dei pixel',
+  'display.gridSize': 'Dimensione della tessera',
   'display.tile': 'Mosaico (anteprima della tessera)',
   'display.tileOpacity': 'Copie',
   'display.mirrorX': 'Simmetria sinistra-destra',
@@ -716,6 +717,8 @@ export const it: Record<MessageKey, string> = {
   'coordinates.layers': '{count} livelli',
   'coordinates.color': '{count} colore',
   'coordinates.colors': '{count} colori',
+  'coordinates.tile': '{count} tessera unica ({size}×{size})',
+  'coordinates.tiles': '{count} tessere uniche ({size}×{size})',
 
   'template.icon': 'Icona',
   'template.favicon': 'Favicon',

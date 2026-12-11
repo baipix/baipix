@@ -624,6 +624,7 @@ export const pt: Record<MessageKey, string> = {
   'canvas.drop': 'Solte uma imagem para importá-la',
 
   'display.grid': 'Grade de pixels',
+  'display.gridSize': 'Tamanho do tile',
   'display.tile': 'Pré-visualização de blocos repetidos',
   'display.tileOpacity': 'Cópias',
   'display.mirrorX': 'Simetria esquerda-direita',
@@ -716,6 +717,8 @@ export const pt: Record<MessageKey, string> = {
   'coordinates.layers': '{count} camadas',
   'coordinates.color': '{count} cor',
   'coordinates.colors': '{count} cores',
+  'coordinates.tile': '{count} tile único ({size}×{size})',
+  'coordinates.tiles': '{count} tiles únicos ({size}×{size})',
 
   'template.icon': 'Ícone',
   'template.favicon': 'Favicon',
