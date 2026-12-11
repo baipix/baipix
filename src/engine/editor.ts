@@ -714,7 +714,7 @@ export class Editor {
     stroking: this.strokeTool,
   });
 
-  /** Get a document by its file id without switching  the active file. */
+  /** Get a document by its file id without switching the active file. */
   getDocument(fileId: string): PixelDoc | undefined {
     return this.boardFor(fileId)?.doc;
   }
