@@ -2,7 +2,6 @@ import { opaque, type Color } from './color';
 import type { PaletteIndex } from './palette';
 import type { PixelBlock } from './region';
 
-/** A pixel is visible if its alpha channel is non-zero. */
 const isVisible = (pixel: Color): boolean => pixel >>> 24 !== 0;
 
 /**
