@@ -24,7 +24,7 @@ export function Coordinates() {
     [doc, revision],
   );
   const colors = useMemo(() => uniqueColors(pixels, COLOR_LIMIT).length, [pixels]);
-  // The grid's cells are the tiles: how many different ones there are, empty ones left out.
+  // The grid's cells are the tiles: how many different ones there are, with the empty ones counting as one kind.
   const tiles = useMemo(
     () =>
       countUniqueTiles(pixels, doc.width, doc.height, {
