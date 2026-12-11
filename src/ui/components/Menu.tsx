@@ -270,15 +270,18 @@ function MenuPanel({
             }}
           >
             {/* Display a file thumbnail before its name in the recent files menu. */}
+           <div className="recent-file-thumbnail">
             {item.thumbnail && (
               <Thumbnail
                 pixels={item.thumbnail.pixels}
                 width={item.thumbnail.width}
                 height={item.thumbnail.height}
                 version={item.thumbnail.version}
+                fit
                 size={28}
               />
             )}
+          </div>
             {item.icon && <Icon name={item.icon} size={16} />}
             <span>{item.label}</span>
             {item.updatedAt !== undefined && (

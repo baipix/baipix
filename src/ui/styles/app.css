@@ -1080,6 +1080,15 @@ body.is-resizing * {
   background: conic-gradient(var(--check-b) 25%, var(--check-a) 0 50%, var(--check-b) 0 75%, var(--check-a) 0)
     0 0 / 6px 6px;
 }
+/* Fixed square keeps recent file names aligned. */
+.recent-file-thumbnail {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
 .preview {
   position: relative;
   height: 140px;
