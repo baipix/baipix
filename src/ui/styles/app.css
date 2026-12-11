@@ -2260,9 +2260,9 @@ body.is-dragging-swatch * {
     white-space: nowrap;
   }
   .mobile-name-menu {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
   /* Truncate only the file name, keeping the caret visible. */
   .mobile-name-text {
@@ -2873,7 +2873,7 @@ body.is-dragging-swatch * {
 }
 
 /* ---------- Tablet top bar ---------- */
-@media (min-width: 700px) and (pointer:coarse){
+@media (min-width: 700px) and (pointer: coarse) {
   .tablet-bar {
     position: absolute;
     top: 8px;
