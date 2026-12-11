@@ -9,6 +9,7 @@ import { importLegacyWorkspace } from '../io/legacy';
 import type { StorageAdapter } from '../storage/workspace';
 import { ActionsContext } from './ActionsContext';
 import { createActions, EXPORT_FORMATS, type ExportFormat } from './actions';
+import { TabletBar } from './components/TabletBar';
 import { CanvasView } from './components/CanvasView';
 import { ColorPicker } from './components/ColorPicker';
 import { CommandPalette } from './components/CommandPalette';
@@ -33,6 +34,7 @@ import { EditorContext } from './EditorContext';
 import { refreshTrash, StorageContext } from './StorageContext';
 import { CHANGELOG_URL } from './links';
 import { useAutosave } from './hooks/useAutosave';
+import { useMediaQuery } from './hooks/useMediaQuery';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useNotices } from './hooks/useNotices';
 import { useShiftArrowSteps } from './hooks/useShiftArrowSteps';
@@ -42,6 +44,7 @@ import { HomeScreen } from './panels/HomeScreen';
 import { LeftPanel } from './panels/LeftPanel';
 import { RightPanel } from './panels/RightPanel';
 import { PANEL_LIMITS, toast, uiStore, type PreviewWindow, type UiState } from './uiStore';
+import { PHONE_QUERY, TABLET_QUERY } from './layout';
 
 const editorLabels = () => ({
   layer: (n: number) => t('default.layer', { n }),
@@ -238,6 +241,8 @@ export function App({ editor, storage }: { editor: Editor; storage: StorageAdapt
   useT();
   const actions = useMemo(() => createActions(editor), [editor]);
   const { ready, pwaReady } = useRestore(editor, storage);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const isTablet = useMediaQuery(TABLET_QUERY);
   const { uiHidden, sheet, panelWidths, home, timeline } = uiStore.use((s) => s);
   // A file with no board: no size, coordinates or preview to show.
   const noBoard = useSyncExternalStore(editor.subscribe, () => !isBoard(editor.getState().doc));
@@ -266,13 +271,14 @@ export function App({ editor, storage }: { editor: Editor; storage: StorageAdapt
       <StorageContext.Provider value={storage}>
         <ActionsContext.Provider value={actions}>
           <div className={classes} style={style}>
-            <MenuBar />
+            {!isPhone && !isTablet && <MenuBar />}
+            {isTablet && <TabletBar />}
             <LeftPanel />
             <main className="workspace">
               <CanvasView />
               <PanelResizer side="left" />
               <PanelResizer side="right" />
-              <MobileBar />
+              {isPhone && <MobileBar />}
               {!noBoard && <Coordinates />}
               {/* The window's bottom right corner: the version, which opens what's new. */}
               <div className="help-corner">

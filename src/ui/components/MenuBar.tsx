@@ -1,22 +1,21 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fileNameOf, isBoard } from '../../engine/document';
 import { useT } from '../../i18n';
 import { useActions } from '../ActionsContext';
 import { useEditor, useEditorState } from '../EditorContext';
-import { MENU_BAR, filesMenu, mainMenu, zoomMenu } from '../menus';
+import { MENU_BAR, filesMenu, mainMenu } from '../menus';
 import { DisplayOptions } from '../panels/RightPanel';
 import { frameCount } from '../../engine/frames';
 import { openDialog, toggleTimeline, uiStore } from '../uiStore';
-import { viewport } from '../viewport';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 import { menuAnchor, openMenu } from './Menu';
+import { ZoomControl } from './ZoomControl';
 
 /** The file's name, renamed in place, with the files menu and the canvas size beside it. */
 function FileTitle() {
   const t = useT();
   const editor = useEditor();
-  const actions = useActions();
   const doc = useEditorState((s) => s.doc);
   // The file's name (the name of its only board, or of the file holding several). Renames mutate
   // the document in place, so select the name itself to re-render on change.
@@ -49,7 +48,7 @@ function FileTitle() {
         className="icon-btn files-button"
         label={t('file.recent')}
         aria-haspopup="menu"
-        onClick={(e) => openMenu(e.currentTarget, filesMenu(editor, actions))}
+        onClick={(e) => openMenu(e.currentTarget, filesMenu(editor))}
       />
       {!noBoard && <span className="muted">{t('file.size', { w: width, h: height })}</span>}
     </div>
@@ -119,7 +118,6 @@ export function MenuBar() {
   const t = useT();
   const editor = useEditor();
   const actions = useActions();
-  const zoom = useSyncExternalStore(viewport.subscribe, () => viewport.pixelZoom);
   const board = useEditorState((s) => isBoard(s.doc));
   const animated = useEditorState((s) => frameCount(s.doc) > 1);
   const timeline = uiStore.use((s) => s.timeline);
@@ -195,15 +193,7 @@ export function MenuBar() {
       <FileTitle />
       <div className="menubar-end">
         <DisplayButton />
-        <button
-          type="button"
-          className="zoom-button"
-          aria-haspopup="menu"
-          onClick={(e) => openMenu(e.currentTarget, zoomMenu(editor))}
-          onDoubleClick={() => viewport.fit(editor.getState().doc)}
-        >
-          {Math.round(zoom * 100)} %<span className="caret">▾</span>
-        </button>
+        <ZoomControl showCaret={true} />
         <IconButton
           icon="search"
           className="icon-btn"
