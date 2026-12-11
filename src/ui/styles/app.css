@@ -1787,6 +1787,14 @@ body.is-dragging-swatch * {
   height: 10px;
   border-radius: var(--radius);
 }
+/* The item grows to fit its strip, so it wraps onto a second line. */
+.menu-item.has-swatches {
+  height: auto;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  padding-top: 5px;
+  padding-bottom: 6px;
+}
 .menu-swatches i {
   flex: 1;
 }
