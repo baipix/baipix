@@ -2686,7 +2686,14 @@ export class Editor {
   /** Whether the active layer has a layer below it in the same group, to merge down into. */
   canMergeDown(): boolean {
     const i = this.doc.activeLayer;
-    return i > 0 && this.doc.layers[i - 1].group === this.doc.layers[i].group && !this.active.pickedGroup;
+    // Guides never merge into anything, in either direction (see #940).
+    return (
+      i > 0 &&
+      this.doc.layers[i - 1].group === this.doc.layers[i].group &&
+      !this.active.pickedGroup &&
+      !this.doc.layers[i].guide &&
+      !this.doc.layers[i - 1].guide
+    );
   }
 
   /**
@@ -2745,17 +2752,20 @@ export class Editor {
     this.notice({ type: 'merged' });
   }
 
-  /** Merges the selected visible layers into the lowest of them, as one undo step. */
+  /** Merges the selected visible layers into the lowest of them, as one undo step. Guides are
+   *  left out of the merge and stay as they are. */
   mergeLayers(): void {
-    this.mergeInto(this.pickedLayers().filter((l) => l.visible));
+    this.mergeInto(this.pickedLayers().filter((l) => l.visible && !l.guide));
   }
 
-  /** Merges every visible layer into one and drops the hidden ones, as one undo step. */
+  /** Merges every visible layer into one and drops the hidden ones, as one undo step. Guides are
+   *  left out of the merge and stay as they are. */
   flattenImage(): void {
-    const visible = this.doc.layers.filter((l) => isShown(this.doc, l));
-    const [bottom] = visible;
-    if (!visible.length || (visible.length === 1 && this.doc.layers.length === 1 && !this.doc.groups)) return;
-    if (visible.some((l) => l.locked)) {
+    const flattenable = this.doc.layers.filter((l) => isShown(this.doc, l) && !l.guide);
+    const [bottom] = flattenable;
+    if (!flattenable.length || (flattenable.length === 1 && this.doc.layers.length === 1 && !this.doc.groups))
+      return;
+    if (flattenable.some((l) => l.locked)) {
       this.notice({ type: 'layerLocked' });
       return;
     }
@@ -2765,14 +2775,17 @@ export class Editor {
       detachInstance(bottom);
       delete bottom.component;
       delete bottom.effects;
-      eachFrame(doc, () => bottom.pixels.set(flatten(doc, { includeBackground: false })));
+      eachFrame(doc, () => bottom.pixels.set(flatten(doc, { includeBackground: false, skipGuides: true })));
       bottom.opacity = 1;
       delete bottom.blendMode;
       delete bottom.group;
       bottom.visible = true;
-      doc.layers = [bottom];
-      delete doc.groups;
-      doc.activeLayer = 0;
+      // The merged image takes the lowest flattenable layer's place; the guides keep theirs.
+      const guides = doc.layers.filter((l) => l.guide);
+      const below = doc.layers.slice(0, doc.layers.indexOf(bottom)).filter((l) => l.guide);
+      doc.layers = [...below, bottom, ...guides.filter((l) => !below.includes(l))];
+      doc.activeLayer = doc.layers.indexOf(bottom);
+      normalizeGroups(doc);
     });
     this.notice({ type: 'merged' });
   }
@@ -2817,9 +2830,10 @@ export class Editor {
     });
   }
 
-  /** Merges every visible layer into the lowest visible one, as one undo step. */
+  /** Merges every visible layer into the lowest visible one, as one undo step. Guides are left
+   *  out of the merge and stay as they are. */
   mergeVisible(): void {
-    this.mergeInto(this.doc.layers.filter((l) => isShown(this.doc, l)));
+    this.mergeInto(this.doc.layers.filter((l) => isShown(this.doc, l) && !l.guide));
   }
 
   setLayerVisible(index: number, visible: boolean): void {

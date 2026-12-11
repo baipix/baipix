@@ -106,4 +106,105 @@ describe('guide layers', () => {
     e.undo();
     expect(e.getState().doc.layers[1].guide).toBe(true);
   });
+
+  describe('never merge into anything', () => {
+    /**
+     * A guide under two normal layers, the shape the merge paths are tested against: a ground-line
+     * guide (blue, left), a sprite over it and a top layer, on a 3-pixel row.
+     */
+    function stack() {
+      const e = new Editor();
+      e.newFile(3, 1, 'Doc');
+      const doc = e.getState().doc;
+      doc.layers[0].name = 'Ground line';
+      doc.layers[0].pixels[0] = BLUE;
+      e.setLayerGuide(0, true);
+      e.addLayer();
+      doc.layers[1].name = 'Sprite';
+      doc.layers[1].pixels[1] = RED;
+      e.addLayer();
+      doc.layers[2].name = 'Top';
+      doc.layers[2].pixels[2] = RED;
+      return e;
+    }
+
+    it('are not offered merge-down when either layer is a guide', () => {
+      const e = stack();
+      e.setActiveLayer(1); // Sprite, onto the guide below
+      expect(e.canMergeDown()).toBe(false);
+      e.mergeDown();
+      expect(e.getState().doc.layers.map((l) => l.name)).toEqual(['Ground line', 'Sprite', 'Top']);
+
+      e.setLayerGuide(2, true);
+      e.setActiveLayer(2); // a guide onto a normal layer
+      expect(e.canMergeDown()).toBe(false);
+      e.mergeDown();
+      expect(e.getState().doc.layers.map((l) => l.name)).toEqual(['Ground line', 'Sprite', 'Top']);
+
+      e.setLayerGuide(2, false);
+      expect(e.canMergeDown()).toBe(true); // two normal layers still merge
+      e.mergeDown();
+      expect(e.getState().doc.layers.map((l) => l.name)).toEqual(['Ground line', 'Sprite']);
+    });
+
+    it('are skipped by Merge selected, and stay as they are', () => {
+      const e = stack();
+      e.selectLayer(0, 'single');
+      e.selectLayer(1, 'toggle');
+      e.selectLayer(2, 'toggle');
+      e.mergeLayers();
+      const { layers } = e.getState().doc;
+      expect(layers.map((l) => l.name)).toEqual(['Ground line', 'Sprite']);
+      expect(layers[0].guide).toBe(true);
+      expect([...layers[0].pixels]).toEqual([BLUE, 0, 0]); // untouched, and not baked in below
+      expect([...layers[1].pixels]).toEqual([0, RED, RED]); // Sprite and Top only
+      e.undo();
+      expect(e.getState().doc.layers.map((l) => l.name)).toEqual(['Ground line', 'Sprite', 'Top']);
+    });
+
+    it('are left as they are by Flatten image, which flattens everything else', () => {
+      const e = stack();
+      e.setLayerVisible(1, false); // a hidden layer is still dropped by the flatten
+      e.flattenImage();
+      const { layers, activeLayer } = e.getState().doc;
+      expect(layers.map((l) => l.name)).toEqual(['Ground line', 'Top']);
+      expect(activeLayer).toBe(1);
+      expect(layers[0].guide).toBe(true);
+      expect(layers[0].visible).toBe(true);
+      expect([...layers[0].pixels]).toEqual([BLUE, 0, 0]); // the guide, as it was
+      expect([...layers[1].pixels]).toEqual([0, 0, RED]); // the shown Top only
+      e.undo();
+      expect(e.getState().doc.layers.map((l) => l.name)).toEqual(['Ground line', 'Sprite', 'Top']);
+    });
+
+    it('stay under the flattened image when they were under it, and over when over', () => {
+      const e = new Editor();
+      e.newFile(2, 1, 'Doc');
+      const doc = e.getState().doc;
+      doc.layers[0].name = 'Under';
+      doc.layers[0].pixels[0] = BLUE;
+      e.setLayerGuide(0, true);
+      e.addLayer();
+      doc.layers[1].name = 'Sprite';
+      doc.layers[1].pixels[1] = RED;
+      e.addLayer();
+      doc.layers[2].name = 'Over';
+      doc.layers[2].pixels[0] = BLUE;
+      e.setLayerGuide(2, true);
+      e.flattenImage();
+      const { layers } = e.getState().doc;
+      expect(layers.map((l) => l.name)).toEqual(['Under', 'Sprite', 'Over']);
+      expect([...layers[1].pixels]).toEqual([0, RED]); // neither guide baked in
+    });
+
+    it('are skipped by Merge visible, which still merges the rest', () => {
+      const e = stack();
+      e.mergeVisible();
+      const { layers, activeLayer } = e.getState().doc;
+      expect(layers.map((l) => l.name)).toEqual(['Ground line', 'Sprite']);
+      expect(activeLayer).toBe(1);
+      expect([...layers[0].pixels]).toEqual([BLUE, 0, 0]);
+      expect([...layers[1].pixels]).toEqual([0, RED, RED]);
+    });
+  });
 });
