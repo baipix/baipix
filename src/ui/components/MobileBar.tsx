@@ -44,9 +44,13 @@ export function MobileBar() {
         onClick={() => toggle('right')}
       />
 
-      <button type="button" className="btn btn-primary" onClick={() => openDialog({ type: 'export' })}>
-        {t('export.button')}
-      </button>
+      <IconButton
+        className="icon-btn large btn-primary"
+        icon="download"
+        iconSize={24}
+        label={t('export.button')}
+        onClick={() => openDialog({ type: 'export' })}
+      />
     </div>
   );
 }

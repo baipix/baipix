@@ -2231,6 +2231,12 @@ body.is-dragging-swatch * {
     padding: 0 14px;
     font-weight: 600;
   }
+  /* Center the download icon inside its primary button. */
+  .mobile-bar .icon-btn.btn-primary {
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
   .mobile-name {
     flex: 1;
     min-width: 0;
@@ -2844,7 +2850,7 @@ body.is-dragging-swatch * {
 }
 
 /* ---------- Tablet top bar ---------- */
-@media (min-width: 700px) and (pointer: coarse) {
+@media (min-width: 700px) and (pointer:coarse){
   .tablet-bar {
     position: absolute;
     top: 8px;
