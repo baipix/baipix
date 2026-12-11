@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { pack, toOklab } from '../src/engine/color';
+import { pack } from '../src/engine/color';
 import { PaletteIndex } from '../src/engine/palette';
 import { createStampColorMap } from '../src/engine/stampColors';
 
 describe('Stamp color mapping', () => {
-  it('maps source shades onto the selected palette ramp', () => {
+  it('maps each source color to the nearest palette color', () => {
     const sourceDark = pack(20, 20, 20);
     const sourceMiddle = pack(128, 128, 128);
     const sourceLight = pack(240, 240, 240);
@@ -24,19 +24,16 @@ describe('Stamp color mapping', () => {
         pixels: new Uint32Array([sourceDark, 0, sourceMiddle, sourceLight]),
       },
       palette,
-      paletteMiddle,
     );
 
-    expect(mapping.get(sourceMiddle)).toBe(paletteMiddle);
-    expect(mapping.get(sourceDark)).toBe(paletteDark);
-    expect(mapping.get(sourceLight)).toBe(paletteLight);
+    expect(mapping.get(sourceDark)).toBe(palette.nearest(sourceDark));
+    expect(mapping.get(sourceMiddle)).toBe(palette.nearest(sourceMiddle));
+    expect(mapping.get(sourceLight)).toBe(palette.nearest(sourceLight));
 
     for (const color of mapping.values()) {
       expect(colors).toContain(color);
     }
 
     expect(mapping.has(0)).toBe(false);
-    expect(toOklab(mapping.get(sourceDark)!)[0]).toBeLessThan(toOklab(paletteMiddle)[0]);
-    expect(toOklab(mapping.get(sourceLight)!)[0]).toBeGreaterThan(toOklab(paletteMiddle)[0]);
   });
 });

@@ -2,7 +2,7 @@ import { opaque, type Color } from '../color';
 import type { Point } from '../math';
 import type { PixelBlock } from '../region';
 import { createStampColorMap } from '../stampColors';
-import { followPointer, mirrorsOf, setPixel, strokeColors } from './paint';
+import { followPointer, mirrorsOf, setPixel } from './paint';
 import type { Stroke, Tool } from './types';
 
 function stampColorMapFor(s: Stroke, variant: PixelBlock): Map<Color, Color> | null {
@@ -20,7 +20,7 @@ function stampColorMapFor(s: Stroke, variant: PixelBlock): Map<Color, Color> | n
   let colorMap = maps.get(variant);
 
   if (!colorMap) {
-    colorMap = createStampColorMap(variant, s.palette, strokeColors(s)[0]);
+    colorMap = createStampColorMap(variant, s.palette);
     maps.set(variant, colorMap);
   }
 

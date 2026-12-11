@@ -1,57 +1,23 @@
-import { opaque, toOklab, type Color } from './color';
+import { opaque, type Color } from './color';
 import type { PaletteIndex } from './palette';
 import type { PixelBlock } from './region';
 
-type Direction = -1 | 1;
-
-const DIRECTIONS: readonly Direction[] = [-1, 1];
-
-/** Unique opaque colors of the block, sorted from darkest to lightest (by Oklab L). */
-function collectShades(variant: PixelBlock): Color[] {
-  const unique = new Set<Color>();
-
-  for (const pixel of variant.pixels) {
-    if (pixel >>> 24) unique.add(opaque(pixel));
-  }
-
-  const lightness = (color: Color): number => toOklab(color)[0];
-  return [...unique].sort((a, b) => lightness(a) - lightness(b));
-}
-
-/** Number of shades available on the given side of the anchor. */
-function stepsFromAnchor(length: number, anchor: number, dir: Direction): number {
-  return dir === -1 ? anchor : length - 1 - anchor;
-}
+/** A pixel is visible if its alpha channel is non-zero. */
+const isVisible = (pixel: Color): boolean => pixel >>> 24 !== 0;
 
 /**
- * Maps a stamp's shades onto the palette ramp around the selected color.
- * The middle source shade becomes the selected color; darker and lighter
- * shades follow the corresponding direction of the same palette ramp.
+ * Maps each stamp shade to the nearest color in the current palette.
  */
-export function createStampColorMap(
-  variant: PixelBlock,
-  palette: PaletteIndex,
-  baseColor: Color,
-): Map<Color, Color> {
-  const shades = collectShades(variant);
+export function createStampColorMap(variant: PixelBlock, palette: PaletteIndex): Map<Color, Color> {
   const mapped = new Map<Color, Color>();
 
-  if (!shades.length) {
-    return mapped;
-  }
+  for (const pixel of variant.pixels) {
+    if (!isVisible(pixel)) continue;
 
-  const anchor = Math.floor(shades.length / 2);
-  const base = palette.nearest(opaque(baseColor));
+    const sourceColor = opaque(pixel);
 
-  mapped.set(shades[anchor], base);
-
-  for (const dir of DIRECTIONS) {
-    const steps = stepsFromAnchor(shades.length, anchor, dir);
-    let target = base;
-
-    for (let offset = 1; offset <= steps; offset++) {
-      target = palette.shade(target, dir, 'ramp') ?? target;
-      mapped.set(shades[anchor + dir * offset], target);
+    if (!mapped.has(sourceColor)) {
+      mapped.set(sourceColor, palette.nearest(sourceColor));
     }
   }
 
