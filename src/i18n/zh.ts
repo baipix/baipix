@@ -393,6 +393,7 @@ export const zh: Record<MessageKey, string> = {
   'stamp.grayStones': '灰色石头',
   'stamp.darkPebbles': '深色卵石',
   'stamp.grassyRocks': '草丛中的岩石',
+  'stamp.paletteColors': '调色板颜色',
   'stamp.densityHint': '密度越高，图章之间的距离越短。',
   'options.stabilizer': '防抖',
   'options.stabilizerHint': '让抖的线变顺：笔尖像被一根这么长的绳子牵着走。0 是关掉。拖动调整。',

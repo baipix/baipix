@@ -307,6 +307,18 @@ describe('Editor', () => {
     expect(older.getState().view.tileOpacity).toBe(DEFAULT_TILE_OPACITY);
   });
 
+  it('remembers the stamp palette colors option', () => {
+    const e = new Editor();
+    expect(e.getState().options.stampPaletteColors).toBe(true);
+
+    e.setOption('stampPaletteColors', false);
+
+    const restored = new Editor();
+    restored.setPreferences(e.getPreferences());
+
+    expect(restored.getState().options.stampPaletteColors).toBe(false);
+  });
+
   it('sprays random pixels inside its circle', () => {
     const e = new Editor();
     e.setColor('primary', RED);
