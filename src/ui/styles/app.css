@@ -1780,7 +1780,6 @@ body.is-dragging-swatch * {
   opacity: 0.85;
 }
 /* A palette in a menu: its name and size, then its colors in a strip. */
-.menu-item.has-swatches,
 .menu-swatches {
   flex-basis: 100%;
   display: flex;
