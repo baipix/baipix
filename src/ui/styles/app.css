@@ -2251,9 +2251,21 @@ body.is-dragging-swatch * {
     white-space: nowrap;
   }
   .mobile-name-menu {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  }
+  /* Truncate only the file name, keeping the caret visible. */
+  .mobile-name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Prevent the caret from shrinking or disappearing. */
+  .mobile-name-menu > svg {
+    flex: none;
   }
   /* Renaming: the name as a field, in its place. */
   input.mobile-name.is-editing {
@@ -2905,7 +2917,7 @@ body.is-dragging-swatch * {
   }
 
   .tablet-bar .mobile-name-menu {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 4px;
   }

@@ -64,7 +64,9 @@ export function SharedBar() {
           aria-haspopup="menu"
           onClick={(e) => openMenu(e.currentTarget, filesMenu(editor))}
         >
-          {name} <Icon name="caret" size={12} />
+          {/* Keep the file name separate so it can truncate independently. */}
+          <span className="mobile-name-text">{name}</span>
+          <Icon name="caret" size={12} />
         </button>
       )}
     </>
