@@ -2753,6 +2753,8 @@ body.is-dragging-swatch * {
     align-self: start;
     max-height: calc(100% - 26px - var(--timeline-space, 0px) + var(--strip-space, 0px));
     margin: 12px 0 14px 12px;
+    position: relative;
+    top: 55px;
   }
   /* As tall as what it shows, like the left one: it only holds what depends on the selection. */
   /* It stops short of the bottom corner, for the version and the shortcuts' button. */
