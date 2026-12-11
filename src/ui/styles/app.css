@@ -2944,16 +2944,6 @@ body.is-dragging-swatch * {
     user-select: text;
   }
 
-  /* Vertical separators between the control groups. */
-  .tablet-bar-divider {
-    align-self: center;
-    width: 1px;
-    height: 20px;
-    margin: 0 4px;
-    flex: none;
-    background-color: gray;
-  }
-
   .tablet-bar .zoom-button {
     flex: none;
   }

@@ -20,7 +20,7 @@ export function TabletBar() {
         <SharedBar />
 
         {/* Separate file controls from zoom and workspace controls. */}
-        <div className="tablet-bar-divider" />
+        <div className="toolbar-divider" />
         <ZoomControl showCaret={false} />
       </div>
 
