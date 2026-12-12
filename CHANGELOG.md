@@ -44,6 +44,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- On a tablet, the Preview window follows the finger when you drag it by its title or its corner, or look around in it when zoomed in. The browser used to take the gesture to scroll the page and stop it halfway. ([#982](https://github.com/baipix/baipix/pull/982))
 - Undoing the deletion of a drawing right after deleting it no longer leaves it in the Trash after a reload. Two saves could run at the same time, and the second one missed the drawing coming back; now they run one after the other. ([#960](https://github.com/baipix/baipix/pull/960))
 - A menu opened during the first-launch tour shows above the tour's bubble, instead of under it, where its items couldn't be clicked. ([#946](https://github.com/baipix/baipix/pull/946))
 - File › Import an image… opens Aseprite files too (.ase, .aseprite), as a new file, like Open and the Import button of the files screen; it used to say they weren't images. ([#932](https://github.com/baipix/baipix/pull/932))
