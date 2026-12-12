@@ -59,6 +59,7 @@ import {
   Moon,
   MousePointer2,
   PaintBucket,
+  Palette,
   PanelLeft,
   Pause,
   Pencil,
@@ -216,6 +217,7 @@ export const ICONS = {
   first: SkipBack,
   onion: Ghost,
   loop: Repeat,
+  tint: Palette,
   // Named by what moves: the drawing against the left edge, centered across, and so on.
   alignLeft: AlignStartVertical,
   alignCenterX: AlignCenterVertical,

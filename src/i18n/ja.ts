@@ -654,6 +654,8 @@ export const ja: Record<MessageKey, string> = {
   'timeline.onionAfter': '後',
   'timeline.onionOpacity': 'オニオンスキンの不透明度',
   'timeline.onionLoop': 'ループ：最初のフレームの前に最後のフレームを表示',
+  'timeline.onionActiveLayer': '描画しているレイヤーのみ表示',
+  'timeline.onionTint': '着色：前のフレームは赤、後のフレームは青',
   'display.isoCell': 'セル',
   'display.isoVertical': '縦線',
 

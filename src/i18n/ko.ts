@@ -721,6 +721,8 @@ export const ko: Record<MessageKey, string> = {
   'timeline.onionAfter': '이후',
   'timeline.onionOpacity': '어니언 스킨 불투명도',
   'timeline.onionLoop': '루프: 첫 프레임 이전으로 마지막 프레임 표시',
+  'timeline.onionActiveLayer': '그리고 있는 레이어만 표시',
+  'timeline.onionTint': '색조: 이전 프레임은 빨간색, 이후 프레임은 파란색',
 
   'display.isoCell': '셀',
   'display.isoVertical': '수직선',

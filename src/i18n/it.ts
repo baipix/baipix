@@ -658,6 +658,8 @@ export const it: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Dopo',
   'timeline.onionOpacity': 'Opacità della carta cipolla',
   'timeline.onionLoop': 'Loop: prima del primo fotogramma, gli ultimi',
+  'timeline.onionActiveLayer': 'Solo i livelli su cui si sta disegnando',
+  'timeline.onionTint': 'Tinta: rosso prima, blu dopo',
   'display.isoCell': 'Cella',
   'display.isoVertical': 'Linee verticali',
 

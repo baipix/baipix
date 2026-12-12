@@ -660,6 +660,8 @@ export const fr: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Après',
   'timeline.onionOpacity': 'Opacité de la pelure d’oignon',
   'timeline.onionLoop': 'Boucle : avant la première frame, les dernières',
+  'timeline.onionActiveLayer': 'Seulement les calques en cours de dessin',
+  'timeline.onionTint': 'Teinte : rouge avant, bleu après',
   'display.isoCell': 'Case',
   'display.isoVertical': 'Lignes verticales',
 

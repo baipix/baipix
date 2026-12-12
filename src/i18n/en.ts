@@ -654,6 +654,8 @@ export const en = {
   'timeline.onionAfter': 'After',
   'timeline.onionOpacity': 'Onion skin opacity',
   'timeline.onionLoop': 'Loop: before the first frame, the last ones',
+  'timeline.onionActiveLayer': 'Active layer only: ghost just the layers being drawn',
+  'timeline.onionTint': 'Tint: red before, blue after',
   'display.isoCell': 'Cell',
   'display.isoVertical': 'Vertical lines',
 

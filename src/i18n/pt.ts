@@ -658,6 +658,8 @@ export const pt: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Depois',
   'timeline.onionOpacity': 'Opacidade da casca de cebola',
   'timeline.onionLoop': 'Ciclo: antes do primeiro quadro, os últimos',
+  'timeline.onionActiveLayer': 'Somente as camadas em que se desenha',
+  'timeline.onionTint': 'Tinta: vermelho antes, azul depois',
   'display.isoCell': 'Célula',
   'display.isoVertical': 'Linhas verticais',
 
