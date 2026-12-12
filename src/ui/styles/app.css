@@ -109,6 +109,7 @@ body.is-resizing * {
 }
 .app.ui-hidden .panel,
 .app.ui-hidden .menubar,
+.app.ui-hidden .tablet-bar,
 .app.ui-hidden .toolbar,
 .app.ui-hidden .tool-options,
 .app.ui-hidden .coordinates,
@@ -1072,6 +1073,8 @@ body.is-resizing * {
   opacity: 1;
 }
 .thumb {
+  width: 20px;
+  height: 20px;
   flex: none;
   object-fit: contain;
   border-radius: 3px;
@@ -1088,6 +1091,11 @@ body.is-resizing * {
   display: grid;
   place-items: center;
   overflow: hidden;
+}
+/* A wide or tall drawing fits in the square instead of being cut. */
+.recent-file-thumbnail .thumb {
+  max-width: 100%;
+  max-height: 100%;
 }
 .preview {
   position: relative;
@@ -1739,6 +1747,8 @@ body.is-dragging-swatch * {
   /* Above the first-launch tour's ring and bubble (66, 67): a menu opened is what's being used. */
   z-index: 68;
   min-width: 220px;
+  /* Never wider than the screen: a long name ends in "…" instead (the recent files on a phone). */
+  max-width: calc(100vw - 16px);
   /* Long menus (the palettes) scroll instead of leaving the window: what shows of it on a phone,
      where the browser's bars take part of the height (dvh). */
   max-height: calc(100vh - 16px);
@@ -1795,8 +1805,14 @@ body.is-dragging-swatch * {
   margin-left: auto;
   color: var(--menu-shortcut);
 }
+.menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* Shows the file's last modification time on the right side of the menu row. */
 .menu-updated-at {
+  flex: none;
   margin-left: auto;
   color: var(--menu-shortcut);
   font-size: 0.85em;
@@ -2761,8 +2777,6 @@ body.is-dragging-swatch * {
     align-self: start;
     max-height: calc(100% - 26px - var(--timeline-space, 0px) + var(--strip-space, 0px));
     margin: 12px 0 14px 12px;
-    position: relative;
-    top: 55px;
   }
   /* As tall as what it shows, like the left one: it only holds what depends on the selection. */
   /* It stops short of the bottom corner, for the version and the shortcuts' button. */
@@ -2882,12 +2896,13 @@ body.is-dragging-swatch * {
 
 /* ---------- Tablet top bar ---------- */
 @media (min-width: 700px) and (pointer: coarse) {
+  /* It takes the menu bar's row, so the rail, the panels and the info pill start below it. */
   .tablet-bar {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    right: 8px;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    position: relative;
     z-index: 20;
+    margin: 8px 8px 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
