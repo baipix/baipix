@@ -3759,6 +3759,8 @@ body.is-dragging-swatch * {
 .floating-preview-header {
   height: max(32px, var(--icon-btn));
   flex: none;
+  /* A finger dragging the window moves it, instead of scrolling the page on a tablet. */
+  touch-action: none;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -3786,6 +3788,10 @@ body.is-dragging-swatch * {
   height: auto;
   min-height: 0;
   margin: 0 8px 8px;
+}
+.floating-preview-body canvas,
+.floating-preview-resize {
+  touch-action: none;
 }
 .floating-preview-body canvas.is-navigable {
   cursor: pointer;
