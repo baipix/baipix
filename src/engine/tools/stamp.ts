@@ -1,6 +1,31 @@
+import { opaque, type Color } from '../color';
 import type { Point } from '../math';
+import type { PixelBlock } from '../region';
+import { createStampColorMap } from '../stampColors';
 import { followPointer, mirrorsOf, setPixel } from './paint';
 import type { Stroke, Tool } from './types';
+
+function stampColorMapFor(s: Stroke, variant: PixelBlock): Map<Color, Color> | null {
+  if (!s.options.stampPaletteColors) {
+    return null;
+  }
+
+  let maps = s.scratch.stampColorMaps as Map<PixelBlock, Map<Color, Color>> | undefined;
+
+  if (!maps) {
+    maps = new Map();
+    s.scratch.stampColorMaps = maps;
+  }
+
+  let colorMap = maps.get(variant);
+
+  if (!colorMap) {
+    colorMap = createStampColorMap(variant, s.palette);
+    maps.set(variant, colorMap);
+  }
+
+  return colorMap;
+}
 
 /**
  * Paints one randomly selected variant of a Nature Stamp with random flips,
@@ -13,6 +38,8 @@ function stampNatureVariant(s: Stroke, p: Point): void {
 
   const index = Math.floor(Math.random() * preset.variants.length);
   const variant = preset.variants[index];
+
+  const colorMap = stampColorMapFor(s, variant);
 
   const randomFlipX = Math.random() < 0.5;
   const flipX = preset.allowHorizontalFlip && randomFlipX;
@@ -31,8 +58,13 @@ function stampNatureVariant(s: Stroke, p: Point): void {
       const sx = flipX ? variant.width - 1 - bx : bx;
       const sy = flipY ? variant.height - 1 - by : by;
 
-      const color = variant.pixels[sy * variant.width + sx];
-      if (!(color >>> 24)) continue;
+      const pixelIndex = sy * variant.width + sx;
+      const sourceColor = variant.pixels[pixelIndex];
+
+      if (!(sourceColor >>> 24)) continue;
+
+      const remappedColor = colorMap?.get(opaque(sourceColor));
+      const color = remappedColor ?? sourceColor;
 
       const x = p.x - ox + bx;
       const y = p.y - oy + by;

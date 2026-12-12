@@ -5,6 +5,13 @@ import { Editor } from '../src/engine/editor';
 
 const pixels = (e: Editor) => e.getState().doc.layers[0].pixels;
 
+function editorWithOriginalStampColors(): Editor {
+  const e = new Editor();
+  e.setOption('stampPaletteColors', false);
+
+  return e;
+}
+
 function withRandom(values: number[], run: () => void): void {
   const original = Math.random;
   let index = 0;
@@ -24,7 +31,7 @@ const bushOutline = pack(27, 77, 51);
 
 describe('Nature Stamp painting', () => {
   it('places stamps at regular preset-size intervals', () => {
-    const e = new Editor();
+    const e = editorWithOriginalStampColors();
 
     e.setColor('primary', pack(255, 0, 0));
     e.setTool('stamp');
@@ -47,7 +54,7 @@ describe('Nature Stamp painting', () => {
   });
 
   it('randomly selects a variant and flips it horizontally', () => {
-    const e = new Editor();
+    const e = editorWithOriginalStampColors();
     const red = pack(255, 0, 0);
 
     e.setColor('primary', red);
@@ -68,7 +75,7 @@ describe('Nature Stamp painting', () => {
   });
 
   it('shifts each stamp by up to the preset jitter', () => {
-    const e = new Editor();
+    const e = editorWithOriginalStampColors();
 
     e.setTool('stamp');
     e.setOption('natureStamp', 'bushes');
@@ -104,7 +111,7 @@ describe('Nature Stamp painting', () => {
 
   it('uses density to control stamp spacing', () => {
     const paintedWithDensity = (density: number) => {
-      const e = new Editor();
+      const e = editorWithOriginalStampColors();
 
       e.setTool('stamp');
       e.setOption('natureStamp', 'bushes');
@@ -123,7 +130,7 @@ describe('Nature Stamp painting', () => {
   });
 
   it('places one stamp on a click', () => {
-    const e = new Editor();
+    const e = editorWithOriginalStampColors();
 
     e.setTool('stamp');
     e.setOption('natureStamp', 'bushes');

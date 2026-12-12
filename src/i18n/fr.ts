@@ -397,6 +397,7 @@ export const fr: Record<MessageKey, string> = {
   'stamp.grayStones': 'Pierres grises',
   'stamp.darkPebbles': 'Cailloux sombres',
   'stamp.grassyRocks': "Rochers dans l'herbe",
+  'stamp.paletteColors': 'Couleurs de la palette',
   'stamp.densityHint': 'Une densité plus élevée rapproche les tampons.',
   'options.stabilizer': 'Stabilisateur',
   'options.stabilizerHint':

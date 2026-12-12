@@ -3333,6 +3333,7 @@ export class Editor {
         natureStampDensity: Number.isFinite(o.natureStampDensity)
           ? clamp(Math.round(o.natureStampDensity), 25, 200)
           : 100,
+        stampPaletteColors: o.stampPaletteColors !== false,
         gradientStops: cleanStops(o.gradientStops),
         gradientShape: GRADIENT_SHAPES.includes(o.gradientShape) ? o.gradientShape : 'linear',
         gradientDither: GRADIENT_DITHERS.includes(o.gradientDither) ? o.gradientDither : 'bayer',

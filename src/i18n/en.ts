@@ -396,6 +396,7 @@ export const en = {
   'stamp.grayStones': 'Gray stones',
   'stamp.darkPebbles': 'Dark pebbles',
   'stamp.grassyRocks': 'Rocks in grass',
+  'stamp.paletteColors': 'Palette colors',
   'stamp.densityHint': 'Higher density places stamps closer together.',
   'options.stabilizer': 'Stabilizer',
   'options.stabilizerHint':

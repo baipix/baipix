@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getNatureStampPreset, STAMP_COLLECTIONS } from '../../engine/stampBrushes';
+import { PaletteIndex } from '../../engine/palette';
 import { useT } from '../../i18n';
 import { useEditor, useEditorState } from '../EditorContext';
 import { Icon } from './Icon';
@@ -17,6 +18,9 @@ export function StampPicker() {
   const editor = useEditor();
   const current = useEditorState((s) => s.options.natureStamp);
   const preset = getNatureStampPreset(current);
+  const paletteColorsList = useEditorState((s) => s.palette.colors);
+  const paletteColorsEnabled = useEditorState((s) => s.options.stampPaletteColors);
+  const palette = useMemo(() => new PaletteIndex(paletteColorsList), [paletteColorsList]);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ left: number; bottom: number } | null>(null);
@@ -65,7 +69,9 @@ export function StampPicker() {
         data-tip={t('stamp.pick')}
         onClick={toggle}
       >
-        {preset && <StampThumb preset={preset} size={20} />}
+        {preset && (
+          <StampThumb preset={preset} size={20} palette={palette} paletteColors={paletteColorsEnabled} />
+        )}
         <span>{preset ? t(preset.labelKey) : ''}</span>
         <Icon name="caret" size={12} />
       </button>
@@ -100,7 +106,7 @@ export function StampPicker() {
                               setAt(null);
                             }}
                           >
-                            <StampThumb preset={p} />
+                            <StampThumb preset={p} palette={palette} paletteColors={paletteColorsEnabled} />
                           </button>
                         ))}
                       </div>

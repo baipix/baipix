@@ -397,6 +397,7 @@ export const uk: Record<MessageKey, string> = {
   'stamp.grayStones': 'Сірі камені',
   'stamp.darkPebbles': 'Темна галька',
   'stamp.grassyRocks': 'Скелі в траві',
+  'stamp.paletteColors': 'Кольори палітри',
   'stamp.densityHint': 'Вища щільність розміщує штампи ближче один до одного.',
   'options.stabilizer': 'Стабілізатор',
   'options.stabilizerHint':

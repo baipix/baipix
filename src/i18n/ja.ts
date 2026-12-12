@@ -397,6 +397,7 @@ export const ja: Record<MessageKey, string> = {
   'stamp.grayStones': '灰色の石',
   'stamp.darkPebbles': '黒い小石',
   'stamp.grassyRocks': '草の中の岩',
+  'stamp.paletteColors': 'パレットの色',
   'stamp.densityHint': '密度を上げるとスタンプの間隔が狭くなります。',
   'options.stabilizer': '手ぶれ補正',
   'options.stabilizerHint':

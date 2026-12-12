@@ -397,6 +397,7 @@ export const it: Record<MessageKey, string> = {
   'stamp.grayStones': 'Pietre grigie',
   'stamp.darkPebbles': 'Ciottoli scuri',
   'stamp.grassyRocks': "Rocce nell'erba",
+  'stamp.paletteColors': 'Colori della palette',
   'stamp.densityHint': 'Una densità maggiore avvicina i timbri.',
   'options.stabilizer': 'Stabilizzatore',
   'options.stabilizerHint':
