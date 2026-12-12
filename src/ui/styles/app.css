@@ -1780,12 +1780,19 @@ body.is-dragging-swatch * {
   opacity: 0.85;
 }
 /* A palette in a menu: its name and size, then its colors in a strip. */
-.menu-item.has-swatches,
 .menu-swatches {
   flex-basis: 100%;
   display: flex;
   height: 10px;
   border-radius: var(--radius);
+}
+/* The item grows to fit its strip, so it wraps onto a second line. */
+.menu-item.has-swatches {
+  height: auto;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  padding-top: 5px;
+  padding-bottom: 6px;
 }
 .menu-swatches i {
   flex: 1;
