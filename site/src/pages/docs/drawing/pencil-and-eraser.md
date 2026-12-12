@@ -7,8 +7,8 @@ description: 'The Baipix pencil for pixel art: size, square or round tip, pixel 
 The pencil (<kbd>B</kbd>) and the eraser (<kbd>E</kbd>) share their size, tip and stabilizer: what you set for one is set for the other.
 
 <figure class="shot">
-  <img class="for-light" src="../../shots/pencil-more-light.webp" width="772" height="380" alt="The Pencil’s options bar, its … menu open on brushes, dithering patterns, lasso fill and blend." loading="lazy" />
-  <img class="for-dark" src="../../shots/pencil-more-dark.webp" width="772" height="380" alt="The Pencil’s options bar, its … menu open on brushes, dithering patterns, lasso fill and blend." loading="lazy" />
+  <img class="for-light" src="../../shots/pencil-more-light.webp" width="1060" height="291" alt="The Pencil’s options bar, its … menu open on brushes, Dithering with a sample of each pattern, lasso fill and blend." loading="lazy" />
+  <img class="for-dark" src="../../shots/pencil-more-dark.webp" width="1060" height="291" alt="The Pencil’s options bar, its … menu open on brushes, Dithering with a sample of each pattern, lasso fill and blend." loading="lazy" />
 </figure>
 
 ## The basics
@@ -43,7 +43,7 @@ A stroke mixes each pixel once, even if it goes back over it. With a pressure-ca
 ## The … menu
 
 - **Brushes**: select something, then **Make a brush from the selection** to paint with it. A brush can paint in the current color, or with its own colors.
-- **Dithering**: paint with a pattern that alternates your two colors: checkerboard, dots (1 in 4), dense (3 in 4), horizontal or vertical lines, diagonals, crosshatching or staggered bricks.
+- **Dithering ›**: paint with a pattern that alternates your two colors. Each pattern has a small sample in your colors, and the one in use shows next to Dithering: checkerboard, dots (1 in 4), dense (3 in 4), horizontal or vertical lines, diagonals, crosshatching or staggered bricks.
 - **Fill the shape when the stroke ends**: draw an outline freehand, and it closes and fills when you let go. The Lasso fill tool (<kbd>K</kbd>) does just that.
 - **Outline as you paint, in a darker shade**: the stroke gets a 1-pixel outline as it goes, on its sides (corners stay open, for a rounder look), in the next darker color of its ramp in the palette. Where the stroke comes back over its own outline, the color covers it, so a stroke crossing another one sits on top of it, outlined. With **Fill the shape when the stroke ends**, the outline goes around the filled shape.
 - **Blend semi-transparent colors**: a color with some transparency mixes with the pixels under it instead of replacing them.

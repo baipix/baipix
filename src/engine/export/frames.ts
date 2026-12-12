@@ -1,9 +1,9 @@
 import { flattenFrame } from '../composite';
 import type { Layer, PixelDoc } from '../document';
 import { celOf, DEFAULT_DURATION, frameCount } from '../frames';
-import { composeSpriteSheet } from './spriteSheet';
+import { composeSpriteSheet, type SpriteSheetLayoutOptions } from './spriteSheet';
 
-export interface FrameSpriteSheetOptions {
+export interface FrameSpriteSheetOptions extends SpriteSheetLayoutOptions {
   /** Include the board's background in every frame. */
   includeBackground?: boolean;
   /** Export only this layer, across all animation frames. */
@@ -45,7 +45,11 @@ export function frameSpriteSheet(
     });
   });
 
-  const sheet = composeSpriteSheet(frames, doc.width, doc.height, columns);
+  const sheet = composeSpriteSheet(frames, doc.width, doc.height, columns, {
+    spacing: options.spacing,
+    padding: options.padding,
+    powerOfTwo: options.powerOfTwo,
+  });
 
   return {
     ...sheet,

@@ -24,8 +24,8 @@ Turn it on in the **Board** section of the right panel, or start from the Isomet
 ## Volumes
 
 <figure class="shot">
-  <img class="for-light" src="../../shots/iso-box-light.webp" width="984" height="116" alt="The isometric box’s options: width, depth and height, outline, light edge, edges, bevel, and the three face colors." loading="lazy" />
-  <img class="for-dark" src="../../shots/iso-box-dark.webp" width="984" height="116" alt="The isometric box’s options: width, depth and height, outline, light edge, edges, bevel, and the three face colors." loading="lazy" />
+  <img class="for-light" src="../../shots/iso-box-light.webp" width="970" height="116" alt="The isometric box’s options: width, depth and height, outline, light edge, edges, bevel, and the three face colors." loading="lazy" />
+  <img class="for-dark" src="../../shots/iso-box-dark.webp" width="970" height="116" alt="The isometric box’s options: width, depth and height, outline, light edge, edges, bevel, and the three face colors." loading="lazy" />
 </figure>
 
 The box, cylinder, pyramid and stairs are in the shapes menu. Each comes out shaded from the current color: the top in that color, the sides one and two steps darker in the palette.

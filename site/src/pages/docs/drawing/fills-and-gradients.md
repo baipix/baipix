@@ -18,8 +18,8 @@ The lasso fill (<kbd>K</kbd>) draws a shape freehand and fills it with the color
 ## Gradient
 
 <figure class="shot">
-  <img class="for-light" src="../../shots/gradient-light.webp" width="700" height="116" alt="The Gradient’s options: shape, the bar of color stops, reverse and turn, dithering." loading="lazy" />
-  <img class="for-dark" src="../../shots/gradient-dark.webp" width="700" height="116" alt="The Gradient’s options: shape, the bar of color stops, reverse and turn, dithering." loading="lazy" />
+  <img class="for-light" src="../../shots/gradient-light.webp" width="698" height="116" alt="The Gradient’s options: shape, the bar of color stops, reverse and turn, dithering." loading="lazy" />
+  <img class="for-dark" src="../../shots/gradient-dark.webp" width="698" height="116" alt="The Gradient’s options: shape, the bar of color stops, reverse and turn, dithering." loading="lazy" />
 </figure>
 
 The gradient (<kbd>D</kbd>) shares a button with the bucket. Drag from where it starts to where it ends (Shift: by 45°). It fills the area of the same color under the first click, or the selection.

@@ -84,6 +84,7 @@ export const TOOL_GROUPS: (ToolMeta | ToolMeta[])[][] = [
     SHADING,
     REWORK,
     { id: 'spray', icon: 'spray', label: 'tool.spray', shortcut: 'P' },
+    { id: 'stamp', icon: 'stamp', label: 'tool.stamp', shortcut: 'N' },
     { id: 'picker', icon: 'picker', label: 'tool.picker', shortcut: 'I' },
   ],
 ];
@@ -96,7 +97,10 @@ export const MOBILE_PINNED_TOOLS: ToolId[] = ['pencil', 'eraser', 'bucket', 'sel
 /** The sheet with every tool, on a phone: by what they're for, each with its name. */
 export const MOBILE_TOOL_GROUPS: { label: MessageKey; tools: ToolId[] }[] = [
   { label: 'mobile.selectAndMove', tools: ['move', 'select', 'lassoSelect', 'wand', 'hand', 'board'] },
-  { label: 'mobile.draw', tools: ['pencil', 'lassoFill', 'eraser', 'bucket', 'gradient', 'picker', 'spray'] },
+  {
+    label: 'mobile.draw',
+    tools: ['pencil', 'lassoFill', 'eraser', 'bucket', 'gradient', 'picker', 'spray', 'stamp'],
+  },
   { label: 'toolbar.shapes', tools: SHAPE_IDS },
   { label: 'mobile.shadeAndRework', tools: ['shade', 'lighten', 'blur', 'jumble', 'liquify'] },
 ];

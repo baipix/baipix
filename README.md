@@ -53,6 +53,7 @@ npm run dev        # http://localhost:5173
 | `npm run lint`         | ESLint                                                  |
 | `npm run build`        | Production build in `dist/`                             |
 | `npm run build:single` | One self-contained `dist/index.html`, handy for sharing |
+| `npm run verify`       | All the CI checks except E2E, in one command            |
 
 ## Architecture
 

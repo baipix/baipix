@@ -50,8 +50,8 @@ const BOARD = `const c = [...document.querySelectorAll('canvas')].sort((a, b) =>
   const x = c.x + vp.originX / vp.dpr, y = c.y + vp.originY / vp.dpr, z = vp.scale / vp.dpr;
   // Room above for the board's name, below for its size.
   return JSON.stringify({ x, y: y - 22, right: x + d.width * z, bottom: y + d.height * z + 30 });`;
-/** The slime from the animation page, its timeline open on a frame mid-jump, the onion skin on. */
-const SLIME = `__ed.addDocuments(ff.fileFromJson(await (await fetch('/site/src/art/slime.baipix')).text()));
+/** The frog from the animation page, its timeline open on a frame mid-jump, the onion skin on. */
+const FROG = `__ed.addDocuments(ff.fileFromJson(await (await fetch('/site/src/art/frog.baipix')).text()));
   await wait(300);
   ui.uiStore.set((s) => ({ timeline: true, onion: { ...s.onion, on: true, before: 2, after: 2 } }));
   __ed.setFrame(5);
@@ -82,8 +82,15 @@ const SHOTS = [
   {
     name: 'pencil-more',
     setup: `__ed.setTool('pencil'); await new Promise((r) => setTimeout(r, 200));
-      document.querySelector('.options-more').click();`,
-    frame: ['.tool-options', '.menu'],
+      document.querySelector('.options-more').click(); await wait(200);
+      [...document.querySelectorAll('.menu-item.has-submenu')].find((b) => b.textContent.includes('Dithering')).click();`,
+    frame: ['.tool-options', '.menu', '.menu .menu'],
+  },
+  {
+    name: 'stamp',
+    setup: `__ed.setTool('stamp'); __ed.setOption('natureStamp', 'meadowFlowers'); await wait(200);
+      document.querySelector('.stamp-picker-button').click();`,
+    frame: ['.tool-options', '.stamp-picker'],
   },
   { name: 'gradient', setup: `__ed.setTool('gradient');`, frame: ['.tool-options', '.toolbar'] },
   {
@@ -187,10 +194,10 @@ const SHOTS = [
       vp.centerOn(115, 98);`,
   },
   // Animation: the timeline with the onion skin, the frame menu on picked frames, the GIF export.
-  { name: 'animation', setup: SLIME },
+  { name: 'animation', setup: FROG },
   {
     name: 'frame-menu',
-    setup: `${SLIME}
+    setup: `${FROG}
       ui.uiStore.set((s) => ({ onion: { ...s.onion, on: false } }));
       await wait(200);
       const frames = document.querySelectorAll('.timeline-frame');
@@ -206,7 +213,7 @@ const SHOTS = [
   },
   {
     name: 'export-gif',
-    setup: `${SLIME} ui.uiStore.set({ exportFormat: 'gif' }); ui.openDialog({ type: 'export' });`,
+    setup: `${FROG} ui.uiStore.set({ exportFormat: 'gif' }); ui.openDialog({ type: 'export' });`,
     frame: ['.dialog'],
   },
 ];

@@ -12,7 +12,9 @@ import { uiStore } from '../uiStore';
 import { toolMeta } from '../tools';
 import { Checkbox } from './Checkbox';
 import { Icon } from './Icon';
-import { DITHER_PATTERNS } from '../../engine/dither';
+import { DITHER_PATTERNS, type DitherPattern } from '../../engine/dither';
+import { DitherSample } from './DitherSample';
+import { StampPicker } from './StampPicker';
 import { GRADIENT_DITHERS, GRADIENT_SHAPES } from '../../engine/gradient';
 import { GradientEditor } from './GradientEditor';
 import { IconButton } from './IconButton';
@@ -47,7 +49,8 @@ export function ToolOptionsBar() {
   const stylusPressureDetected = uiStore.use((s) => s.stylusPressureDetected);
   const view = useEditorState((s) => s.view);
   // The volumes' faces follow the color and the palette when they are shaded from them.
-  useEditorState((s) => s.primary);
+  const primary = useEditorState((s) => s.primary);
+  const secondary = useEditorState((s) => s.secondary);
   useEditorState((s) => s.palette);
   const isoGrid = useEditorState((s) => !!s.doc.isoGrid);
   const actions = useActions();
@@ -177,20 +180,38 @@ export function ToolOptionsBar() {
       '-' as const,
     ];
   };
-  const ditherItems = (): MenuItem[] => [
-    { label: t('dither.none'), checked: !options.dither, onSelect: () => editor.setOption('dither', false) },
-    ...DITHER_PATTERNS.map((p) => ({
-      label: t(`dither.${p}`),
-      checked: options.dither && options.ditherPattern === p,
-      onSelect: () => {
-        editor.setOption('ditherPattern', p);
-        editor.setOption('dither', true);
-      },
-    })),
-    '-' as const,
+
+  const ditherSample = (p: DitherPattern) => <DitherSample pattern={p} first={primary} second={secondary} />;
+  /** Dithering: off, or one of the patterns, picked like a radio group, each with a sample. */
+  const ditherMenu = (): MenuItem[] => [
+    {
+      label: t('options.dither'),
+      checked: options.dither,
+      thumb: options.dither ? ditherSample(options.ditherPattern) : undefined,
+      items: [
+        {
+          label: t('dither.none'),
+          checked: !options.dither,
+          onSelect: () => editor.setOption('dither', false),
+        },
+        '-',
+        ...DITHER_PATTERNS.map((p) => ({
+          label: t(`dither.${p}`),
+          checked: options.dither && options.ditherPattern === p,
+          thumb: ditherSample(p),
+          onSelect: () => {
+            editor.setOption('ditherPattern', p);
+            editor.setOption('dither', true);
+          },
+        })),
+      ],
+    },
   ];
   const more = (keys: ('dither' | 'lassoFill' | 'outlinePaint' | 'blend')[], withBrushes = false) => {
-    const anyOn = keys.some((k) => options[k]) || (withBrushes && !!options.customBrush);
+    const hasEnabledKey = keys.some((k) => options[k]);
+    const hasCustomBrush = withBrushes && !!options.customBrush;
+    const anyOn = hasEnabledKey || hasCustomBrush;
+
     return (
       <IconButton
         icon="more"
@@ -199,9 +220,8 @@ export function ToolOptionsBar() {
         aria-haspopup="menu"
         onClick={(e) =>
           openMenu(e.currentTarget, [
-            // Dithering: off, or one of the patterns, picked like a radio group.
             ...(withBrushes ? brushItems() : []),
-            ...(keys.includes('dither') ? ditherItems() : []),
+            ...(keys.includes('dither') ? ditherMenu() : []),
             ...keys
               .filter((k) => k !== 'dither')
               .map((k) => ({
@@ -378,13 +398,15 @@ export function ToolOptionsBar() {
         <>
           {size}
           {stabilizer}
+
           <Checkbox
             checked={options.pixelPerfect}
             onChange={set('pixelPerfect')}
             label={t('options.pixelPerfect')}
           />
-          {/* Mix: each pass blends the color into what's under it, staying in the palette. */}
+
           <Checkbox checked={options.mix} onChange={set('mix')} label={t('options.mix')} />
+
           {options.mix && (
             <Row label={t('options.strength')}>
               <NumberField
@@ -401,6 +423,7 @@ export function ToolOptionsBar() {
               />
             </Row>
           )}
+
           {more(['dither', 'lassoFill', 'outlinePaint', 'blend'], true)}
         </>
       );
@@ -788,6 +811,28 @@ export function ToolOptionsBar() {
             />
           </Row>
           <Checkbox checked={options.blurSnap} onChange={set('blurSnap')} label={t('options.blurSnap')} />
+        </>
+      );
+      break;
+    case 'stamp':
+      info = t('hint.stamp');
+      body = (
+        <>
+          <StampPicker />
+          <Row label={t('options.density')}>
+            <NumberField
+              slider
+              value={options.natureStampDensity}
+              min={25}
+              max={200}
+              label="⋯"
+              suffix="%"
+              ariaLabel={t('options.density')}
+              scrubHint={t('stamp.densityHint')}
+              sensitivity={4}
+              onChange={(v) => editor.setOption('natureStampDensity', v)}
+            />
+          </Row>
         </>
       );
       break;

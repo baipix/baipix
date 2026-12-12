@@ -140,9 +140,12 @@ import { volumeColors, type FaceColors } from './isoBox';
 import { RAMP_DIRECTIONS } from './isoRamp';
 import { CYLINDER_AXES, PRESSURE_TOOLS } from './tools/types';
 import { strokeColors } from './tools/paint';
+import { getNatureStampPreset, type NatureStampPreset } from './stampBrushes';
 
 export interface ViewSettings {
   grid: boolean;
+  /** The tile size the unique-tile count counts by, in pixels (#936). Shown as "Tile size". */
+  gridSize: number;
   tile: boolean;
   /** Tile preview: how visible the 8 copies around the drawing are, 0 to 1 (1: as the drawing). */
   tileOpacity: number;
@@ -184,6 +187,8 @@ const STRAIGHT_LINES: ToolId[] = ['pencil', 'eraser'];
 
 export const DEFAULT_TILE_OPACITY = 0.65;
 export const DEFAULT_ISO_CELL = 16;
+/** The pixel grid's default cell size: 8 × 8, the tile size of the Game Boy, GB Studio and the NES. */
+export const DEFAULT_GRID_SIZE = 8;
 
 /** A palette of the user's own, kept in the browser and usable in every file (copied into it). */
 export interface MyPalette {
@@ -530,6 +535,7 @@ export class Editor {
   }
   private view: ViewSettings = {
     grid: true,
+    gridSize: DEFAULT_GRID_SIZE,
     tile: false,
     tileOpacity: DEFAULT_TILE_OPACITY,
     mirrorX: false,
@@ -3194,7 +3200,10 @@ export class Editor {
   }
 
   setOption<K extends keyof ToolOptions>(key: K, value: ToolOptions[K]): void {
-    this.options = { ...this.options, [key]: value };
+    const options = { ...this.options, [key]: value };
+
+    this.options = options;
+
     if (key.startsWith('gradient')) this.redrawGradient();
     if (key.startsWith('box') || key.startsWith('ramp') || key.startsWith('cylinder')) this.redrawVolume();
     this.commit();
@@ -3322,6 +3331,13 @@ export class Editor {
       const o = { ...DEFAULT_TOOL_OPTIONS, ...p.options };
       this.options = {
         ...o,
+        natureStamp:
+          o.natureStamp && getNatureStampPreset(o.natureStamp)
+            ? o.natureStamp
+            : DEFAULT_TOOL_OPTIONS.natureStamp,
+        natureStampDensity: Number.isFinite(o.natureStampDensity)
+          ? clamp(Math.round(o.natureStampDensity), 25, 200)
+          : 100,
         gradientStops: cleanStops(o.gradientStops),
         gradientShape: GRADIENT_SHAPES.includes(o.gradientShape) ? o.gradientShape : 'linear',
         gradientDither: GRADIENT_DITHERS.includes(o.gradientDither) ? o.gradientDither : 'bayer',
@@ -3344,10 +3360,12 @@ export class Editor {
     if (typeof p.primary === 'number') this.primary = p.primary >>> 0;
     if (typeof p.secondary === 'number') this.secondary = p.secondary >>> 0;
     if (p.view) {
-      const { grid, tile, tileOpacity, mirrorX, mirrorY, rulers } = { ...this.view, ...p.view };
+      const { grid, gridSize, tile, tileOpacity, mirrorX, mirrorY, rulers } = { ...this.view, ...p.view };
       // Older saves also had showGap, and no tileOpacity.
       this.view = {
         grid,
+        gridSize:
+          Number.isFinite(gridSize) && gridSize >= 1 ? clamp(Math.round(gridSize), 1, 64) : DEFAULT_GRID_SIZE,
         tile,
         tileOpacity: typeof tileOpacity === 'number' ? clamp(tileOpacity, 0, 1) : DEFAULT_TILE_OPACITY,
         mirrorX,
@@ -3387,6 +3405,13 @@ export class Editor {
     return b ? { width: b.width, height: b.height, pixels: b.pixels } : null;
   }
 
+  /** The Nature Stamp the Stamp tool places. */
+  private strokeNatureStamp(): NatureStampPreset | null {
+    if (this.tool !== 'stamp') return null;
+
+    return getNatureStampPreset(this.options.natureStamp) ?? null;
+  }
+
   /**
    * Makes a custom brush from the active layer's pixels in the selection (trimmed to what's
    * drawn there), and paints with it. Returns false when the selection is empty.
@@ -3409,7 +3434,10 @@ export class Editor {
       ...this.brushes,
       { id, name: this.labels.brush(n), width: brush.width, height: brush.height, pixels: brush.pixels },
     ];
-    this.options = { ...this.options, customBrush: id };
+    this.options = {
+      ...this.options,
+      customBrush: id,
+    };
     this.tool = this.tool === 'lassoFill' ? 'lassoFill' : 'pencil';
     this.commit();
     return true;
@@ -4571,6 +4599,7 @@ export class Editor {
       mirrorY: this.view.mirrorY,
       wrap: this.view.tile && (tilesIsometric(doc) ? 'iso' : 'rect'),
       customBrush: this.strokeBrush(),
+      natureStamp: this.strokeNatureStamp(),
       selection: this.active.selection,
       visited: new Uint8Array(doc.width * doc.height),
       trail: [],
