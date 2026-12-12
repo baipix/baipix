@@ -188,7 +188,10 @@ function addLayerChunk(chunks: Writer[], entry: Entry): void {
         break;
 
       case 'layer':
-        flags = (entry.layer.visible ? VISIBLE : 0) | (entry.layer.locked ? 0 : EDITABLE);
+        // A guide layer travels as a hidden layer: it's there for reference, out of the render
+        // (the editor keeps showing it, see #940).
+        flags =
+          (entry.layer.visible && !entry.layer.guide ? VISIBLE : 0) | (entry.layer.locked ? 0 : EDITABLE);
         blend = entry.layer.blendMode ? BLEND[entry.layer.blendMode] : 0;
 
         opacity = entry.layer.opacity;

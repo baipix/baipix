@@ -277,6 +277,8 @@ export const pt: Record<MessageKey, string> = {
   'layer.show': 'Mostrar',
   'layer.solo': 'Alt+clique: somente esta',
   'layer.lock': 'Bloquear',
+  'layer.guideOn': 'Camada-guia (não exportada)',
+  'layer.guideOff': 'Não é camada-guia',
   'layer.unlock': 'Desbloquear',
 
   'preview.gap': 'Espaço {gap} px',

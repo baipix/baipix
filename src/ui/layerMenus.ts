@@ -63,7 +63,6 @@ export function layerMenuItems(editor: Editor, actions: Actions, index: number):
   };
   if (multi && selected.includes(layer.id)) {
     const count = selected.length;
-    const visible = doc.layers.filter((l) => selected.includes(l.id) && l.visible).length;
     return [
       {
         label: t('layer.duplicateCount', { count }),
@@ -80,7 +79,8 @@ export function layerMenuItems(editor: Editor, actions: Actions, index: number):
       {
         label: t('layer.mergeCount', { count }),
         icon: 'merge',
-        disabled: visible < 2,
+        // Guides are skipped by the merge, so they don't count towards it (see #940).
+        disabled: doc.layers.filter((l) => selected.includes(l.id) && l.visible && !l.guide).length < 2,
         onSelect: () => editor.mergeLayers(),
       },
       flatten,
@@ -130,7 +130,8 @@ export function layerMenuItems(editor: Editor, actions: Actions, index: number):
     {
       label: t('layer.mergeDown'),
       icon: 'merge',
-      disabled: index === 0,
+      // Guides never merge into anything, in either direction (see #940).
+      disabled: index === 0 || !!layer.guide || !!doc.layers[index - 1].guide,
       onSelect: () => editor.mergeDown(),
     },
     {
@@ -148,6 +149,11 @@ export function layerMenuItems(editor: Editor, actions: Actions, index: number):
       label: layer.locked ? t('layer.unlock') : t('layer.lock'),
       icon: layer.locked ? 'unlock' : 'lock',
       onSelect: () => editor.setLayerLocked(index, !layer.locked),
+    },
+    {
+      label: layer.guide ? t('layer.guideOff') : t('layer.guideOn'),
+      icon: 'grid',
+      onSelect: () => editor.setLayerGuide(index, !layer.guide),
     },
     { label: t('layer.soloMenu'), icon: 'eye', onSelect: () => editor.soloLayer(index) },
     '-',

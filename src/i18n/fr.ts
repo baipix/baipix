@@ -276,6 +276,8 @@ export const fr: Record<MessageKey, string> = {
   'layer.show': 'Afficher',
   'layer.solo': 'Alt+clic : lui seul',
   'layer.lock': 'Verrouiller',
+  'layer.guideOn': 'Calque guide (non exporté)',
+  'layer.guideOff': 'Pas un calque guide',
   'layer.unlock': 'Déverrouiller',
 
   'preview.gap': 'Espacement {gap} px',

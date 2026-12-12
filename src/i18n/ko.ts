@@ -307,6 +307,8 @@ export const ko: Record<MessageKey, string> = {
   'layer.show': '표시',
   'layer.solo': 'Alt+클릭: 이 레이어만 표시',
   'layer.lock': '잠금',
+  'layer.guideOn': '가이드 레이어 (내보내기 제외)',
+  'layer.guideOff': '가이드 레이어 해제',
   'layer.unlock': '잠금 해제',
 
   'preview.gap': '간격 {gap} px',

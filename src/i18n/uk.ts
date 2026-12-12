@@ -276,6 +276,8 @@ export const uk: Record<MessageKey, string> = {
   'layer.show': 'Показати',
   'layer.solo': 'Alt+клацання: лише цей шар',
   'layer.lock': 'Заблокувати',
+  'layer.guideOn': 'Шар-орієнтир (не експортується)',
+  'layer.guideOff': 'Не шар-орієнтир',
   'layer.unlock': 'Розблокувати',
 
   'preview.gap': 'Проміжок {gap} px',

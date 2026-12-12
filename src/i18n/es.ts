@@ -276,6 +276,8 @@ export const es: Record<MessageKey, string> = {
   'layer.show': 'Mostrar',
   'layer.solo': 'Alt+clic: mostrar solo esta capa',
   'layer.lock': 'Bloquear',
+  'layer.guideOn': 'Capa guía (no se exporta)',
+  'layer.guideOff': 'No es capa guía',
   'layer.unlock': 'Desbloquear',
 
   'preview.gap': 'Espacio entre píxeles: {gap} px',
