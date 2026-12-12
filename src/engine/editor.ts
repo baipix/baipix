@@ -2557,13 +2557,17 @@ export class Editor {
     });
   }
 
-  /** Merges a group into one layer, which keeps the group's name, opacity, blend mode and place. */
+  /** Merges a group into one layer, which keeps the group's name, opacity, blend mode and place.
+   *  Guides are left out of the merge and stay in the group. */
   mergeGroup(id: string): void {
     const doc = this.doc;
     const g = findGroup(doc, id);
     const layers = groupLayers(doc, id);
     if (!g || !layers.length) return;
-    if (layers.some((l) => isLocked(doc, l))) {
+    // Guides never merge into anything: only the group's other layers do (see #940).
+    const merging = layers.filter((l) => !l.guide);
+    if (!merging.length) return;
+    if (merging.some((l) => isLocked(doc, l))) {
       this.notice({ type: 'layerLocked' });
       return;
     }
@@ -2573,11 +2577,11 @@ export class Editor {
       flatten(
         {
           ...doc,
-          layers: layers.map((l) => ({ ...l, group: l.group === id ? undefined : l.group })),
+          layers: merging.map((l) => ({ ...l, group: l.group === id ? undefined : l.group })),
           groups: inner.map((x) => ({ ...x, parent: x.parent === id ? undefined : x.parent })),
           background: 0,
         },
-        { includeBackground: false },
+        { includeBackground: false, skipGuides: true },
       );
     this.edit((d) => {
       const merged = createLayer(g.name, d.width, d.height);
@@ -2586,10 +2590,11 @@ export class Editor {
       merged.visible = g.visible;
       if (g.blendMode) merged.blendMode = g.blendMode;
       if (g.parent) merged.group = g.parent;
+      // The merged image takes the group's lowest layer's place; the guides keep theirs, in the
+      // group, which stays for them. The emptied groups go, as normalizeGroups sweeps them.
       const at = d.layers.indexOf(layers[0]);
-      d.layers = d.layers.filter((l) => !layers.includes(l));
+      d.layers = d.layers.filter((l) => !merging.includes(l));
       d.layers.splice(at, 0, merged);
-      d.groups = (d.groups ?? []).filter((x) => x.id !== id && !inner.includes(x));
       d.activeLayer = at;
       normalizeGroups(d);
       delete this.active.pickedGroup;

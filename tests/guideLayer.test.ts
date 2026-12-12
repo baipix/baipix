@@ -206,5 +206,68 @@ describe('guide layers', () => {
       expect([...layers[0].pixels]).toEqual([BLUE, 0, 0]);
       expect([...layers[1].pixels]).toEqual([0, RED, RED]);
     });
+
+    it('are skipped by Merge group, which still merges the rest', () => {
+      const e = stack();
+      e.selectLayer(1, 'single');
+      e.selectLayer(2, 'toggle');
+      e.groupSelection();
+      e.mergeGroup(e.getState().selectedGroup!);
+      const { layers, activeLayer } = e.getState().doc;
+      expect(layers.map((l) => l.name)).toEqual(['Ground line', 'Group 1']);
+      expect(activeLayer).toBe(1);
+      expect([...layers[1].pixels]).toEqual([0, RED, RED]); // Sprite and Top only, no guide baked in
+      expect(e.getState().doc.groups).toBeUndefined(); // the group is gone, it held nothing else
+      e.undo();
+      expect(e.getState().doc.layers.map((l) => l.name)).toEqual(['Ground line', 'Sprite', 'Top']);
+    });
+
+    it('stay in the group through Merge group, under and over the merged image', () => {
+      const e = new Editor();
+      e.newFile(3, 1, 'Doc');
+      const doc = e.getState().doc;
+      doc.layers[0].name = 'Under line';
+      doc.layers[0].pixels[0] = BLUE;
+      e.setLayerGuide(0, true);
+      e.addLayer();
+      doc.layers[1].name = 'Sprite';
+      doc.layers[1].pixels[1] = RED;
+      e.addLayer();
+      doc.layers[2].name = 'Over line';
+      doc.layers[2].pixels[2] = BLUE;
+      e.setLayerGuide(2, true);
+      e.selectLayer(0, 'single');
+      e.selectLayer(1, 'toggle');
+      e.selectLayer(2, 'toggle');
+      e.groupSelection();
+      e.mergeGroup(e.getState().selectedGroup!);
+      const { layers } = e.getState().doc;
+      // The merged image takes the group's lowest layer's place; the guides keep theirs, in the group.
+      expect(layers.map((l) => l.name)).toEqual(['Group 1', 'Under line', 'Over line']);
+      expect([...layers[0].pixels]).toEqual([0, RED, 0]); // the sprite only
+      expect(e.getState().doc.groups).toHaveLength(1);
+      const groupId = e.getState().doc.groups![0].id;
+      expect(layers[1].group).toBe(groupId);
+      expect(layers[2].group).toBe(groupId);
+      expect(layers[1].guide).toBe(true);
+      expect(layers[2].guide).toBe(true);
+      e.undo();
+      expect(e.getState().doc.layers.map((l) => l.name)).toEqual(['Under line', 'Sprite', 'Over line']);
+    });
+
+    it('leave a guides-only group untouched by Merge group', () => {
+      const e = stack();
+      e.setLayerGuide(2, true); // Top joins Ground line as a guide
+      e.selectLayer(0, 'single');
+      e.selectLayer(2, 'toggle');
+      e.groupSelection(); // the guides pull together above the sprite
+      e.mergeGroup(e.getState().selectedGroup!);
+      const { layers } = e.getState().doc;
+      expect(layers.map((l) => l.name)).toEqual(['Sprite', 'Ground line', 'Top']);
+      expect([...layers[0].pixels]).toEqual([0, RED, 0]); // never touched
+      const groupId = e.getState().doc.groups![0].id;
+      expect(layers[1].group).toBe(groupId);
+      expect(layers[2].group).toBe(groupId);
+    });
   });
 });
