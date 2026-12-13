@@ -29,6 +29,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- On a tablet, the top bar has what a finger needs and no more: the logo, the drawing's name with the recent files, the zoom, then the timeline, the two panels and Export. The recent files show a thumbnail of each drawing and when it was last changed, on a phone too, where Export is now a download icon. ([#898](https://github.com/baipix/baipix/pull/898))
 - The Dithering patterns are in a submenu of the Pencil's and Lasso fill's "…" menu, each with a small sample in your two colors, and the one in use shows next to Dithering. If the two colors look alike, the samples use the menu's text color so the pattern still shows. ([#967](https://github.com/baipix/baipix/pull/967))
 - On a tablet, the tools stand in a rail down the left edge, with Undo and Redo at its foot, and the tool's options sit at the bottom. An iPad held upright no longer gets the phone's layout: its panels are closed, to leave the drawing room, and open over it from two buttons in the top bar; a tap beside closes them. ([#926](https://github.com/baipix/baipix/pull/926))
 - Lines snap to 3:1 and 4:1 too, with Shift or Perfect angles, drawn in even runs of three and four pixels like 2:1. On an isometric grid, a Shift-click line keeps to 2:1. ([#922](https://github.com/baipix/baipix/pull/922))
@@ -73,6 +74,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 - [@jay23606](https://github.com/jay23606) for View › Grayscale, to check the values of a drawing, and for fixing the palettes menu right after the Stamp tool broke it. ([#945](https://github.com/baipix/baipix/pull/945), [#978](https://github.com/baipix/baipix/pull/978))
 - [@RajGahoi](https://github.com/RajGahoi) for the loop's total duration in the timeline, Speed to make several frames faster or slower together, and the spacing, margin and power-of-two options of the sprite sheet export. ([#949](https://github.com/baipix/baipix/pull/949), [#948](https://github.com/baipix/baipix/pull/948))
 - [@Daronely](https://github.com/Daronely) for fixing the overlapping saves behind drawings left in the Trash, and for `npm run verify`, which runs the same checks as the CI (except the browser tests) in one command before a pull request, and for counting the unique tiles. ([#960](https://github.com/baipix/baipix/pull/960), [#961](https://github.com/baipix/baipix/pull/961), [#963](https://github.com/baipix/baipix/pull/963))
+- [@jalal-sadat](https://github.com/jalal-sadat) for the tablet's top bar, and the thumbnails and times in the recent files menu. ([#898](https://github.com/baipix/baipix/pull/898))
 
 ## [0.8.1] - 2026-11-14
 
