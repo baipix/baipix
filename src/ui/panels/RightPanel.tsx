@@ -504,9 +504,27 @@ function CanvasSection() {
           label={t('display.isoVertical')}
         />
       )}
+      {/* The eye and the minus sit by the name, where the + was, so the row keeps room for the color
+          and its opacity: with a finger's bigger buttons, four didn't fit in the panel. */}
       <div className="subsection-title">
         <span>{t('canvas.background')}</span>
-        {!hasBg && (
+        {hasBg ? (
+          <span className="subsection-actions">
+            <IconButton
+              icon={doc.backgroundVisible ? 'eye' : 'eyeOff'}
+              label={doc.backgroundVisible ? t('canvas.hideBackground') : t('canvas.showBackground')}
+              onClick={() => editor.setBackground(doc.background, !doc.backgroundVisible)}
+            />
+            <IconButton
+              icon="minus"
+              label={t('canvas.removeBackground')}
+              onClick={() => {
+                if (uiStore.get().picker?.slot === 'background') uiStore.set({ picker: null });
+                editor.setBackground(0, true);
+              }}
+            />
+          </span>
+        ) : (
           <IconButton
             icon="plus"
             label={t('canvas.addBackground')}
@@ -520,7 +538,7 @@ function CanvasSection() {
           />
         )}
       </div>
-      {hasBg ? (
+      {hasBg && (
         <ColorRow
           slot="background"
           color={doc.background}
@@ -531,25 +549,8 @@ function CanvasSection() {
             else editor.previewBackground(c);
             scrubbingBackground.current = !done;
           }}
-          trailing={
-            <>
-              <IconButton
-                icon={doc.backgroundVisible ? 'eye' : 'eyeOff'}
-                label={doc.backgroundVisible ? t('canvas.hideBackground') : t('canvas.showBackground')}
-                onClick={() => editor.setBackground(doc.background, !doc.backgroundVisible)}
-              />
-              <IconButton
-                icon="minus"
-                label={t('canvas.removeBackground')}
-                onClick={() => {
-                  if (uiStore.get().picker?.slot === 'background') uiStore.set({ picker: null });
-                  editor.setBackground(0, true);
-                }}
-              />
-            </>
-          }
         />
-      ) : null}
+      )}
     </Section>
   );
 }
