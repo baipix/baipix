@@ -242,15 +242,12 @@ const SHOTS = [
       const ms = [...document.querySelectorAll('.menu')].map((e) => e.getBoundingClientRect());
       return { x: Math.min(b.x, ...ms.map((r) => r.left)) - 8, y: Math.min(b.y, ...ms.map((r) => r.top)) - 8, right: Math.max(b.right, ...ms.map((r) => r.right)) + 16, bottom: Math.max(b.bottom, ...ms.map((r) => r.bottom)) + 16 };`,
   },
-  // A phone: the frog with the timeline open, the one toolbar at the bottom.
+  // A phone: the frog, and the one toolbar at the bottom.
   {
     name: 'phone',
     device: PHONE,
     frame: 'phone',
-    setup: `${FROG}
-      ui.uiStore.set({ timeline: true });
-      await wait(400);
-      (await import('/src/ui/viewport.ts')).viewport.fit(__ed.getState().doc);`,
+    setup: `${FROG}`,
   },
   // Grayscale: the frog in color, then the same with View › Grayscale on, side by side.
   {
@@ -356,6 +353,25 @@ async function withPen(png, tip) {
     .toBuffer();
 }
 
+/** A phone's status bar, 94 device pixels tall: the time on the left; signal, Wi-Fi and battery on the right. */
+const statusBar = (W, ink) =>
+  Buffer.from(`<svg width="${W}" height="94">
+    <text x="${W * 0.2}" y="62" text-anchor="middle" font-family="-apple-system, 'SF Pro Text', 'Helvetica Neue', Helvetica, sans-serif" font-size="34" font-weight="600" fill="${ink}">9:41</text>
+    <g fill="${ink}" transform="translate(${W - 196} 38)">
+      <rect x="0" y="16" width="6" height="8" rx="1.5"/><rect x="10" y="11" width="6" height="13" rx="1.5"/>
+      <rect x="20" y="6" width="6" height="18" rx="1.5"/><rect x="30" y="0" width="6" height="24" rx="1.5"/>
+    </g>
+    <g fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round" transform="translate(${W - 132} 38)">
+      <path d="M2 9 A 22 22 0 0 1 34 9"/><path d="M8 15.5 A 13.5 13.5 0 0 1 28 15.5"/>
+      <circle cx="18" cy="22" r="2.6" fill="${ink}" stroke="none"/>
+    </g>
+    <g transform="translate(${W - 84} 37)">
+      <rect x="1" y="1" width="48" height="24" rx="7" fill="none" stroke="${ink}" stroke-width="2.5" opacity="0.45"/>
+      <rect x="5" y="5" width="40" height="16" rx="4" fill="${ink}"/>
+      <path d="M52 9 v8 a3 3 0 0 0 0 -8" fill="${ink}" opacity="0.45"/>
+    </g>
+  </svg>`);
+
 const only = process.env.ONLY?.split(',');
 const server = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], { cwd: root, stdio: 'ignore' });
 const stop = () => server.kill();
@@ -440,7 +456,10 @@ for (const shot of SHOTS) {
         );
         png = await sharp(png).extend({ top: 94, bottom: 68, background: bg }).png().toBuffer();
         png = await sharp(png)
-          .composite([{ input: homeBar, left: 0, top: meta.height + 94 }])
+          .composite([
+            { input: statusBar(meta.width, theme === 'dark' ? '#f2f2f2' : '#111'), left: 0, top: 0 },
+            { input: homeBar, left: 0, top: meta.height + 94 },
+          ])
           .png()
           .toBuffer();
       }

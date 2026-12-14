@@ -68,8 +68,8 @@ On a phone, there's now one toolbar at the bottom instead of three bars. It has 
 The timeline on a touch screen is a strip of thumbnails that scrolls under your finger. A long press on a frame opens its menu.
 
 <figure class="device">
-  <img class="for-light" src="/blog/0-9/phone-light.webp" width="425" height="960" style="max-width: 300px; margin-inline: auto" alt="Baipix on a phone: the frog in the middle, and at the bottom the pencil's options, the one toolbar with the two colors, the pencil, the eraser, the bucket, the selection and the move tool, and the timeline as a strip of thumbnails." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/phone-dark.webp" width="425" height="960" style="max-width: 300px; margin-inline: auto" alt="Baipix on a phone: the frog in the middle, and at the bottom the pencil's options, the one toolbar with the two colors, the pencil, the eraser, the bucket, the selection and the move tool, and the timeline as a strip of thumbnails." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/phone-light.webp" width="425" height="960" style="max-width: 300px; margin-inline: auto" alt="Baipix on a phone: the frog in the middle, and at the bottom the pencil's options and the one toolbar with the two colors, the pencil, the eraser, the bucket, the selection, the move tool and a button for the others." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/phone-dark.webp" width="425" height="960" style="max-width: 300px; margin-inline: auto" alt="Baipix on a phone: the frog in the middle, and at the bottom the pencil's options and the one toolbar with the two colors, the pencil, the eraser, the bucket, the selection, the move tool and a button for the others." loading="lazy" />
 </figure>
 
 With a mouse, nothing changes.
