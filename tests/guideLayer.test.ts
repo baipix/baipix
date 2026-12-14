@@ -269,5 +269,20 @@ describe('guide layers', () => {
       expect(layers[1].group).toBe(groupId);
       expect(layers[2].group).toBe(groupId);
     });
+
+    it('are not offered Merge group when the group holds only guides', () => {
+      const e = stack();
+      e.setLayerGuide(2, true); // Top joins Ground line as a guide
+      e.selectLayer(0, 'single');
+      e.selectLayer(2, 'toggle');
+      e.groupSelection(); // the guides pull together above the sprite
+      expect(e.canMergeGroup(e.getState().selectedGroup!)).toBe(false); // the menu greys it out
+      e.undo();
+      e.selectLayer(0, 'single');
+      e.selectLayer(1, 'toggle');
+      e.selectLayer(2, 'toggle');
+      e.groupSelection();
+      expect(e.canMergeGroup(e.getState().selectedGroup!)).toBe(true); // a mixed group still merges
+    });
   });
 });

@@ -303,7 +303,7 @@ export const MENU_BAR: MenuBarMenu[] = [
         },
         {
           label: t('group.merge'),
-          disabled: !selectedGroup,
+          disabled: !selectedGroup || !editor.canMergeGroup(selectedGroup),
           onSelect: () => selectedGroup && editor.mergeGroup(selectedGroup),
         },
         {

@@ -2701,6 +2701,11 @@ export class Editor {
     );
   }
 
+  /** Whether the group has layers to merge — a group holding only guides has none (see #940). */
+  canMergeGroup(id: string): boolean {
+    return groupLayers(this.doc, id).some((l) => !l.guide);
+  }
+
   /**
    * Orders layers by depth for an isometric scene: the lower a layer's drawing reaches on screen,
    * the nearer the front. Sorts the selected layers when several are, every layer otherwise; each

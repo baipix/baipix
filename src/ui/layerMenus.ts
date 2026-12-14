@@ -169,7 +169,12 @@ export function groupMenuItems(editor: Editor, actions: Actions, group: LayerGro
   return [
     { label: t('layer.rename'), icon: 'pencil', onSelect: () => renameStore.set({ id: group.id }) },
     { label: t('group.duplicate'), icon: 'duplicate', onSelect: () => editor.duplicateLayer() },
-    { label: t('group.merge'), icon: 'merge', onSelect: () => editor.mergeGroup(group.id) },
+    {
+      label: t('group.merge'),
+      icon: 'merge',
+      disabled: !groupLayers(doc, group.id).some((l) => !l.guide),
+      onSelect: () => editor.mergeGroup(group.id),
+    },
     {
       label: t('group.ungroup'),
       icon: 'layers',
