@@ -75,7 +75,10 @@ The **Stamp** tool (<kbd>N</kbd>) paints with small pieces of pixel art. It come
 
 Click to place one, or drag to scatter them. Each stamp picks a shape, a flip and a small shift, so a patch of grass doesn't look copied and pasted. Density sets the spacing.
 
-<!-- picture: the frog's pond, made with the stamps, and the stamp picker open. -->
+<figure>
+  <img class="for-light" src="/blog/0-9/stamp-light.webp" width="816" height="528" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/stamp-dark.webp" width="816" height="528" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
+</figure>
 
 The frog's pond on the home page was made with it.
 
@@ -85,7 +88,11 @@ The frog's pond on the home page was made with it.
 
 **Outline as you paint.** In the pencil's … menu. Your stroke gets a 1-pixel outline as you draw, in the next darker color of the palette. When the stroke goes back over itself, it covers its own outline.
 
-<!-- picture: a few strokes drawn with the outline on, a rock or a leaf. -->
+<figure>
+  <img class="for-light" src="/blog/0-9/outline-light.webp" width="728" height="392" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/outline-dark.webp" width="728" height="392" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
+  <figcaption>One stroke each. The bush's stroke loops back over itself, and covers its own outline.</figcaption>
+</figure>
 
 **Dithering.** Two more patterns, crosshatching and bricks. The patterns are now in a submenu, with a small sample of each in your two colors.
 
@@ -103,9 +110,18 @@ The frog's pond on the home page was made with it.
 
 **Grayscale.** View › Grayscale (<kbd>Shift</kbd>+<kbd>B</kbd>) shows the canvas in gray while you keep drawing in color. Two shades that looked different can turn out to be the same. Your pixels don't change.
 
+<figure>
+  <img class="for-light" src="/blog/0-9/grayscale-light.webp" width="1552" height="432" alt="The frog's pond twice, in color, and in gray with View › Grayscale on." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/grayscale-dark.webp" width="1552" height="432" alt="The frog's pond twice, in color, and in gray with View › Grayscale on." loading="lazy" />
+  <figcaption>The same pond, in color and in gray.</figcaption>
+</figure>
+
 **Unique tiles.** With the grid on, the line under the canvas counts the drawing's different tiles. Repeated tiles count once. It's the number that matters if you make tiles for the Game Boy, GB Studio or the NES.
 
-<!-- picture: the info line under the canvas with the tile count, the grid on. -->
+<figure>
+  <img class="for-light" src="/blog/0-9/tiles-light.webp" width="808" height="532" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/tiles-dark.webp" width="808" height="532" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
+</figure>
 
 ## Animation
 
@@ -120,7 +136,10 @@ A few things for the timeline since 0.8:
 
 Baipix speaks German and Simplified Chinese now, ten languages in all. It opens in your browser's language when it knows it, and you can change it in View › Language.
 
-<!-- picture: a language card like the 0.8 one, with Deutsch and 中文 in violet. -->
+<figure>
+  <img class="for-light" src="/blog/0-9/languages-light.webp" width="1100" height="688" alt="The ten languages of the editor, each written in itself at different sizes: Deutsch and 中文, the new ones, large and in violet, with 日本語, Español, Français, 한국어, Italiano, Українська, Português and English around them." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/languages-dark.webp" width="1100" height="688" alt="The ten languages of the editor, each written in itself at different sizes: Deutsch and 中文, the new ones, large and in violet, with 日本語, Español, Français, 한국어, Italiano, Українська, Português and English around them." loading="lazy" />
+</figure>
 
 ## A few smaller things
 

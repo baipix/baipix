@@ -21,11 +21,14 @@ const FROG = `__ed.addDocuments(ff.fileFromJson(await (await fetch('/site/src/ar
   await wait(300);
   (await import('/src/ui/viewport.ts')).viewport.fit(__ed.getState().doc);`;
 
+const DESKTOP = { width: 1440, height: 900 };
 const TABLET_LAND = { width: 1180, height: 820, touch: true };
 const TABLET_UP = { width: 820, height: 1180, touch: true };
 
 /** The board on the screen, in CSS pixels, with a margin around it. */
-const BOARD = (m = 24) => `const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width - a.width)[0].getBoundingClientRect();
+const BOARD = (
+  m = 24,
+) => `const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width - a.width)[0].getBoundingClientRect();
   const vp = (await import('/src/ui/viewport.ts')).viewport;
   const d = __ed.getState().doc;
   const x = c.x + vp.originX / vp.dpr, y = c.y + vp.originY / vp.dpr, z = vp.scale / vp.dpr;
@@ -72,6 +75,75 @@ const SHOTS = [
       await wait(200);
       (await import('/src/ui/viewport.ts')).viewport.fit(__ed.getState().doc);`,
     area: BOARD(28),
+  },
+  // The Stamp tool on the frog's pond, its picker of stamps open.
+  {
+    name: 'stamp',
+    device: DESKTOP,
+    setup: `${FROG}
+      baipix.setTool('stamp');
+      // The pond left of the middle, so the picker opens beside it, not over it.
+      const vp = (await import('/src/ui/viewport.ts')).viewport;
+      vp.zoomTo(7);
+      vp.centerOn(55, 18);
+      await wait(300);
+      document.querySelector('.stamp-picker-button').click();
+      await wait(400);
+      // The picker beside the pond, its bottom on the options bar's top.
+      const board = await (async () => { ${BOARD(0)} })();
+      const picker = document.querySelector('.stamp-picker');
+      const bar = document.querySelector('.tool-options').getBoundingClientRect();
+      const ph = picker.getBoundingClientRect().height;
+      Object.assign(picker.style, { position: 'fixed', left: board.right + 24 + 'px', top: Math.min(board.y, bar.top - 12 - ph) + 'px', right: 'auto', bottom: 'auto', transform: 'none' });
+      await wait(200);`,
+    area: `const b = await (async () => { ${BOARD(16)} })();
+      const m = document.querySelector('.stamp-picker').getBoundingClientRect();
+      const t = document.querySelector('.tool-options').getBoundingClientRect();
+      return { x: Math.min(b.x, m.left, t.left) - 16, y: Math.min(b.y, m.top) - 16, right: Math.max(b.right, m.right, t.right) + 16, bottom: Math.max(b.bottom, t.bottom) + 8 };`,
+  },
+  // Outline as you paint: a stone and a bush, a few round strokes each, outlined as they went.
+  {
+    name: 'outline',
+    device: DESKTOP,
+    setup: `__ed.newFile(56, 28, 'Outline');
+      await wait(200);
+      ui.uiStore.set((s) => ({ preview: { ...s.preview, open: false } }));
+      __ed.setView('grid', false);
+      __ed.setPalettePreset('endesga32');
+      const dark = location.search.includes('dark');
+      __ed.setBackground((dark ? 0xff1c2023 : 0xfff3f8fb) >>> 0, true);
+      const o = { tool: 'pencil', options: { size: 6, roundTip: true, outlinePaint: true } };
+      // A stone, one short stroke; a bush, one stroke that loops back over itself; a vine.
+      baipix.stroke([[6, 21], [9, 20], [13, 20], [15, 21]], { ...o, color: '#8b9bb4', options: { ...o.options, size: 5 } });
+      baipix.stroke([[23, 22], [23, 16], [26, 12], [30, 13], [31, 17], [28, 19], [26, 16], [29, 10], [34, 9], [37, 13], [37, 19], [35, 22]], { ...o, color: '#63c74d', options: { ...o.options, size: 4 } });
+      baipix.stroke([[46, 23], [48, 19], [47, 15], [49, 11], [48, 7], [50, 4]], { ...o, color: '#feae34', options: { ...o.options, size: 3 } });
+      baipix.setOptions({ outlinePaint: false, size: 1, roundTip: false });
+      await wait(200);
+      (await import('/src/ui/viewport.ts')).viewport.fit(__ed.getState().doc);`,
+    area: BOARD(28),
+  },
+  // Grayscale: the frog in color, then the same with View › Grayscale on, side by side.
+  {
+    name: 'grayscale',
+    device: DESKTOP,
+    setup: `${FROG}`,
+    area: BOARD(0),
+    then: `ui.uiStore.set({ grayscale: true });`,
+  },
+  // Unique tiles: the frog with the 8×8 grid on, and the count in the line above the canvas.
+  {
+    name: 'tiles',
+    device: DESKTOP,
+    setup: `${FROG} __ed.setView('grid', true); await wait(300);
+      // The line moved just above the board, so both fit in one picture.
+      const b = await (async () => { ${BOARD(0)} })();
+      const pill = document.querySelector('.coordinates');
+      const w = pill.getBoundingClientRect().width;
+      Object.assign(pill.style, { position: 'fixed', left: (b.x + b.right) / 2 - w / 2 + 'px', top: b.y - 64 + 'px', right: 'auto', transform: 'none' });
+      await wait(200);`,
+    area: `const b = await (async () => { ${BOARD(0)} })();
+      const c = document.querySelector('.coordinates').getBoundingClientRect();
+      return { x: Math.min(b.x, c.left) - 20, y: c.top - 16, right: Math.max(b.right, c.right) + 20, bottom: b.bottom + 20 };`,
   },
 ];
 
@@ -120,9 +192,30 @@ for (const shot of SHOTS) {
     let clip;
     if (shot.area) {
       const b = await page.evaluate(`(async () => { ${shot.area} })()`);
-      clip = { x: Math.max(0, b.x), y: Math.max(0, b.y), width: b.right - Math.max(0, b.x), height: b.bottom - Math.max(0, b.y) };
+      clip = {
+        x: Math.max(0, b.x),
+        y: Math.max(0, b.y),
+        width: b.right - Math.max(0, b.x),
+        height: b.bottom - Math.max(0, b.y),
+      };
     }
-    const png = await page.screenshot({ clip });
+    let png = await page.screenshot({ clip });
+    if (shot.then) {
+      // The same area again after `then`, put beside the first, with a gap between.
+      await page.evaluate(`(async () => { ${shot.then} })()`);
+      await sleep(500);
+      const second = await page.screenshot({ clip });
+      const { width, height } = await sharp(png).metadata();
+      const gap = 32;
+      const bg = theme === 'dark' ? '#141414' : '#f5f5f5';
+      png = await sharp({ create: { width: width * 2 + gap, height, channels: 4, background: bg } })
+        .composite([
+          { input: png, left: 0, top: 0 },
+          { input: second, left: width + gap, top: 0 },
+        ])
+        .png()
+        .toBuffer();
+    }
     const file = `${out}/${shot.name}-${theme}.webp`;
     await sharp(png).webp({ quality: 88 }).toFile(file);
     console.log(`Wrote ${file}`);
