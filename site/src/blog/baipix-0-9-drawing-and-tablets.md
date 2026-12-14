@@ -12,7 +12,11 @@ Baipix 0.9 is out. The last release was about making things move. This one is ab
 
 Until now, Baipix on an iPad was the phone layout, stretched. Now a tablet gets its own layout. The pen draws while your fingers move the canvas, and pressing harder makes a bigger stroke. There are also a few new tools and brushes.
 
-<!-- picture: the frog scene on an iPad held sideways, the tool rail on the left. Light and dark. Link to open the .baipix. -->
+<figure>
+  <img class="for-light" src="/blog/0-9/tablet-light.webp" width="1180" height="820" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
+  <img class="for-dark" src="/blog/0-9/tablet-dark.webp" width="1180" height="820" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
+  <figcaption>The frog from the home page. <a href="/app/?open=/blog/0-9/frog.baipix">Open it in Baipix</a>.</figcaption>
+</figure>
 
 Here's what's in this release.
 
@@ -34,11 +38,12 @@ On a tablet, the tools stand in a rail down the left edge, with Undo and Redo at
 
 The top bar is shorter. The logo opens the menus, and the drawing's name lets you switch to a recent drawing. Then there's the zoom, and buttons for the timeline, the two panels and Export.
 
-<!-- picture: the tablet layout, landscape, with the rail, the top bar and the options at the bottom. Light and dark. -->
-
 Held upright, an iPad used to get the phone's layout. Now the panels stay closed to leave room for the drawing. They open over it from the top bar, and a tap beside them closes them. The palette becomes a strip along the bottom. A tap picks the color you draw with, and a long press picks the one behind.
 
-<!-- picture: an iPad upright, the palette strip at the bottom, the Properties panel open over the drawing. -->
+<figure>
+  <img class="for-light" src="/blog/0-9/tablet-upright-light.webp" width="820" height="1180" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/tablet-upright-dark.webp" width="820" height="1180" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
+</figure>
 
 ## The pen draws, fingers move
 
@@ -48,7 +53,11 @@ With an Apple Pencil or an S Pen, **Stylus mode** turns on by itself the first t
 
 With Dithering on, pressure sets how much of the pattern goes down. A light touch puts down one pixel in four, and pressing harder fills it in.
 
-<!-- picture: a short animation of one stroke going from light to heavy, thin to thick, then the same with dithering. -->
+<figure>
+  <img class="for-light" src="/blog/0-9/pressure-light.webp" width="568" height="232" alt="Two violet strokes drawn with a pen, from a light touch on the left to a heavy one on the right: the first grows from 1 pixel to 6, the second, with Dithering on, starts as a sparse checkerboard and fills in." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/pressure-dark.webp" width="568" height="232" alt="Two violet strokes drawn with a pen, from a light touch on the left to a heavy one on the right: the first grows from 1 pixel to 6, the second, with Dithering on, starts as a sparse checkerboard and fills in." loading="lazy" />
+  <figcaption>The same gesture twice, pressing harder as it goes. The second time with Dithering on.</figcaption>
+</figure>
 
 When the pen hovers over the screen, you see the brush's square under it, like with a mouse.
 
