@@ -222,5 +222,19 @@ for (const shot of SHOTS) {
     await context.close();
   }
 }
+// The languages card, a plain page of its own.
+if (!only || only.includes('languages')) {
+  for (const theme of ['light', 'dark']) {
+    const page = await browser.newPage({ viewport: { width: 1100, height: 688 }, deviceScaleFactor: 2 });
+    await page.goto(`file://${root}scripts/blog-cards/languages-0-9.html${theme === 'dark' ? '?dark' : ''}`);
+    await sleep(1500);
+    const file = `${out}/languages-${theme}.webp`;
+    await sharp(await page.screenshot())
+      .webp({ quality: 90 })
+      .toFile(file);
+    console.log(`Wrote ${file}`);
+    await page.close();
+  }
+}
 await browser.close();
 stop();
