@@ -916,7 +916,7 @@ export const de: Record<MessageKey, string> = {
   'toast.noPaletteColors': 'Keine Farben in dieser Datei gefunden. Nutze eine .hex- oder .gpl-Palette.',
   'toast.colorsImported': '{count} Farben importiert.',
   'toast.restored': 'Deine vorherige Zeichnung wurde wiederhergestellt.',
-  'toast.languageDetected': 'Baipix ist auf Englisch.',
+  'toast.languageDetected': 'Baipix ist auf Deutsch.',
   'toast.filesRestored': '{count} Dateien wiederhergestellt.',
   'toast.legacyImported': '{count} Zeichnungen aus der vorherigen Version wiederhergestellt.',
   'home.animated': 'Animation',
