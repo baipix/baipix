@@ -136,6 +136,26 @@ const SHOTS = [
       (await import('/src/ui/viewport.ts')).viewport.fit(__ed.getState().doc);`,
     area: BOARD(28),
   },
+  // Mix: yellow mixed into a blue board, one pass on the top row, two in the middle, three below.
+  {
+    name: 'mix',
+    device: DESKTOP,
+    setup: `__ed.newFile(48, 28, 'Mix');
+      await wait(200);
+      ui.uiStore.set((s) => ({ preview: { ...s.preview, open: false } }));
+      __ed.setView('grid', false);
+      __ed.setPalettePreset('endesga32');
+      const all = [];
+      for (let y = 0; y < 28; y++) for (let x = 0; x < 48; x++) all.push([x, y, '#124e89']);
+      baipix.plot(all);
+      const o = { tool: 'pencil', color: '#fee761', options: { size: 4, roundTip: false, mix: true, mixStrength: 50 } };
+      const row = (y) => [[4, y], [43, y]];
+      for (const [y, passes] of [[5, 1], [13, 2], [21, 3]]) for (let i = 0; i < passes; i++) baipix.stroke(row(y), o);
+      baipix.setOptions({ mix: false, size: 1 });
+      await wait(200);
+      (await import('/src/ui/viewport.ts')).viewport.fit(__ed.getState().doc);`,
+    area: BOARD(0),
+  },
   // Grayscale: the frog in color, then the same with View › Grayscale on, side by side.
   {
     name: 'grayscale',

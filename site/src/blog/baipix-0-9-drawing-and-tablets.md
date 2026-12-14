@@ -86,6 +86,12 @@ The frog's pond on the home page was made with it.
 
 **Mix.** In the pencil's options, Mix blends your color into the pixels under the brush, a little more at each pass. It always lands on a color of your palette. Go over it again and it blends one more step. With a pen, pressure sets how much it mixes.
 
+<figure>
+  <img class="for-light" src="/blog/0-9/mix-light.webp" width="768" height="448" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/mix-dark.webp" width="768" height="448" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
+  <figcaption>Yellow mixed into blue: one pass on top, two in the middle, three at the bottom.</figcaption>
+</figure>
+
 **Outline as you paint.** In the pencil's … menu. Your stroke gets a 1-pixel outline as you draw, in the next darker color of the palette. When the stroke goes back over itself, it covers its own outline.
 
 <figure>
