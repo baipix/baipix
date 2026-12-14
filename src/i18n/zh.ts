@@ -609,6 +609,7 @@ export const zh: Record<MessageKey, string> = {
   'canvas.drop': '拖入图片即可导入',
 
   'display.grid': '像素网格',
+  'display.gridSize': '图块大小',
   'display.tile': '平铺预览',
   'display.tileOpacity': '副本',
   'display.mirrorX': '左右对称',
@@ -697,6 +698,8 @@ export const zh: Record<MessageKey, string> = {
   'coordinates.layers': '{count} 个图层',
   'coordinates.color': '{count} 种颜色',
   'coordinates.colors': '{count} 种颜色',
+  'coordinates.tile': '{count} 个唯一图块（{size}×{size}）',
+  'coordinates.tiles': '{count} 个唯一图块（{size}×{size}）',
 
   'template.icon': '图标',
   'template.favicon': '网站图标',
@@ -899,7 +902,7 @@ export const zh: Record<MessageKey, string> = {
   'toast.noPaletteColors': '此文件中未找到颜色。请使用 .hex 或 .gpl 调色板。',
   'toast.colorsImported': '已导入 {count} 种颜色。',
   'toast.restored': '你之前的画作已恢复。',
-  'toast.languageDetected': 'Baipix 当前为英文。',
+  'toast.languageDetected': 'Baipix 当前为中文。',
   'toast.filesRestored': '已恢复 {count} 个文件。',
   'toast.legacyImported': '从旧版本里找回了 {count} 幅画。',
   'home.animated': '动画',

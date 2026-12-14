@@ -22,7 +22,7 @@ description: 'Export pixel art from Baipix: PNG at 1× to 32×, animated GIF, PN
 
 - **PNG**: an image, sharp at the pixel size you picked.
 - **GIF**: an animated image that loops forever. Each frame keeps its duration from the timeline, rounded to 10 ms, and the drawing keeps its exact colors up to 255 of them. Fully transparent pixels stay transparent; semi-transparent pixels become opaque. See [Animation](../../animation/animation/).
-- **PNG sequence**: one PNG per frame, named in order (`slime-01.png`, `slime-02.png`…), in a .zip, for tools and pipelines that want the frames apart.
+- **PNG sequence**: one PNG per frame, named in order (`frog-01.png`, `frog-02.png`…), in a .zip, for tools and pipelines that want the frames apart.
 - **SVG**: vector, light and sharp at any size. Each color is one path, neighboring pixels of the same color merged, so there are no thin lines between them. Layers and groups come out as named groups, with their opacity and blend modes. See [Pixel art to SVG](../../../pixel-art-to-svg/).
 - **Aseprite**: an .aseprite file to keep working there, with the layers, groups, blend modes, the palette, and every frame with its duration.
 - **Frames + sprite sheet**: a .zip with the animation's frames on one sheet, and its JSON in the TexturePacker format, each frame's duration included, for a game engine to play it. **Columns** sets how many frames go on a row.

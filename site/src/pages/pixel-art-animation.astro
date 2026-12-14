@@ -11,26 +11,26 @@ import '../styles/guide.css';
 import { blue, green, pack, red, alpha } from '../../../src/engine/color';
 import { flattenFrame } from '../../../src/engine/composite';
 import { renderGeometry, toSvg } from '../../../src/engine/export/svg';
-import { slime, slimeFrames as frames } from '../slime';
+import { frog, frogFrames as frames } from '../frog';
 import { carFrames } from '../car';
 import carUrl from '../art/car.baipix?url';
 
 const base = import.meta.env.BASE_URL;
 
-const { width: w, height: h } = slime;
+const { width: w, height: h } = frog;
 
 const total = carFrames.reduce((sum, f) => sum + f.duration, 0);
 
 /**
- * The onion skin as the editor shows it, on the slime alone (its sky and ground hidden): the frames
+ * The onion skin as the editor shows it, on the frog alone (its sky and pond hidden): the frames
  * around the shown one under it, half tinted, red before and blue after.
  */
-const character = slime.layers.filter((l) => !['Sky', 'Ground'].includes(l.name));
-const alone = { ...slime, layers: character };
+const character = frog.layers.filter((l) => !['Sky', 'Ground'].includes(l.name));
+const alone = { ...frog, layers: character };
 const alonePixels = Array.from({ length: frames.length }, (_, f) =>
   flattenFrame(alone, f, { includeBackground: false }),
 );
-// Cropped around the slime over the whole jump, with a little room.
+// Cropped around the frog over the whole jump, with a little room.
 let [x0, y0, x1, y1] = [w, h, 0, 0];
 alonePixels.forEach((pixels) =>
   pixels.forEach((c, i) => {
@@ -71,7 +71,7 @@ const faq = [
   },
   {
     q: 'How many frames does a pixel art animation need?',
-    a: 'Fewer than you think. A walk cycle often has 4 to 8 frames, an idle loop 2 to 4. The car at the top of this page drives in 16, and the slime further down jumps in 14, some held longer than others.',
+    a: 'Fewer than you think. A walk cycle often has 4 to 8 frames, an idle loop 2 to 4. The car at the top of this page drives in 16, and the frog further down jumps in 14, some held longer than others.',
   },
   {
     q: 'Can each frame have its own duration?',
@@ -171,7 +171,7 @@ const faq = [
           <div
             class="onion-art"
             role="img"
-            aria-label="The slime on one frame of its jump, with the frames around it tinted under it"
+            aria-label="The frog on one frame of its jump, with the frames around it tinted under it"
           >
             {onionFramesSvg.map((f, i) => (
               <>
@@ -214,7 +214,7 @@ const faq = [
             you pick.
           </p>
           <p class="muted">
-            Step through the slime's jump here: the red shows where it's coming from, the blue where it's
+            Step through the frog's jump here: the red shows where it's coming from, the blue where it's
             going. On the squash, the blue already rises; at the top, red and blue almost meet, so the hang
             reads.
           </p>
@@ -298,7 +298,8 @@ const faq = [
         <article class="card">
           <h3>Squash and stretch</h3>
           <p class="muted">
-            Flatten before a jump, stretch on the way up and down. The slime keeps the same amount of green.
+            Flatten before a jump, stretch on the way up and down. The frog keeps about the same amount of
+            green.
           </p>
         </article>
         <article class="card">

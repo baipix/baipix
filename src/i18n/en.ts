@@ -622,6 +622,7 @@ export const en = {
   'canvas.drop': 'Drop an image to import it',
 
   'display.grid': 'Pixel grid',
+  'display.gridSize': 'Tile size',
   'display.tile': 'Tile preview',
   'display.tileOpacity': 'Copies',
   'display.mirrorX': 'Left-right symmetry',
@@ -713,6 +714,8 @@ export const en = {
   'coordinates.layers': '{count} layers',
   'coordinates.color': '{count} color',
   'coordinates.colors': '{count} colors',
+  'coordinates.tile': '{count} unique tile ({size}×{size})',
+  'coordinates.tiles': '{count} unique tiles ({size}×{size})',
 
   'template.icon': 'Icon',
   'template.favicon': 'Favicon',

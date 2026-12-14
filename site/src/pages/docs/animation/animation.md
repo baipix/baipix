@@ -5,8 +5,8 @@ description: 'Animate pixel art in Baipix: a timeline of frames under the canvas
 ---
 
 <figure class="shot">
-  <img class="for-light" src="../../shots/animation-light.webp" width="1440" height="900" alt="The slime from the animation page in the editor, mid-jump on frame 6 of 14, the timeline open under the canvas with a row per layer, and the onion skin showing the frames before in red and after in blue." loading="lazy" />
-  <img class="for-dark" src="../../shots/animation-dark.webp" width="1440" height="900" alt="The slime from the animation page in the editor, mid-jump on frame 6 of 14, the timeline open under the canvas with a row per layer, and the onion skin showing the frames before in red and after in blue." loading="lazy" />
+  <img class="for-light" src="../../shots/animation-light.webp" width="1440" height="900" alt="The frog from the animation page in the editor, mid-jump on frame 6 of 14, the timeline open under the canvas with a row per layer, and the onion skin showing the frames before in red and after in blue." loading="lazy" />
+  <img class="for-dark" src="../../shots/animation-dark.webp" width="1440" height="900" alt="The frog from the animation page in the editor, mid-jump on frame 6 of 14, the timeline open under the canvas with a row per layer, and the onion skin showing the frames before in red and after in blue." loading="lazy" />
 </figure>
 
 ## The timeline
@@ -64,8 +64,8 @@ The onion skin never ends up in an export: it's only there to draw by.
 ## Export a GIF
 
 <figure class="shot">
-  <img class="for-light" src="../../shots/export-gif-light.webp" width="432" height="540" alt="The Export dialog on the slime, with GIF picked as the format, at 8×." loading="lazy" />
-  <img class="for-dark" src="../../shots/export-gif-dark.webp" width="432" height="540" alt="The Export dialog on the slime, with GIF picked as the format, at 8×." loading="lazy" />
+  <img class="for-light" src="../../shots/export-gif-light.webp" width="432" height="540" alt="The Export dialog on the frog, with GIF picked as the format, at 8×." loading="lazy" />
+  <img class="for-dark" src="../../shots/export-gif-dark.webp" width="432" height="540" alt="The Export dialog on the frog, with GIF picked as the format, at 8×." loading="lazy" />
 </figure>
 
 In the Export dialog, pick **GIF**: an animated image that loops forever, every frame with its duration rounded to 10 ms, at the pixel size picked. It keeps the drawing's exact colors up to 255 of them. Fully transparent pixels stay transparent, or the background fills them if you include it. See [Export](../../export/export/).
@@ -80,7 +80,7 @@ And the other way: Baipix [opens Aseprite files](../../getting-started/create-an
 
 ## Export the frames apart
 
-Pick **PNG sequence** for one PNG per frame, named in order (`slime-01.png`, `slime-02.png`…), in a .zip, at the pixel size picked, with or without the background. With **All boards**, each board's frames go in a folder of their own.
+Pick **PNG sequence** for one PNG per frame, named in order (`frog-01.png`, `frog-02.png`…), in a .zip, at the pixel size picked, with or without the background. With **All boards**, each board's frames go in a folder of their own.
 
 ## A sprite sheet for a game
 
