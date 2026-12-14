@@ -153,8 +153,93 @@ const SHOTS = [
       for (const [y, passes] of [[5, 1], [13, 2], [21, 3]]) for (let i = 0; i < passes; i++) baipix.stroke(row(y), o);
       baipix.setOptions({ mix: false, size: 1 });
       await wait(200);
-      (await import('/src/ui/viewport.ts')).viewport.fit(__ed.getState().doc);`,
-    area: BOARD(0),
+      const vp = (await import('/src/ui/viewport.ts')).viewport;
+      vp.fit(__ed.getState().doc);
+      await wait(200);
+      // How many passes, written left of each row.
+      const b = await (async () => { ${BOARD(0)} })();
+      const z = (b.right - b.x) / 48;
+      for (const [y, text] of [[5, '1 pass'], [13, '2 passes'], [21, '3 passes']]) {
+        const l = document.createElement('div');
+        l.className = 'shot-label';
+        l.textContent = text;
+        Object.assign(l.style, { position: 'fixed', zIndex: 9999, right: innerWidth - b.x + 16 + 'px', top: b.y + (y + 0.5) * z + 'px', transform: 'translateY(-50%)', font: '500 15px Inter, system-ui, sans-serif', color: 'var(--text, #888)', whiteSpace: 'nowrap' });
+        document.body.append(l);
+      }`,
+    area: `const b = await (async () => { ${BOARD(0)} })();
+      const ls = [...document.querySelectorAll('.shot-label')].map((e) => e.getBoundingClientRect());
+      return { x: Math.min(...ls.map((r) => r.left)) - 16, y: b.y, right: b.right, bottom: b.bottom };`,
+  },
+  // Dithering: a stroke in crosshatching and one in bricks, and the patterns' submenu open.
+  {
+    name: 'dither',
+    device: DESKTOP,
+    setup: `__ed.newFile(40, 24, 'Dithering');
+      await wait(200);
+      ui.uiStore.set((s) => ({ preview: { ...s.preview, open: false } }));
+      __ed.setView('grid', false);
+      __ed.setPalettePreset('endesga32');
+      baipix.setTool('pencil');
+      baipix.setColor('#3a4466', 'primary');
+      baipix.setColor('#8b9bb4', 'secondary');
+      baipix.setOptions({ size: 8, roundTip: false, dither: true, ditherPattern: 'hatching' });
+      baipix.stroke([[6, 7], [33, 7]]);
+      baipix.setColor('#3e2731', 'primary');
+      baipix.setColor('#e4a672', 'secondary');
+      baipix.setOptions({ ditherPattern: 'bricks' });
+      baipix.stroke([[6, 17], [33, 17]]);
+      const vp = (await import('/src/ui/viewport.ts')).viewport;
+      vp.zoomTo(13);
+      vp.centerOn(52, 12);
+      // The side panels out of the picture: only the drawing, the options and the menus.
+      const st = document.createElement('style');
+      st.textContent = '.panel-right, .panel-left, .coordinates { visibility: hidden !important; }';
+      document.head.append(st);
+      await wait(300);`,
+    act: async (page) => {
+      await page.click('.options-more');
+      await sleep(300);
+      await page
+        .getByRole('menuitem', { name: /Dithering/ })
+        .first()
+        .hover();
+      await sleep(500);
+      // The two menus moved beside the drawing, the submenu level with its item.
+      await page.evaluate(async () => {
+        const c = [...document.querySelectorAll('canvas')]
+          .sort((a, b) => b.width - a.width)[0]
+          .getBoundingClientRect();
+        const vp = (await import('/src/ui/viewport.ts')).viewport;
+        const d = window.__ed.getState().doc;
+        const x = c.x + vp.originX / vp.dpr,
+          y = c.y + vp.originY / vp.dpr,
+          z = vp.scale / vp.dpr;
+        const [menu, sub] = [...document.querySelectorAll('.menu')];
+        const item = [...menu.querySelectorAll('[role=menuitem]')].find((e) =>
+          /Dithering/.test(e.textContent),
+        );
+        const m = menu.getBoundingClientRect();
+        const left = x + d.width * z + 28;
+        const top = y + 8;
+        const dy = item.getBoundingClientRect().top - m.top;
+        for (const [el, l, t] of [
+          [menu, left, top],
+          [sub, left + m.width + 4, top + dy - 6],
+        ])
+          Object.assign(el.style, {
+            position: 'fixed',
+            left: l + 'px',
+            top: t + 'px',
+            right: 'auto',
+            bottom: 'auto',
+            transform: 'none',
+          });
+      });
+      await sleep(200);
+    },
+    area: `const b = await (async () => { ${BOARD(16)} })();
+      const ms = [...document.querySelectorAll('.menu')].map((e) => e.getBoundingClientRect());
+      return { x: Math.min(b.x, ...ms.map((r) => r.left)) - 8, y: Math.min(b.y, ...ms.map((r) => r.top)) - 8, right: Math.max(b.right, ...ms.map((r) => r.right)) + 16, bottom: Math.max(b.bottom, ...ms.map((r) => r.bottom)) + 16 };`,
   },
   // Grayscale: the frog in color, then the same with View › Grayscale on, side by side.
   {
@@ -301,6 +386,7 @@ for (const shot of SHOTS) {
       window.ff = await import('/src/storage/fileFormat.ts');
     });
     if (shot.setup) await page.evaluate(`(async () => { ${shot.setup} })()`);
+    if (shot.act) await shot.act(page);
     await sleep(800);
     let clip;
     if (shot.area) {
