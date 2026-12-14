@@ -642,6 +642,8 @@ export const de: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Danach',
   'timeline.onionOpacity': 'Onion-Skin-Deckkraft',
   'timeline.onionLoop': 'Schleife: vor dem ersten Frame die letzten',
+  'timeline.onionActiveLayer': 'Nur die Ebenen, auf denen gezeichnet wird',
+  'timeline.onionTint': 'Färbung: vorher Rot, nachher Blau',
   'display.isoCell': 'Zelle',
   'display.isoVertical': 'Senkrechte Linien',
   'export.button': 'Exportieren',
