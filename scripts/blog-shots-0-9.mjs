@@ -48,7 +48,20 @@ const PEN = (y, x0, x1, from, to) => `{
 
 const SHOTS = [
   // The tablet layout, held sideways: the rail, the short top bar, the options at the bottom.
-  { name: 'tablet', device: TABLET_LAND, setup: FROG, frame: true },
+  {
+    name: 'tablet',
+    device: TABLET_LAND,
+    // A small water lily drawn on the pond, and a pen on the screen, its tip on the last pixel.
+    setup: `${FROG}
+      const lily = [[52, 29, '#f6757a'], [54, 29, '#f6757a'], [53, 28, '#f6757a'], [53, 29, '#feae34'], [52, 30, '#3e8948'], [53, 30, '#63c74d'], [54, 30, '#3e8948'], [55, 30, '#63c74d']];
+      baipix.plot(lily);
+      baipix.setColor('#f6757a', 'primary');`,
+    frame: true,
+    pen: `const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width - a.width)[0].getBoundingClientRect();
+      const vp = (await import('/src/ui/viewport.ts')).viewport;
+      const z = vp.scale / vp.dpr;
+      return { x: c.x + vp.originX / vp.dpr + 54.5 * z, y: c.y + vp.originY / vp.dpr + 28.6 * z };`,
+  },
   // Held upright: the palette strip along the bottom, Properties open over the drawing.
   {
     name: 'tablet-upright',
@@ -172,10 +185,56 @@ async function tablet(png) {
     <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="${outer}" fill="#1b1b1d" stroke="#4a4a4f" stroke-width="3"/>
     <circle cx="${cam.x}" cy="${cam.y}" r="${Math.max(3, bezel * 0.12)}" fill="#2c2c30"/>
   </svg>`);
-  return sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+  const png2 = await sharp({
+    create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+  })
     .composite([
       { input: body, left: 0, top: 0 },
       { input: screen, left: bezel, top: bezel },
+    ])
+    .png()
+    .toBuffer();
+  return { png: png2, bezel };
+}
+
+/**
+ * A plain stylus over the picture, its tip at `tip` (device pixels), the body going up to the
+ * right and out past the tablet's edge: the picture grows on the top and the right to make room.
+ */
+async function withPen(png, tip) {
+  const { width: w, height: h } = await sharp(png).metadata();
+  const L = Math.round(h * 0.62);
+  const D = Math.round(h * 0.032);
+  const angle = -52;
+  const rad = (angle * Math.PI) / 180;
+  const end = { x: tip.x + Math.cos(rad) * L, y: tip.y + Math.sin(rad) * L };
+  const padTop = Math.max(0, Math.ceil(-(end.y - D * 2)));
+  const padRight = Math.max(0, Math.ceil(end.x + D * 2 - w));
+  const W = w + padRight;
+  const H = h + padTop;
+  const tx = tip.x;
+  const ty = tip.y + padTop;
+  const cone = Math.round(D * 2.2);
+  const svg = Buffer.from(`<svg width="${W}" height="${H}">
+    <defs>
+      <linearGradient id="b" x1="0" y1="${-D / 2}" x2="0" y2="${D / 2}" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#ececef"/><stop offset="1" stop-color="#c4c4ca"/>
+      </linearGradient>
+      <filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${D * 0.35}"/></filter>
+    </defs>
+    <g transform="translate(${tx + D * 0.5} ${ty + D * 0.6}) rotate(${angle})" opacity="0.28" filter="url(#s)">
+      <path d="M0 0 L${cone} ${-D / 2} H${L - D / 2} a${D / 2} ${D / 2} 0 0 1 0 ${D} H${cone} Z" fill="#000"/>
+    </g>
+    <g transform="translate(${tx} ${ty}) rotate(${angle})">
+      <path d="M0 0 L${cone} ${-D / 2} H${L - D / 2} a${D / 2} ${D / 2} 0 0 1 0 ${D} H${cone} Z" fill="url(#b)" stroke="#a9a9b0" stroke-width="${Math.max(1, D * 0.04)}"/>
+      <path d="M0 0 L${cone * 0.32} ${-D * 0.15} V${D * 0.15} Z" fill="#3a3a3e"/>
+      <rect x="${L * 0.62}" y="${-D / 2}" width="${D * 0.12}" height="${D}" fill="#d0d0d6"/>
+    </g>
+  </svg>`);
+  return sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([
+      { input: png, left: 0, top: padTop },
+      { input: svg, left: 0, top: 0 },
     ])
     .png()
     .toBuffer();
@@ -250,7 +309,14 @@ for (const shot of SHOTS) {
         .png()
         .toBuffer();
     }
-    if (shot.frame) png = await tablet(png);
+    if (shot.frame) {
+      const framed = await tablet(png);
+      png = framed.png;
+      if (shot.pen) {
+        const t = await page.evaluate(`(async () => { ${shot.pen} })()`);
+        png = await withPen(png, { x: t.x * 2 + framed.bezel, y: t.y * 2 + framed.bezel });
+      }
+    }
     const file = `${out}/${shot.name}-${theme}.webp`;
     await sharp(png).webp({ quality: 88 }).toFile(file);
     console.log(`Wrote ${file}`);

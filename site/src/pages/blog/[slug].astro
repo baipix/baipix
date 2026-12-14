@@ -505,6 +505,10 @@ const SHARE = [
     margin: 0;
     border: 1px solid var(--line);
   }
+  /* A screenshot already drawn in a device, its corners transparent: no line around it. */
+  .post-body :global(figure.device img) {
+    border: none;
+  }
   /* The pictures that matter most leave the text's column, as wide as the screen allows. */
   .post-body :global(figure.wide) {
     width: min(1040px, calc(100vw - 32px));

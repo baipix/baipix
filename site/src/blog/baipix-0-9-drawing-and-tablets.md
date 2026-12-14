@@ -12,7 +12,7 @@ Baipix 0.9 is out. The last release was about making things move. This one is ab
 
 Until now, Baipix on an iPad was the phone layout, stretched. Now a tablet gets its own layout. The pen draws while your fingers move the canvas, and pressing harder makes a bigger stroke. There are also a few new tools and brushes.
 
-<figure>
+<figure class="device">
   <img class="for-light" src="/blog/0-9/tablet-light.webp" width="1237" height="877" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
   <img class="for-dark" src="/blog/0-9/tablet-dark.webp" width="1237" height="877" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
   <figcaption>The frog from the home page. <a href="/app/?open=/blog/0-9/frog.baipix">Open it in Baipix</a>.</figcaption>
@@ -40,7 +40,7 @@ The top bar is shorter. The logo opens the menus, and the drawing's name lets yo
 
 Held upright, an iPad used to get the phone's layout. Now the panels stay closed to leave room for the drawing. They open over it from the top bar, and a tap beside them closes them. The palette becomes a strip along the bottom. A tap picks the color you draw with, and a long press picks the one behind.
 
-<figure>
+<figure class="device">
   <img class="for-light" src="/blog/0-9/tablet-upright-light.webp" width="877" height="1237" style="max-width: 440px; margin-inline: auto" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/tablet-upright-dark.webp" width="877" height="1237" style="max-width: 440px; margin-inline: auto" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
 </figure>
