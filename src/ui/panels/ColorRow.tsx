@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { alpha, fromHex, toCss, toHex, withAlpha, type Color } from '../../engine/color';
 import { clamp } from '../../engine/math';
 import { useT } from '../../i18n';
@@ -12,13 +12,11 @@ interface ColorRowProps {
   onChange: (color: Color, done?: boolean) => void;
   /** What this color is for ("Primary color · Left click"): the swatch's tooltip and label. */
   role?: string;
-  /** Extra controls on the right (visibility…). */
-  trailing?: ReactNode;
   dimmed?: boolean;
 }
 
 /** Fill row: swatch (opens the picker) + hex + opacity. */
-export function ColorRow({ slot, color, onChange, role, trailing, dimmed }: ColorRowProps) {
+export function ColorRow({ slot, color, onChange, role, dimmed }: ColorRowProps) {
   const t = useT();
   const editing = uiStore.use((s) => s.picker?.slot === slot);
   const [hex, setHex] = useState('');
@@ -70,7 +68,6 @@ export function ColorRow({ slot, color, onChange, role, trailing, dimmed }: Colo
           onChange={(v, final) => onChange(withAlpha(color, Math.round(clamp(v, 0, 100) * 2.55)), final)}
         />
       </div>
-      {trailing}
     </div>
   );
 }

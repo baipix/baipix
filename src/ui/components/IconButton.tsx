@@ -9,6 +9,8 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   shortcut?: string;
   iconSize?: number;
   pressed?: boolean;
+  /** Shows a caret after the icon. */
+  caret?: boolean;
   /** A short name under the icon, shown on a tablet, where there's no hover for the tooltip. */
   text?: string;
 }
@@ -19,6 +21,7 @@ export function IconButton({
   shortcut,
   iconSize = 16,
   pressed,
+  caret = false,
   text,
   className = 'icon-btn',
   ...rest
@@ -26,7 +29,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={className}
+      className={`${className}${caret ? ' has-caret' : ''}`}
       aria-label={label}
       aria-pressed={pressed}
       data-tip={label}
@@ -34,6 +37,7 @@ export function IconButton({
       {...rest}
     >
       <Icon name={icon} size={iconSize} />
+      {caret && <Icon name="caret" size={12} />}
       {text && <span className="icon-btn-text">{text}</span>}
     </button>
   );

@@ -109,6 +109,7 @@ body.is-resizing * {
 }
 .app.ui-hidden .panel,
 .app.ui-hidden .menubar,
+.app.ui-hidden .tablet-bar,
 .app.ui-hidden .toolbar,
 .app.ui-hidden .tool-options,
 .app.ui-hidden .coordinates,
@@ -459,6 +460,11 @@ body.is-resizing * {
   margin-top: 4px;
   font-weight: 600;
 }
+.subsection-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
 .row {
   display: flex;
   align-items: center;
@@ -526,6 +532,20 @@ body.is-resizing * {
   background: transparent;
   color: var(--text);
 }
+
+.icon-btn.has-caret {
+  width: auto;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.icon-btn.large.has-caret {
+  width: auto;
+}
+
 /* On a touch screen the icons grow with their buttons, so they read as something to tap. */
 @media (pointer: coarse) {
   .icon-btn:not(.large) > .icon,
@@ -813,19 +833,16 @@ body.is-resizing * {
 }
 
 /* ---------- Colors & palette ---------- */
+/* Two equal fields, lined up with the layer's blend mode and opacity under them. */
 .color-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
   min-height: 32px;
 }
 .color-row.is-dimmed .field {
   opacity: 0.45;
-}
-.hex-field {
-  flex: 1;
-  /* Room for the swatch and six digits, even with buttons after the opacity (the background's). */
-  min-width: 78px;
 }
 .hex-field.is-editing {
   border-color: var(--accent);
@@ -834,10 +851,6 @@ body.is-resizing * {
 .hex-field input {
   padding-right: 2px;
   padding-left: 4px;
-}
-/* Wide enough for the ◐ handle, three digits and the % sign. */
-.opacity-field {
-  flex: 0 0 72px;
 }
 .color-chip {
   position: relative;
@@ -1067,6 +1080,20 @@ body.is-resizing * {
   box-shadow: 0 0 0 1px var(--line);
   background: conic-gradient(var(--check-b) 25%, var(--check-a) 0 50%, var(--check-b) 0 75%, var(--check-a) 0)
     0 0 / 6px 6px;
+}
+/* Fixed square keeps recent file names aligned. */
+.recent-file-thumbnail {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+/* A wide or tall drawing fits in the square instead of being cut. */
+.recent-file-thumbnail .thumb {
+  max-width: 100%;
+  max-height: 100%;
 }
 .preview {
   position: relative;
@@ -1718,6 +1745,8 @@ body.is-dragging-swatch * {
   /* Above the first-launch tour's ring and bubble (66, 67): a menu opened is what's being used. */
   z-index: 68;
   min-width: 220px;
+  /* Never wider than the screen: a long name ends in "…" instead (the recent files on a phone). */
+  max-width: calc(100vw - 16px);
   /* Long menus (the palettes) scroll instead of leaving the window: what shows of it on a phone,
      where the browser's bars take part of the height (dvh). */
   max-height: calc(100vh - 16px);
@@ -1773,6 +1802,19 @@ body.is-dragging-swatch * {
 .menu-shortcut {
   margin-left: auto;
   color: var(--menu-shortcut);
+}
+.menu-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Shows the file's last modification time on the right side of the menu row. */
+.menu-updated-at {
+  flex: none;
+  margin-left: auto;
+  color: var(--menu-shortcut);
+  font-size: 0.85em;
+  white-space: nowrap;
 }
 .menu-item:hover:not(:disabled) .menu-shortcut,
 .menu-item:focus-visible .menu-shortcut {
@@ -2220,6 +2262,12 @@ body.is-dragging-swatch * {
     padding: 0 14px;
     font-weight: 600;
   }
+  /* Center the download icon inside its primary button. */
+  .mobile-bar .icon-btn.btn-primary {
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
   .mobile-name {
     flex: 1;
     min-width: 0;
@@ -2232,6 +2280,23 @@ body.is-dragging-swatch * {
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .mobile-name-menu {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  /* Truncate only the file name, keeping the caret visible. */
+  .mobile-name-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Prevent the caret from shrinking or disappearing. */
+  .mobile-name-menu > svg {
+    flex: none;
   }
   /* Renaming: the name as a field, in its place. */
   input.mobile-name.is-editing {
@@ -2824,6 +2889,95 @@ body.is-dragging-swatch * {
     display: flex;
     align-items: center;
     gap: 2px;
+  }
+}
+
+/* ---------- Tablet top bar ---------- */
+@media (min-width: 700px) and (pointer: coarse) {
+  /* It takes the menu bar's row, so the rail, the panels and the info pill start below it. */
+  .tablet-bar {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    position: relative;
+    z-index: 20;
+    margin: 8px 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+
+  .tablet-bar-file-controls,
+  .tablet-bar-workspace-controls {
+    display: flex;
+    align-items: center;
+  }
+
+  .tablet-bar-file-controls {
+    gap: 4px;
+  }
+
+  .tablet-bar-workspace-controls {
+    gap: 8px;
+  }
+
+  /* Keep the logo at its natural size. */
+  .tablet-bar > .icon-btn {
+    flex: none;
+  }
+
+  /* File name takes the remaining available space. */
+  .tablet-bar .mobile-name {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    padding-left: 4px;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tablet-bar .mobile-name-menu {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tablet-bar input.mobile-name.is-editing {
+    height: 32px;
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+    border: 1px solid var(--glow-line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    font-weight: 600;
+    outline: none;
+    user-select: text;
+  }
+
+  .tablet-bar .zoom-button {
+    flex: none;
+  }
+
+  /* Export button matches the mobile bar. */
+  .tablet-bar .btn-primary {
+    height: 36px;
+    margin: 0 4px;
+    padding: 0 14px;
+    font-weight: 600;
+    flex: none;
   }
 }
 
