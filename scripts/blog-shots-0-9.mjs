@@ -48,11 +48,12 @@ const PEN = (y, x0, x1, from, to) => `{
 
 const SHOTS = [
   // The tablet layout, held sideways: the rail, the short top bar, the options at the bottom.
-  { name: 'tablet', device: TABLET_LAND, setup: FROG },
+  { name: 'tablet', device: TABLET_LAND, setup: FROG, frame: true },
   // Held upright: the palette strip along the bottom, Properties open over the drawing.
   {
     name: 'tablet-upright',
     device: TABLET_UP,
+    frame: true,
     setup: `${FROG} await wait(300); (await import('/src/ui/viewport.ts')).viewport.fit(__ed.getState().doc); ui.uiStore.set({ sheet: 'right' });`,
   },
   // Pressure: two strokes from a light touch to a heavy one, the second with Dithering on.
@@ -147,6 +148,39 @@ const SHOTS = [
   },
 ];
 
+/**
+ * A tablet around a screenshot: a dark bezel with rounded corners, the screen's corners rounded
+ * too, and a small camera on the long top edge. The rest stays transparent. In device pixels.
+ */
+async function tablet(png) {
+  const { width: w, height: h } = await sharp(png).metadata();
+  const bezel = Math.round(Math.min(w, h) * 0.035);
+  const W = w + bezel * 2;
+  const H = h + bezel * 2;
+  const outer = Math.round(bezel * 1.9);
+  const inner = Math.round(bezel * 0.75);
+  const landscape = w > h;
+  const cam = landscape ? { x: W / 2, y: bezel / 2 } : { x: W / 2, y: bezel / 2 };
+  const mask = Buffer.from(
+    `<svg width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${inner}" fill="#fff"/></svg>`,
+  );
+  const screen = await sharp(png)
+    .composite([{ input: mask, blend: 'dest-in' }])
+    .png()
+    .toBuffer();
+  const body = Buffer.from(`<svg width="${W}" height="${H}">
+    <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="${outer}" fill="#1b1b1d" stroke="#4a4a4f" stroke-width="3"/>
+    <circle cx="${cam.x}" cy="${cam.y}" r="${Math.max(3, bezel * 0.12)}" fill="#2c2c30"/>
+  </svg>`);
+  return sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([
+      { input: body, left: 0, top: 0 },
+      { input: screen, left: bezel, top: bezel },
+    ])
+    .png()
+    .toBuffer();
+}
+
 const only = process.env.ONLY?.split(',');
 const server = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], { cwd: root, stdio: 'ignore' });
 const stop = () => server.kill();
@@ -216,6 +250,7 @@ for (const shot of SHOTS) {
         .png()
         .toBuffer();
     }
+    if (shot.frame) png = await tablet(png);
     const file = `${out}/${shot.name}-${theme}.webp`;
     await sharp(png).webp({ quality: 88 }).toFile(file);
     console.log(`Wrote ${file}`);
