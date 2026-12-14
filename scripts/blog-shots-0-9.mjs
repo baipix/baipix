@@ -23,6 +23,7 @@ const FROG = `__ed.addDocuments(ff.fileFromJson(await (await fetch('/site/src/ar
 
 const DESKTOP = { width: 1440, height: 900 };
 const TABLET_LAND = { width: 1180, height: 820, touch: true };
+const PHONE = { width: 390, height: 844, touch: true };
 const TABLET_UP = { width: 820, height: 1180, touch: true };
 
 /** The board on the screen, in CSS pixels, with a margin around it. */
@@ -241,6 +242,16 @@ const SHOTS = [
       const ms = [...document.querySelectorAll('.menu')].map((e) => e.getBoundingClientRect());
       return { x: Math.min(b.x, ...ms.map((r) => r.left)) - 8, y: Math.min(b.y, ...ms.map((r) => r.top)) - 8, right: Math.max(b.right, ...ms.map((r) => r.right)) + 16, bottom: Math.max(b.bottom, ...ms.map((r) => r.bottom)) + 16 };`,
   },
+  // A phone: the frog with the timeline open, the one toolbar at the bottom.
+  {
+    name: 'phone',
+    device: PHONE,
+    frame: 'phone',
+    setup: `${FROG}
+      ui.uiStore.set({ timeline: true });
+      await wait(400);
+      (await import('/src/ui/viewport.ts')).viewport.fit(__ed.getState().doc);`,
+  },
   // Grayscale: the frog in color, then the same with View › Grayscale on, side by side.
   {
     name: 'grayscale',
@@ -270,13 +281,13 @@ const SHOTS = [
  * A tablet around a screenshot: a dark bezel with rounded corners, the screen's corners rounded
  * too, and a small camera on the long top edge. The rest stays transparent. In device pixels.
  */
-async function tablet(png) {
+async function tablet(png, phone = false) {
   const { width: w, height: h } = await sharp(png).metadata();
-  const bezel = Math.round(Math.min(w, h) * 0.035);
+  const bezel = Math.round(Math.min(w, h) * (phone ? 0.045 : 0.035));
   const W = w + bezel * 2;
   const H = h + bezel * 2;
-  const outer = Math.round(bezel * 1.9);
-  const inner = Math.round(bezel * 0.75);
+  const outer = phone ? Math.round(w * 0.16) : Math.round(bezel * 1.9);
+  const inner = phone ? Math.round(w * 0.13) : Math.round(bezel * 0.75);
   const landscape = w > h;
   const cam = landscape ? { x: W / 2, y: bezel / 2 } : { x: W / 2, y: bezel / 2 };
   const mask = Buffer.from(
@@ -288,7 +299,7 @@ async function tablet(png) {
     .toBuffer();
   const body = Buffer.from(`<svg width="${W}" height="${H}">
     <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="${outer}" fill="#1b1b1d" stroke="#4a4a4f" stroke-width="3"/>
-    <circle cx="${cam.x}" cy="${cam.y}" r="${Math.max(3, bezel * 0.12)}" fill="#2c2c30"/>
+    ${phone ? '' : `<circle cx="${cam.x}" cy="${cam.y}" r="${Math.max(3, bezel * 0.12)}" fill="#2c2c30"/>`}
   </svg>`);
   const png2 = await sharp({
     create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
@@ -416,7 +427,24 @@ for (const shot of SHOTS) {
         .toBuffer();
     }
     if (shot.frame) {
-      const framed = await tablet(png);
+      if (shot.frame === 'phone') {
+        // Room for the status bar on top and the home bar below, in the page's own color.
+        const { data } = await sharp(png)
+          .extract({ left: 4, top: 4, width: 1, height: 1 })
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const bg = { r: data[0], g: data[1], b: data[2], alpha: 1 };
+        const meta = await sharp(png).metadata();
+        const homeBar = Buffer.from(
+          `<svg width="${meta.width}" height="68"><rect x="${meta.width / 2 - 135}" y="34" width="270" height="10" rx="5" fill="${theme === 'dark' ? '#f2f2f2' : '#111'}" opacity="0.8"/></svg>`,
+        );
+        png = await sharp(png).extend({ top: 94, bottom: 68, background: bg }).png().toBuffer();
+        png = await sharp(png)
+          .composite([{ input: homeBar, left: 0, top: meta.height + 94 }])
+          .png()
+          .toBuffer();
+      }
+      const framed = await tablet(png, shot.frame === 'phone');
       png = framed.png;
       if (shot.pen) {
         const t = await page.evaluate(`(async () => { ${shot.pen} })()`);
