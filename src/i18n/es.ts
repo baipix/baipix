@@ -662,6 +662,8 @@ export const es: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Después',
   'timeline.onionOpacity': 'Opacidad del papel cebolla',
   'timeline.onionLoop': 'Bucle: antes del primer fotograma, los últimos',
+  'timeline.onionActiveLayer': 'Solo las capas en las que se dibuja',
+  'timeline.onionTint': 'Tinte: rojo antes, azul después',
   'display.isoCell': 'Celda',
   'display.isoVertical': 'Líneas verticales',
 

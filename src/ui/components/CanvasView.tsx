@@ -5,7 +5,7 @@ import { normalizeAngle } from '../../engine/light';
 type BoardSides = { left: boolean; right: boolean; top: boolean; bottom: boolean };
 import { pack, toHex } from '../../engine/color';
 import { flatten, flattenFrame } from '../../engine/composite';
-import { frameCount, onionFrames, stillUnder } from '../../engine/frames';
+import { frameCount, onionFrames, onionGhostLayers, stillUnder } from '../../engine/frames';
 import type { Point, Rect } from '../../engine/math';
 import { pixelBounds } from '../../engine/region';
 import { SKEW_SLOPES, slopeName, type SkewAxis } from '../../engine/skew';
@@ -408,16 +408,25 @@ export function CanvasView() {
         onionKey = '';
         return [];
       }
-      const key = `${doc.id}:${revision}:${o.before}:${o.after}:${o.opacity}:${!!o.loop}`;
+      const key = `${doc.id}:${revision}:${o.before}:${o.after}:${o.opacity}:${!!o.loop}:${!!o.activeLayerOnly}:${o.tint !== false}`;
       if (key === onionKey) return onionImages;
       onionKey = key;
-      // The still layers at the bottom go under the onion skin, so they're left out of its frames.
+      // The still layers at the bottom go under the onion skin, so they're left out of its frames;
+      // with "active layer only", the ghosts carry just the layers being drawn.
       const k = stillUnder(doc);
       if (k !== underCount) {
         underCount = k;
         compositeDirty = true;
       }
-      const moving = { ...doc, layers: doc.layers.map((l, i) => (i < k ? { ...l, visible: false } : l)) };
+      const drawn = o.activeLayerOnly
+        ? new Set(onionGhostLayers(doc, editor.getState().selectedLayers).map((l) => l.id))
+        : null;
+      const moving = {
+        ...doc,
+        layers: doc.layers.map((l, i) =>
+          drawn ? (drawn.has(l.id) ? l : { ...l, visible: false }) : i < k ? { ...l, visible: false } : l,
+        ),
+      };
       onionImages = onionFrames(doc, o).map(({ frame, side, opacity }) => {
         const c = document.createElement('canvas');
         c.width = doc.width;
@@ -426,9 +435,11 @@ export function CanvasView() {
         const image = new ImageData(doc.width, doc.height);
         new Uint32Array(image.data.buffer).set(flattenFrame(moving, frame, { includeBackground: false }));
         cx.putImageData(image, 0, 0);
-        cx.globalCompositeOperation = 'source-atop';
-        cx.fillStyle = ONION_TINT[side];
-        cx.fillRect(0, 0, c.width, c.height);
+        if (o.tint !== false) {
+          cx.globalCompositeOperation = 'source-atop';
+          cx.fillStyle = ONION_TINT[side];
+          cx.fillRect(0, 0, c.width, c.height);
+        }
         return { image: c, opacity };
       });
       return onionImages;

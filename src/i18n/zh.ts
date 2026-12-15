@@ -640,6 +640,8 @@ export const zh: Record<MessageKey, string> = {
   'timeline.onionAfter': '之后',
   'timeline.onionOpacity': '洋葱皮不透明度',
   'timeline.onionLoop': '循环：第一帧前面显示的是最后几帧',
+  'timeline.onionActiveLayer': '只显示正在绘制的图层',
+  'timeline.onionTint': '着色：之前的帧显示成红色，之后的帧显示成蓝色',
   'display.isoCell': '格子',
   'display.isoVertical': '竖线',
 
