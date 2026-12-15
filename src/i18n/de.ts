@@ -268,6 +268,8 @@ export const de: Record<MessageKey, string> = {
   'layer.show': 'Einblenden',
   'layer.solo': 'Alt+Klick: nur diese',
   'layer.lock': 'Sperren',
+  'layer.guideOn': 'Hilfsebene (wird nicht exportiert)',
+  'layer.guideOff': 'Keine Hilfsebene',
   'layer.unlock': 'Entsperren',
   'preview.gap': 'Abstand {gap} px',
   'preview.reduced': 'verkleinert',

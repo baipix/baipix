@@ -34,6 +34,8 @@ export interface BaipixLayer {
   visible: boolean;
   /** Missing in older files: unlocked. */
   locked?: boolean;
+  /** Missing in older files and for normal layers: a guide layer, left out of every export. */
+  guide?: true;
   opacity: number;
   /** Missing in older files, and for normal: normal. A CSS mix-blend-mode name. */
   blendMode?: string;
@@ -185,6 +187,7 @@ export function serializeDocument(doc: PixelDoc): BaipixFile {
       name: l.name,
       visible: l.visible,
       locked: l.locked,
+      ...(l.guide && { guide: true }),
       opacity: l.opacity,
       ...(l.blendMode && l.blendMode !== 'normal' && { blendMode: l.blendMode }),
       ...(l.group && groupIndex.has(l.group) && { group: groupIndex.get(l.group) }),
@@ -323,6 +326,7 @@ export function deserializeDocument(data: unknown, inFile = false): PixelDoc {
     name: typeof l.name === 'string' && l.name ? l.name.slice(0, 120) : `Layer ${i + 1}`,
     visible: l.visible !== false,
     locked: l.locked === true,
+    ...(l.guide === true && { guide: true as const }),
     opacity: typeof l.opacity === 'number' ? clamp(l.opacity, 0, 1) : 1,
     ...(BLEND_MODES.includes(l.blendMode as BlendMode) &&
       l.blendMode !== 'normal' && { blendMode: l.blendMode as BlendMode }),

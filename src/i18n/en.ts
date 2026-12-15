@@ -275,6 +275,8 @@ export const en = {
   'layer.show': 'Show',
   'layer.solo': 'Alt+click: only this one',
   'layer.lock': 'Lock',
+  'layer.guideOn': 'Guide layer (not exported)',
+  'layer.guideOff': 'Not a guide layer',
   'layer.unlock': 'Unlock',
 
   'preview.gap': 'Gap {gap} px',

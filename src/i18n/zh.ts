@@ -272,6 +272,8 @@ export const zh: Record<MessageKey, string> = {
   'layer.show': '显示',
   'layer.solo': 'Alt+点击：仅此图层',
   'layer.lock': '锁定',
+  'layer.guideOn': '参考层（不导出）',
+  'layer.guideOff': '取消参考层',
   'layer.unlock': '解锁',
 
   'preview.gap': '间距 {gap} px',
