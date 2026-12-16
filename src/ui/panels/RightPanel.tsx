@@ -857,7 +857,9 @@ export function ExportOptions() {
             format === 'frames' ||
             everyBoard
               ? 'zip'
-              : format}
+              : format === 'lottie'
+                ? 'json'
+                : format}
           </span>
         </label>
       </Row>
@@ -868,6 +870,7 @@ export function ExportOptions() {
           options={[
             { value: 'png', label: 'PNG' },
             { value: 'gif', label: 'GIF' },
+            { value: 'lottie', label: 'Lottie' },
             { value: 'sequence', label: t('export.sequence') },
             { value: 'svg', label: 'SVG' },
             { value: 'aseprite', label: 'Aseprite' },
