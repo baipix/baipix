@@ -1,19 +1,46 @@
 import type { Editor } from '../engine/editor';
 import { t } from '../i18n';
+import { decodeSharePayload, extractSharePayload } from '../io/shareLink';
 import { FILE_EXTENSION, fileFromJson } from '../storage/fileFormat';
 import { toast } from './uiStore';
 
+async function openSharedFromHash(editor: Editor): Promise<boolean> {
+  const payload = extractSharePayload(location.hash);
+
+  if (!payload) {
+    return false;
+  }
+
+  // Take the payload out of the address right away, so a reload doesn't open it a second time.
+  history.replaceState(history.state, '', `${location.pathname}${location.search}`);
+
+  try {
+    const text = await decodeSharePayload(payload);
+    const docs = fileFromJson(text);
+
+    editor.addDocuments(docs);
+
+    const firstDocument = docs[0];
+    const boardFileName = firstDocument.board?.fileName;
+    const documentName = boardFileName ?? firstDocument.name;
+    toast(t('toast.opened', { name: documentName }));
+
+    return true;
+  } catch {
+    toast(t('toast.shareInvalid'));
+    return false;
+  }
+}
+
 /**
- * `?open=/path/to/drawing.baipix` opens that file once the workspace is loaded, as File › Open
- * would: the site's guides and gallery link to the editor with their example ready. Only a .baipix
- * file from this same site is opened, never one from elsewhere. The parameter is taken out of the
- * address right away, so a reload doesn't open the file a second time.
- * Returns whether a file was opened.
+ * `?open=/path/to/drawing.baipix` or `#share=<payload>` opens that drawing once the workspace is
+ * loaded, as File › Open would. The parameter or hash is taken out of the address right away, so
+ * a reload doesn't open the file a second time. Returns whether a file was opened.
  */
 export async function openFromUrl(editor: Editor): Promise<boolean> {
   const params = new URLSearchParams(location.search);
   const path = params.get('open');
-  if (!path) return false;
+  if (!path) return openSharedFromHash(editor);
   params.delete('open');
   const rest = params.toString();
   history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);

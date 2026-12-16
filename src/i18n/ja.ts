@@ -250,6 +250,7 @@ export const ja: Record<MessageKey, string> = {
   'file.actions': 'ファイルの操作',
   'file.duplicate': '複製',
   'file.download': '.baipixでダウンロード',
+  'file.shareLink': 'リンクを共有',
   'file.rename': '名前を変更',
 
   'group.create': '選択をグループ化',
@@ -873,6 +874,12 @@ export const ja: Record<MessageKey, string> = {
     'このファイルには{count}フレームあります。Baipixの上限は{max}フレームです。Asepriteでフレームを削除してください。',
   'toast.asepriteCelTooLarge': 'Asepriteのcelがインポート可能な最大面積{max}ピクセルを超えています。',
   'toast.notBaipix': '有効な.baipixファイルではありません。',
+  'toast.shareCopied': '共有リンクをクリップボードにコピーしました。',
+  'toast.shareTooLarge':
+    'この作品はリンクにするには大きすぎます。代わりに .baipix ファイルとしてダウンロードしてください。',
+  'toast.shareTooLargeAction': '.baipixをダウンロード',
+  'toast.shareClipboardFailed': 'リンクをクリップボードにコピーできませんでした。',
+  'toast.shareInvalid': 'この共有リンクは無効または破損しています。',
   'toast.notImage': 'このファイルは画像ではありません。PNG、GIF、JPEG、WebPのいずれかを使ってください。',
   'toast.unreadableImage': 'この画像を読み込めません。',
   'toast.imageAsLayer': '画像を新しいレイヤーに追加しました。',

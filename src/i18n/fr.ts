@@ -250,6 +250,7 @@ export const fr: Record<MessageKey, string> = {
   'file.actions': 'Actions du fichier',
   'file.duplicate': 'Dupliquer',
   'file.download': 'Télécharger en .baipix',
+  'file.shareLink': 'Partager le lien',
   'file.rename': 'Renommer',
 
   'group.create': 'Grouper la sélection',
@@ -884,6 +885,12 @@ export const fr: Record<MessageKey, string> = {
     'Ce fichier a {count} images, Baipix va jusqu’à {max}. Supprime des images dans Aseprite.',
   'toast.asepriteCelTooLarge': 'Le cel Aseprite dépasse la limite d’importation de {max} pixels.',
   'toast.notBaipix': "Ce n'est pas un fichier .baipix valide.",
+  'toast.shareCopied': 'Lien de partage copié dans le presse-papiers.',
+  'toast.shareTooLarge':
+    'Ce dessin est trop volumineux pour un lien. Téléchargez-le plutôt en fichier .baipix.',
+  'toast.shareTooLargeAction': 'Télécharger .baipix',
+  'toast.shareClipboardFailed': 'Impossible de copier le lien dans le presse-papiers.',
+  'toast.shareInvalid': 'Ce lien de partage est invalide ou corrompu.',
   'toast.notImage': "Ce fichier n'est pas une image. Utilise un PNG, GIF, JPEG ou WebP.",
   'toast.unreadableImage': 'Impossible de lire cette image.',
   'toast.imageAsLayer': 'Image ajoutée sur un nouveau calque.',
