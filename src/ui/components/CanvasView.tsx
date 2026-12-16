@@ -734,11 +734,16 @@ export function CanvasView() {
       const y = l.y * viewport.dpr;
       return (
         boards.find((b) => {
-          const r = labelRect(ctx, b.name, {
-            ...cam,
-            originX: cam.originX + (b.x - at.x) * cam.scale,
-            originY: cam.originY + (b.y - at.y) * cam.scale,
-          });
+          const r = labelRect(
+            ctx,
+            b.name,
+            {
+              ...cam,
+              originX: cam.originX + (b.x - at.x) * cam.scale,
+              originY: cam.originY + (b.y - at.y) * cam.scale,
+            },
+            b.width * cam.scale,
+          );
           return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
         }) ?? null
       );
@@ -747,7 +752,9 @@ export function CanvasView() {
     const onLabel = (l: { x: number; y: number }) => {
       // Free layers have no name shown above them.
       if (!isBoard(editor.getState().doc)) return false;
-      const r = labelRect(ctx, editor.getState().doc.name, camera());
+      const { doc } = editor.getState();
+      const cam = camera();
+      const r = labelRect(ctx, doc.name, cam, doc.width * cam.scale);
       const x = l.x * viewport.dpr;
       const y = l.y * viewport.dpr;
       return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
