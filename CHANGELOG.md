@@ -48,6 +48,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- Zoomed out, the names of boards side by side no longer run into each other: each is cut to its board's width with "…". ([#999](https://github.com/baipix/baipix/pull/999))
 - In Simplified Chinese, the notice that tells which language Baipix opened in said English. ([#991](https://github.com/baipix/baipix/pull/991))
 - The Background row in Properties no longer pushes its minus out of sight and makes the panel scroll sideways on a tablet: the eye and the minus sit by its name, where the + is when there's no background, and the color and opacity are two fields of the same width, lined up with the layer's below. ([#989](https://github.com/baipix/baipix/pull/989))
 - On a tablet, the Preview window follows the finger when you drag it by its title or its corner, or look around in it when zoomed in. The browser used to take the gesture to scroll the page and stop it halfway. ([#982](https://github.com/baipix/baipix/pull/982))
