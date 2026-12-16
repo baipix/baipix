@@ -90,6 +90,8 @@ export interface ToolOptions {
   natureStamp: NatureStampId;
   /** Stamp tool: density as a percentage of the default spacing (100: normal). */
   natureStampDensity: number;
+  /** Stamp tool: remap stamp shades to the current palette. */
+  stampPaletteColors: boolean;
   /** Custom brush: paint with its own colors (true) or as a stencil in the current color. */
   brushOwnColors: boolean;
   /** Liquify: push pixels along, or expand or shrink them around the brush's center. */
@@ -182,6 +184,7 @@ export const DEFAULT_TOOL_OPTIONS: ToolOptions = {
   customBrush: null,
   natureStamp: 'grassTufts',
   natureStampDensity: 100,
+  stampPaletteColors: true,
   brushOwnColors: true,
   liquifyMode: 'push',
   liquifySize: 12,
