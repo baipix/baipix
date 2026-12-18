@@ -10,8 +10,9 @@ import { zh } from './zh';
 import { ko } from './ko';
 import { pt } from './pt';
 import { de } from './de';
+import { fa } from './fa';
 
-export type Locale = 'en' | 'fr' | 'uk' | 'es' | 'ja' | 'it' | 'zh' | 'ko' | 'pt' | 'de';
+export type Locale = 'en' | 'fr' | 'uk' | 'es' | 'ja' | 'it' | 'zh' | 'ko' | 'pt' | 'de' | 'fa';
 export type { MessageKey };
 
 const dictionaries: Record<Locale, Record<MessageKey, string>> = {
@@ -25,6 +26,7 @@ const dictionaries: Record<Locale, Record<MessageKey, string>> = {
   ko,
   pt,
   de,
+  fa,
 };
 
 export const LOCALES: { id: Locale; label: string }[] = [
@@ -38,6 +40,7 @@ export const LOCALES: { id: Locale; label: string }[] = [
   { id: 'ko', label: '한국어' },
   { id: 'pt', label: 'Português (Brasil)' },
   { id: 'de', label: 'Deutsch' },
+  { id: 'fa', label: 'فارسی' },
 ];
 
 // Initialized to English until workspace restoration applies the saved or detected locale.
