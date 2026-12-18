@@ -418,6 +418,7 @@ function readBoard(b: unknown): { board: BoardPlace } | null {
       fileName: v.fileName.slice(0, 120),
       x: at(v.x),
       y: at(v.y),
+      ...(v.locked === true && { locked: true }),
       ...(v.empty === true && { empty: true }),
       ...(v.free === true && { free: true }),
     },
@@ -505,6 +506,7 @@ export function fileFromJson(text: string): PixelDoc[] {
       fileName: fileName.slice(0, 120),
       x: doc.board?.x ?? 0,
       y: doc.board?.y ?? 0,
+      ...(doc.board?.locked && { locked: true }),
       ...(doc.board?.empty && { empty: true }),
       ...(doc.board?.free && { free: true }),
     };

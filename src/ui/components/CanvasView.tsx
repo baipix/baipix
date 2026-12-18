@@ -481,6 +481,7 @@ export function CanvasView() {
           height: b.height,
           image: boardImage(docs.find((d) => d.id === b.id)!),
           label: b.name,
+          locked: b.locked,
         }));
     };
     /** The file's layers outside its boards when they aren't the active ones, relative to the active board. */
@@ -513,7 +514,8 @@ export function CanvasView() {
       const labelRows = Math.ceil(((LABEL.size + LABEL.gap + 4) * viewport.dpr) / viewport.scale);
       return (
         otherBoards().find(
-          (b) => p.x >= b.x && p.x < b.x + b.width && p.y >= b.y - labelRows && p.y < b.y + b.height,
+          (b) =>
+            !b.locked && p.x >= b.x && p.x < b.x + b.width && p.y >= b.y - labelRows && p.y < b.y + b.height,
         ) ?? null
       );
     };
@@ -700,7 +702,7 @@ export function CanvasView() {
      */
     const boardSidesAt = (l: { x: number; y: number }): BoardSides | null => {
       const { selectedBoards, doc } = editor.getState();
-      if (selectedBoards.length !== 1 || selectedBoards[0] !== doc.id) return null;
+      if (selectedBoards.length !== 1 || selectedBoards[0] !== doc.id || doc.board?.locked) return null;
       const cam = camera();
       const [x, y] = [l.x * viewport.dpr, l.y * viewport.dpr];
       const [x0, y0] = [cam.originX, cam.originY];
@@ -743,6 +745,7 @@ export function CanvasView() {
               originY: cam.originY + (b.y - at.y) * cam.scale,
             },
             b.width * cam.scale,
+            b.locked,
           );
           return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
         }) ?? null
@@ -754,7 +757,7 @@ export function CanvasView() {
       if (!isBoard(editor.getState().doc)) return false;
       const { doc } = editor.getState();
       const cam = camera();
-      const r = labelRect(ctx, doc.name, cam, doc.width * cam.scale);
+      const r = labelRect(ctx, doc.name, cam, doc.width * cam.scale, !!doc.board?.locked);
       const x = l.x * viewport.dpr;
       const y = l.y * viewport.dpr;
       return x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h;
@@ -1252,7 +1255,7 @@ export function CanvasView() {
         cancelPendingTouchGesture(e);
         return;
       }
-      if (e.button === 0 && onSun(l)) {
+      if (e.button === 0 && !editor.getState().doc.board?.locked && onSun(l)) {
         sunDrag = true;
         cancelPendingTouchGesture(e);
         return;
@@ -1271,7 +1274,7 @@ export function CanvasView() {
       // the file's only board.
       if (e.button === 0) {
         const named = boardLabelAt(l);
-        if (named) {
+        if (named && !named.locked) {
           boardDrag = {
             id: named.id,
             start: filePoint(l),
@@ -1284,7 +1287,7 @@ export function CanvasView() {
         }
       }
       // The frame name is renamed by double-click, so clicking it never draws.
-      if (onLabel(l)) {
+      if (onLabel(l) && !editor.getState().doc.board?.locked) {
         cancelPendingTouchGesture(e);
         return;
       }
@@ -1292,12 +1295,27 @@ export function CanvasView() {
       // Another board of the file: a click makes it the active one, and draws nothing.
       const { doc } = editor.getState();
       const outside = p.x < 0 || p.y < 0 || p.x >= doc.width || p.y >= doc.height;
-      const board = outside && e.button === 0 ? boardAt(p) : null;
+      const board = (outside || doc.board?.locked) && e.button === 0 ? boardAt(p) : null;
+      if (
+        !board &&
+        (outside || !!doc.board?.locked) &&
+        st.boards.some(
+          (b) =>
+            b.locked &&
+            p.x + (doc.board?.x ?? 0) >= b.x &&
+            p.x + (doc.board?.x ?? 0) < b.x + b.width &&
+            p.y + (doc.board?.y ?? 0) >=
+              b.y - Math.ceil(((LABEL.size + LABEL.gap + 4) * viewport.dpr) / viewport.scale) &&
+            p.y + (doc.board?.y ?? 0) < b.y + b.height,
+        )
+      )
+        return;
       // The board tool: a board, the active one or another, is dragged by its body too (a click
       // selects it, Alt-drag copies it); beside every board, a drag draws a new one, corner to corner.
       if (st.tool === 'board' && e.button === 0) {
         const at = activePlace();
         const target = board ?? (!outside ? st.boards.find((b) => b.id === st.doc.id) : null);
+        if (target?.locked) return;
         if (target)
           boardDrag = {
             id: target.id,
@@ -1825,7 +1843,7 @@ export function CanvasView() {
       const l = local(e);
       const axis = axisAt(l);
       if (axis) editor.setMirrorAxis(axis, null);
-      else if (onLabel(l)) setRenaming(true);
+      else if (onLabel(l) && !editor.getState().doc.board?.locked) setRenaming(true);
       else if (editor.getState().tool === 'move') editor.enterAt(viewport.toPixel(l.x, l.y));
     };
     wrap.addEventListener('pointerdown', closeSheets, true);
