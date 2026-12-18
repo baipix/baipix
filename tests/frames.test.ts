@@ -9,6 +9,7 @@ import {
   isStill,
   normalizeFrames,
   onionFrames,
+  onionGhostLayers,
   scaleDurations,
   showFrame,
   stillUnder,
@@ -421,6 +422,32 @@ describe('onion skin', () => {
     expect(isStill(d, d.layers[0])).toBe(false);
     expect(isStill(d, d.layers[1])).toBe(true);
     expect(stillUnder(d)).toBe(0);
+  });
+
+  it('ghosts the moving layers, leaving the still scenery at the bottom under them', () => {
+    const e = editor();
+    dot(e, 0, 0); // A sky on the bottom layer, the same on every frame.
+    e.addLayer();
+    e.addLayer();
+    e.addFrame();
+    dot(e, 2, 2); // On the top layer, on the new frame only: it moves.
+    const d = doc(e);
+    expect(onionGhostLayers(d).map((l) => l.id)).toEqual([d.layers[2].id]);
+  });
+
+  it('ghosts just the layers being drawn when asked, still scenery included', () => {
+    const e = editor();
+    dot(e, 0, 0); // A sky on the bottom layer, the same on every frame.
+    e.addLayer();
+    e.addLayer();
+    e.addFrame();
+    dot(e, 2, 2);
+    const d = doc(e);
+    // Drawing on the sky: it ghosts even though it is still scenery, in the stack's order.
+    expect(onionGhostLayers(d, [d.layers[2].id, d.layers[0].id]).map((l) => l.id)).toEqual([
+      d.layers[0].id,
+      d.layers[2].id,
+    ]);
   });
 
   it('merges another frame without showing it', () => {

@@ -176,7 +176,9 @@ export function ExportPreview() {
           ? new Uint32Array(previewWidth * previewHeight)
           : flatten(
               doc,
-              onlyLayer ? { onlyLayer: doc.layers[doc.activeLayer] } : { includeBackground: withBackground },
+              onlyLayer
+                ? { onlyLayer: doc.layers[doc.activeLayer] }
+                : { includeBackground: withBackground, skipGuides: true },
             ));
 
       const step = (geometry.pixelSize + geometry.gap) * f;

@@ -388,6 +388,18 @@ export function Timeline() {
               pressed={!!onion.loop}
               onClick={() => setOnion({ loop: !onion.loop })}
             />
+            <IconButton
+              icon="layers"
+              label={t('timeline.onionActiveLayer')}
+              pressed={!!onion.activeLayerOnly}
+              onClick={() => setOnion({ activeLayerOnly: !onion.activeLayerOnly })}
+            />
+            <IconButton
+              icon="tint"
+              label={t('timeline.onionTint')}
+              pressed={onion.tint !== false}
+              onClick={() => setOnion({ tint: onion.tint === false })}
+            />
           </div>
         )}
         <span className="timeline-spacer" />

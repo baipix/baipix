@@ -276,6 +276,8 @@ export const uk: Record<MessageKey, string> = {
   'layer.show': 'Показати',
   'layer.solo': 'Alt+клацання: лише цей шар',
   'layer.lock': 'Заблокувати',
+  'layer.guideOn': 'Шар-орієнтир (не експортується)',
+  'layer.guideOff': 'Не шар-орієнтир',
   'layer.unlock': 'Розблокувати',
 
   'preview.gap': 'Проміжок {gap} px',
@@ -659,6 +661,8 @@ export const uk: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Після',
   'timeline.onionOpacity': 'Непрозорість кальки',
   'timeline.onionLoop': 'Цикл: перед першим кадром — останні',
+  'timeline.onionActiveLayer': 'Лише шари, на яких малюється',
+  'timeline.onionTint': 'Тонування: попередні кадри червоним, наступні синім',
   'display.isoCell': 'Комірка',
   'display.isoVertical': 'Вертикальні лінії',
 

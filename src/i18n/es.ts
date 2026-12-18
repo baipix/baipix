@@ -276,6 +276,8 @@ export const es: Record<MessageKey, string> = {
   'layer.show': 'Mostrar',
   'layer.solo': 'Alt+clic: mostrar solo esta capa',
   'layer.lock': 'Bloquear',
+  'layer.guideOn': 'Capa guía (no se exporta)',
+  'layer.guideOff': 'No es capa guía',
   'layer.unlock': 'Desbloquear',
 
   'preview.gap': 'Espacio entre píxeles: {gap} px',
@@ -662,6 +664,8 @@ export const es: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Después',
   'timeline.onionOpacity': 'Opacidad del papel cebolla',
   'timeline.onionLoop': 'Bucle: antes del primer fotograma, los últimos',
+  'timeline.onionActiveLayer': 'Solo las capas en las que se dibuja',
+  'timeline.onionTint': 'Tinte: rojo antes, azul después',
   'display.isoCell': 'Celda',
   'display.isoVertical': 'Líneas verticales',
 

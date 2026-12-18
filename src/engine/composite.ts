@@ -96,6 +96,11 @@ export interface FlattenOptions {
   includeBackground?: boolean;
   /** Only render this layer (ignores visibility and opacity). */
   onlyLayer?: Layer;
+  /**
+   * Leave guide layers out (every export does; the editor render keeps them, see #940). A guide
+   * layer still composites when asked for by name through `onlyLayer`.
+   */
+  skipGuides?: boolean;
 }
 
 /** Frame `f` of the board merged, as `flatten` merges the frame shown. */
@@ -106,7 +111,7 @@ export function flattenFrame(doc: PixelDoc, f: number, options: FlattenOptions =
 
 /** Merges the document's layers into a single pixel buffer. Pure: never touches the document. */
 export function flatten(doc: PixelDoc, options: FlattenOptions = {}): Uint32Array {
-  const { includeBackground = true, onlyLayer } = options;
+  const { includeBackground = true, onlyLayer, skipGuides } = options;
   const out = new Uint32Array(doc.width * doc.height);
   if (onlyLayer) {
     out.set(withEffects(onlyLayer.pixels, doc.width, doc.height, onlyLayer.effects));
@@ -114,7 +119,7 @@ export function flatten(doc: PixelDoc, options: FlattenOptions = {}): Uint32Arra
   }
   const background = includeBackground && hasBackground(doc);
   if (background) out.fill(doc.background);
-  composeNodes(layerTree(doc), out, 1, !background, doc.width, doc.height);
+  composeNodes(layerTree(doc), out, 1, !background, doc.width, doc.height, skipGuides);
   return out;
 }
 
@@ -130,10 +135,12 @@ function composeNodes(
   empty: boolean,
   width: number,
   height: number,
+  skipGuides?: boolean,
 ): boolean {
   for (const node of nodes) {
     if (node.kind === 'layer') {
       const layer = node.layer;
+      if (skipGuides && layer.guide) continue;
       const k = layer.opacity * opacity;
       if (!layer.visible || k <= 0) continue;
       const mode = layer.blendMode ?? 'normal';
@@ -147,11 +154,11 @@ function composeNodes(
     const group = node.group;
     if (!group.visible || group.opacity <= 0) continue;
     if (!group.blendMode && group.opacity === 1) {
-      empty = composeNodes(node.children, out, opacity, empty, width, height);
+      empty = composeNodes(node.children, out, opacity, empty, width, height, skipGuides);
       continue;
     }
     const own = new Uint32Array(out.length);
-    if (!composeNodes(node.children, own, 1, true, width, height)) {
+    if (!composeNodes(node.children, own, 1, true, width, height, skipGuides)) {
       layDown(own, out, group.blendMode ?? 'normal', group.opacity * opacity);
       empty = false;
     }

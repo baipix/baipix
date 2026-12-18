@@ -276,6 +276,8 @@ export const it: Record<MessageKey, string> = {
   'layer.show': 'Mostra',
   'layer.solo': 'Alt+clic: solo questo',
   'layer.lock': 'Blocca',
+  'layer.guideOn': 'Livello guida (non esportato)',
+  'layer.guideOff': 'Non un livello guida',
   'layer.unlock': 'Sblocca',
 
   'preview.gap': 'Spaziatura {gap} px',
@@ -658,6 +660,8 @@ export const it: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Dopo',
   'timeline.onionOpacity': 'Opacità della carta cipolla',
   'timeline.onionLoop': 'Loop: prima del primo fotogramma, gli ultimi',
+  'timeline.onionActiveLayer': 'Solo i livelli su cui si sta disegnando',
+  'timeline.onionTint': 'Tinta: rosso prima, blu dopo',
   'display.isoCell': 'Cella',
   'display.isoVertical': 'Linee verticali',
 
