@@ -277,6 +277,8 @@ export const fa: Record<MessageKey, string> = {
   'layer.show': 'نمایش',
   'layer.solo': 'Alt+کلیک: فقط همین',
   'layer.lock': 'قفل',
+  'layer.guideOn': 'لایهٔ راهنما (در خروجی نمی‌آید)',
+  'layer.guideOff': 'لایهٔ راهنما نباشد',
   'layer.unlock': 'باز کردن قفل',
 
   'preview.gap': 'فاصله {gap} پیکسل',
@@ -657,6 +659,8 @@ export const fa: Record<MessageKey, string> = {
   'timeline.onionAfter': 'بعد',
   'timeline.onionOpacity': 'شفافیت پوست پیازی',
   'timeline.onionLoop': 'حلقه: قبل از اولین فریم، آخرین‌ها',
+  'timeline.onionActiveLayer': 'فقط لایهٔ فعال: نمایش سایه‌ی لایه‌های در حال ترسیم',
+  'timeline.onionTint': 'رنگ‌آمیزی: قبل قرمز، بعد آبی',
   'display.isoCell': 'خانه',
   'display.isoVertical': 'خط‌های عمودی',
 
