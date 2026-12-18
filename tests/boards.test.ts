@@ -19,6 +19,41 @@ function twoBoards() {
 }
 
 describe('boards', () => {
+  it('locks a board without changing its layers, blocks edits, and saves the lock', () => {
+    const e = twoBoards();
+    const [first, second] = e.getState().boards;
+    e.setBoardLocked(second.id, true);
+    expect(e.getState().boards[1].locked).toBe(true);
+    const before = e.getState().doc.layers[0];
+    const pixels = before.pixels.slice();
+    e.moveBoard(second.id, 40, 8);
+    e.resizeBoardTo({ x: 24, y: 0, w: 12, h: 12 });
+    e.renameLayer(0, 'Changed');
+    expect(e.beginStroke({ x: 1, y: 1 }, false, { shift: false })).toBe(false);
+    expect(e.getState().boards[1]).toMatchObject({ x: 24, y: 0, width: 8, height: 8 });
+    expect(e.getState().doc.layers[0].name).toBe(before.name);
+    expect(e.getState().doc.layers[0].pixels).toEqual(pixels);
+    expect(e.getState().doc.layers[0].locked).toBe(false);
+    expect(e.moveLayerToBoard(before.id, first.id)).toBe(false);
+    expect(e.deleteBoard(second.id)).toBe(false);
+    e.switchBoard(first.id);
+    expect(e.moveLayerToBoard(e.getState().doc.layers[0].id, second.id)).toBe(false);
+    e.switchBoard(second.id);
+    const saved = fileFromJson(fileToJson(e.fileBoards()));
+    expect(saved[1].board?.locked).toBe(true);
+    expect(saved[0].board?.locked).toBeFalsy();
+    e.setBoardLocked(second.id, false);
+    e.moveBoard(second.id, 40, 8);
+    expect(e.getState().boards[1].x).toBe(40);
+  });
+
+  it('keeps a single board locked through the plain file format', () => {
+    const e = new Editor();
+    const id = e.getState().doc.id;
+    e.setBoardLocked(id, true);
+    expect(fileFromJson(fileToJson(e.fileBoards()))[0].board?.locked).toBe(true);
+  });
+
   it('makes a file of its own a file of boards, opened on the new one', () => {
     const e = twoBoards();
     const s = e.getState();

@@ -5,7 +5,6 @@ import {
   groupChain,
   groupDepth,
   groupLayers,
-  isLocked,
   isShown,
   layerTree,
   type LayerItem,
@@ -199,6 +198,7 @@ function LayersSection() {
   };
 
   const startDrag = (e: React.PointerEvent, row: LayerRow) => {
+    if (doc.board?.locked) return;
     if (e.button !== 0 || (e.target as HTMLElement).closest('button, input')) return;
     const y0 = e.clientY;
     let started = false;
@@ -364,7 +364,7 @@ function LayersSection() {
                 row.index === doc.activeLayer && !referenceSelected && !selectedGroup ? ' is-active' : ''
               }${(multi || selectedGroup) && selected.includes(row.layer.id) ? ' is-selected' : ''}${
                 isShown(doc, row.layer) ? '' : ' is-hidden'
-              }${isLocked(doc, row.layer) ? ' is-locked' : ''}${isDragged(row) ? ' is-dragging' : ''}${dropClass(k)}`}
+              }${row.layer.locked || groupChain(doc, row.layer.group).some((g) => g.locked) ? ' is-locked' : ''}${isDragged(row) ? ' is-dragging' : ''}${dropClass(k)}`}
               style={{ '--depth': row.depth } as CSSProperties}
               onPointerDown={(e) => startDrag(e, row)}
               onContextMenu={(e) => openLayerMenu(e, row.index)}
@@ -506,6 +506,7 @@ function LayersSection() {
               <IconButton
                 icon="image"
                 label={t('reference.add')}
+                disabled={!!doc.board?.locked}
                 onClick={() => void actions.addReference()}
               />
             )}
@@ -513,17 +514,21 @@ function LayersSection() {
               icon="component"
               label={t('component.create')}
               shortcut="Ctrl+Alt+K"
-              disabled={!canMakeComponent}
+              disabled={!canMakeComponent || !!doc.board?.locked}
               onClick={() => editor.createComponent()}
             />
-            <IconButton icon="plus" label={t('layer.new')} onClick={() => editor.addLayer()} />
+            <IconButton
+              icon="plus"
+              label={t('layer.new')}
+              disabled={!!doc.board?.locked}
+              onClick={() => editor.addLayer()}
+            />
           </>
         )
       }
     >
-      {/* A file of several boards (or with layers outside them): the layers outside the boards at the
-          top level, then each board's row, the active one open with its layers under it. */}
-      {boards.length > 1 || free ? (
+      {/* The layers outside the boards sit above the board rows; the active board opens its layers. */}
+      {boards.length > 0 || free ? (
         <>
           {free &&
             (free === doc
@@ -558,8 +563,18 @@ function LayersSection() {
                 role="button"
                 tabIndex={0}
                 className={`item group-item board-item${selectedBoards.includes(b.id) ? ' is-active' : ''}${
-                  b.id === doc.id ? ' is-open' : ''
-                }`}
+                  b.locked ? ' is-locked' : ''
+                }${b.id === doc.id ? ' is-open' : ''}`}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  openMenu(e.currentTarget, [
+                    {
+                      label: t(b.locked ? 'layer.unlock' : 'layer.lock'),
+                      icon: b.locked ? 'unlock' : 'lock',
+                      onSelect: () => editor.setBoardLocked(b.id, !b.locked),
+                    },
+                  ]);
+                }}
                 onClick={(e) => editor.selectBoards([b.id], e.shiftKey)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !(e.target as HTMLElement).closest('input'))
@@ -581,6 +596,18 @@ function LayersSection() {
                   <Icon name="board" size={16} />
                 </span>
                 <EditableName value={b.name} onRename={(v) => editor.renameBoard(b.id, v)} />
+                <span className="item-actions">
+                  <IconButton
+                    icon={b.locked ? 'lock' : 'unlock'}
+                    className="icon-btn item-action item-lock"
+                    label={t(b.locked ? 'layer.unlock' : 'layer.lock')}
+                    pressed={b.locked}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      editor.setBoardLocked(b.id, !b.locked);
+                    }}
+                  />
+                </span>
               </div>
               {b.id === doc.id && !folded && <div className="board-layers">{list}</div>}
             </div>

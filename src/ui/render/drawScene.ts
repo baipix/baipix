@@ -159,6 +159,7 @@ export interface SceneBoard {
   /** Its flattened image, background included. */
   image: CanvasImageSource;
   label: string;
+  locked: boolean;
 }
 
 /** Pixels shown across the loupe (odd, so the picked pixel is in the middle), and their size. */
@@ -184,6 +185,32 @@ const FONT = '"Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe 
 /** Frame name above the canvas, in CSS pixels. Shared with the inline rename field. */
 export const LABEL = { size: 11, gap: 6 };
 const labelFont = (dpr: number) => `500 ${Math.round(LABEL.size * dpr)}px ${FONT}`;
+
+/** A small padlock after a locked board's name. Coordinates are device pixels. */
+function drawBoardName(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  dpr: number,
+  locked: boolean,
+): void {
+  const iconWidth = locked ? 13 * dpr : 0;
+  const name = fitLabel(ctx, label, Math.max(0, maxWidth - iconWidth));
+  ctx.fillText(name, x, y);
+  if (!locked) return;
+  const left = x + ctx.measureText(name).width + 4 * dpr;
+  const top = y - 10 * dpr;
+  ctx.save();
+  ctx.lineWidth = Math.max(1, dpr);
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.beginPath();
+  ctx.arc(left + 4 * dpr, top + 3 * dpr, 2.5 * dpr, Math.PI, 0);
+  ctx.stroke();
+  ctx.fillRect(left, top + 3 * dpr, 8 * dpr, 7 * dpr);
+  ctx.restore();
+}
 
 /**
  * Strokes the current path dark on a white halo, so a brush outline shows on any color: black
@@ -273,11 +300,13 @@ export function labelRect(
   label: string,
   camera: Camera,
   maxWidth = Infinity,
+  locked = false,
 ): Rect {
   const { dpr, originX: X, originY: Y } = camera;
   ctx.save();
   ctx.font = labelFont(dpr);
-  const w = ctx.measureText(fitLabel(ctx, label, maxWidth)).width;
+  const iconWidth = locked ? 13 * dpr : 0;
+  const w = ctx.measureText(fitLabel(ctx, label, Math.max(0, maxWidth - iconWidth))).width + iconWidth;
   ctx.restore();
   const pad = Math.round(4 * dpr);
   const h = Math.round((LABEL.size + LABEL.gap) * dpr);
@@ -369,7 +398,7 @@ export function drawScene(
     ctx.font = labelFont(dpr);
     ctx.fillStyle = theme.muted;
     ctx.textBaseline = 'bottom';
-    ctx.fillText(fitLabel(ctx, b.label, b.width * s), bx, by - Math.round(LABEL.gap * dpr));
+    drawBoardName(ctx, b.label, bx, by - Math.round(LABEL.gap * dpr), b.width * s, dpr, b.locked);
   }
   // Boards selected as boards: a blue frame like a layer's, handles on a single one.
   const picked = scene.selectedBoards ?? [];
@@ -380,7 +409,7 @@ export function drawScene(
     ctx.strokeStyle = theme.highlight;
     ctx.lineWidth = lw * 2;
     ctx.strokeRect(bx - lw, by - lw, bw + lw * 2, bh + lw * 2);
-    if (picked.length !== 1) continue;
+    if (picked.length !== 1 || doc.board?.locked) continue;
     const k = Math.round(7 * dpr);
     ctx.fillStyle = theme.handle;
     ctx.strokeStyle = theme.highlight;
@@ -501,7 +530,7 @@ export function drawScene(
   ctx.fillStyle = theme.muted;
   ctx.textBaseline = 'bottom';
   if (!free) {
-    ctx.fillText(fitLabel(ctx, scene.label, cw), X, Y - Math.round(LABEL.gap * dpr));
+    drawBoardName(ctx, scene.label, X, Y - Math.round(LABEL.gap * dpr), cw, dpr, !!doc.board?.locked);
   }
 
   // Pixel grid (every pixel) and major grid (every 8 pixels, drawn twice to stand out). Each line
