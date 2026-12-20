@@ -400,6 +400,7 @@ export const fa: Record<MessageKey, string> = {
   'stamp.grayStones': 'سنگ‌های خاکستری',
   'stamp.darkPebbles': 'ریزه‌سنگ‌های تیره',
   'stamp.grassyRocks': 'سنگ‌ها در چمن',
+  'stamp.paletteColors': 'رنگ‌های پالت',
   'stamp.densityHint': 'چگالی بالاتر مهرها را به هم نزدیک‌تر می‌کند.',
   'options.stabilizer': 'لرزش‌گیر',
   'options.stabilizerHint':

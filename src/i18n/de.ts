@@ -388,6 +388,7 @@ export const de: Record<MessageKey, string> = {
   'stamp.grayStones': 'Graue Steine',
   'stamp.darkPebbles': 'Dunkle Kieselsteine',
   'stamp.grassyRocks': 'Felsen im Gras',
+  'stamp.paletteColors': 'Palettenfarben',
   'stamp.densityHint': 'Höhere Dichte setzt die Stempel näher zusammen.',
   'options.stabilizer': 'Stabilisator',
   'options.stabilizerHint':
