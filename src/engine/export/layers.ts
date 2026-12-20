@@ -3,9 +3,9 @@ import type { Layer, PixelDoc } from '../document';
 import { isShown } from '../groups';
 import { composeSpriteSheet, type SpriteSheetLayoutOptions } from './spriteSheet';
 
-/** Layers eligible for export, in the document's bottom-to-top order. */
+/** Layers eligible for export, in the document's bottom-to-top order; guides never are. */
 export function exportableLayers(doc: PixelDoc): Layer[] {
-  return doc.layers.filter((layer) => isShown(doc, layer));
+  return doc.layers.filter((layer) => isShown(doc, layer) && !layer.guide);
 }
 
 /** Builds a sprite sheet from the visible layers, in bottom-to-top document order. */

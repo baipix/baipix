@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- With the grid on, the line under the canvas counts the drawing's different tiles, the number a Game Boy, GB Studio or NES tile budget counts. Repeated tiles count once, and empty ones as one kind. Tiles are 8×8 to start with, and their size is next to Grid in the display options. ([#963](https://github.com/baipix/baipix/pull/963))
 - The Stamp tool, N: paint with ready-made pixel-art pieces. It starts with 33 Nature stamps of grass, leaves, clouds and stones, each in a few shapes, picked from a grid in its options. Click to place one, or drag to scatter them: each stamp picks a shape, a flip and a small shift, and keeps its own colors. Density sets the spacing. ([#954](https://github.com/baipix/baipix/pull/954), [#971](https://github.com/baipix/baipix/pull/971))
 - When you export a sprite sheet, you can add space between the cells and a margin around the sheet, and round its size up to a power of two (64, 128, 256…) for game engines that want it. The preview and the JSON follow. ([#948](https://github.com/baipix/baipix/pull/948))
 - The timeline shows how long the loop lasts, and with several frames picked, how long they last (not on a phone). Speed, in the frame menu, makes the picked frames twice as fast or twice as slow, keeping their rhythm: 100, 100 and 200 ms become 50, 50 and 100. ([#949](https://github.com/baipix/baipix/pull/949))
@@ -24,10 +25,14 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 - Stylus pressure: with a pen that senses pressure, pressing harder draws bigger, from 1 pixel up to the size picked, with the pencil, the eraser, Shade, Lighten and Blur, and sprays denser with the spray. It is off to start with, and shows in the tool's options once the pen has sent a pressure; Pressure response sets how fast it grows. ([#873](https://github.com/baipix/baipix/pull/873))
 - Stylus mode: with a pen (Apple Pencil, S Pen), the pen draws and fingers pan and zoom, so a palm or a finger no longer leaves marks. It turns on by itself the first time a pen comes near, and View › Stylus mode turns it off to draw with a finger. ([#871](https://github.com/baipix/baipix/pull/871))
 - The editor in Simplified Chinese (View › Language › 中文 (简体)). ([#774](https://github.com/baipix/baipix/pull/774))
+- The editor in German (View › Language › Deutsch). ([#984](https://github.com/baipix/baipix/pull/984))
+- Two onion skin options in the timeline, after Loop: Active layer only shows the ghosts of the layer you're on, and Tint can be turned off so the ghosts keep their own colors instead of red and blue. ([#986](https://github.com/baipix/baipix/pull/986))
+- Guide layers, in a layer's right-click menu: the layer stays on the canvas to draw against (a ground line, a height grid, notes) but every export leaves it out, PNG, GIF, sprite sheets and SVG. In an Aseprite file it comes along as a hidden layer. ([#964](https://github.com/baipix/baipix/pull/964))
 - Scripting, on `window.baipix`: a script or an assistant makes variations of a board you drew with the editor's own tools, beside it: a colorway, a hurt or frozen state, every board remapped to another palette at once. The editor shows each step live, and every one can be undone. `baipix.help()` lists the calls, the Scripting page of the docs shows them, and [baipix.app/agent.md](https://baipix.app/agent.md) is the guide to point an assistant at. ([#711](https://github.com/baipix/baipix/pull/711))
 
 ### Changed
 
+- On a tablet, the top bar has what a finger needs and no more: the logo, the drawing's name with the recent files, the zoom, then the timeline, the two panels and Export. The recent files show a thumbnail of each drawing and when it was last changed, on a phone too, where Export is now a download icon. ([#898](https://github.com/baipix/baipix/pull/898))
 - The Dithering patterns are in a submenu of the Pencil's and Lasso fill's "…" menu, each with a small sample in your two colors, and the one in use shows next to Dithering. If the two colors look alike, the samples use the menu's text color so the pattern still shows. ([#967](https://github.com/baipix/baipix/pull/967))
 - On a tablet, the tools stand in a rail down the left edge, with Undo and Redo at its foot, and the tool's options sit at the bottom. An iPad held upright no longer gets the phone's layout: its panels are closed, to leave the drawing room, and open over it from two buttons in the top bar; a tap beside closes them. ([#926](https://github.com/baipix/baipix/pull/926))
 - Lines snap to 3:1 and 4:1 too, with Shift or Perfect angles, drawn in even runs of three and four pixels like 2:1. On an isometric grid, a Shift-click line keeps to 2:1. ([#922](https://github.com/baipix/baipix/pull/922))
@@ -43,6 +48,10 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- Zoomed out, the names of boards side by side no longer run into each other: each is cut to its board's width with "…". ([#999](https://github.com/baipix/baipix/pull/999))
+- In Simplified Chinese, the notice that tells which language Baipix opened in said English. ([#991](https://github.com/baipix/baipix/pull/991))
+- The Background row in Properties no longer pushes its minus out of sight and makes the panel scroll sideways on a tablet: the eye and the minus sit by its name, where the + is when there's no background, and the color and opacity are two fields of the same width, lined up with the layer's below. ([#989](https://github.com/baipix/baipix/pull/989))
+- On a tablet, the Preview window follows the finger when you drag it by its title or its corner, or look around in it when zoomed in. The browser used to take the gesture to scroll the page and stop it halfway. ([#982](https://github.com/baipix/baipix/pull/982))
 - Undoing the deletion of a drawing right after deleting it no longer leaves it in the Trash after a reload. Two saves could run at the same time, and the second one missed the drawing coming back; now they run one after the other. ([#960](https://github.com/baipix/baipix/pull/960))
 - A menu opened during the first-launch tour shows above the tour's bubble, instead of under it, where its items couldn't be clicked. ([#946](https://github.com/baipix/baipix/pull/946))
 - File › Import an image… opens Aseprite files too (.ase, .aseprite), as a new file, like Open and the Import button of the files screen; it used to say they weren't images. ([#932](https://github.com/baipix/baipix/pull/932))
@@ -59,14 +68,19 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 - On a phone, the file can be renamed: Rename in its menu, or File › Rename file, turns its name into a field. ([#856](https://github.com/baipix/baipix/pull/856))
 - In the tool's options, the pressed button of a group (the brush's square or round shape) keeps to the group's rounded corners. ([#852](https://github.com/baipix/baipix/pull/852))
 
+### Website
+
+- A frog jumping on its lily pad replaces the slime on the home page, /draw, the animation page, the roadmap and the docs. Its pond was made with the Stamp tool. ([#974](https://github.com/baipix/baipix/pull/974))
+
 ### Thanks
 
 - [@Ben8t](https://github.com/Ben8t) for scripting the editor through `window.baipix`, and its guide. ([#711](https://github.com/baipix/baipix/pull/711))
 - [@zh-Translator](https://github.com/zh-Translator) for the Simplified Chinese translation, the ninth language. ([#774](https://github.com/baipix/baipix/pull/774))
 - [@mykola-lp](https://github.com/mykola-lp) for stylus mode, where the pen draws and fingers move the canvas, for keeping it off pen tablets on a computer, for stylus pressure, for picking several drawings at once, for its browser test, which turned up a timing bug in saving (#951), for the crosshatching and bricks patterns, and for Nature stamps. ([#871](https://github.com/baipix/baipix/pull/871), [#908](https://github.com/baipix/baipix/pull/908), [#873](https://github.com/baipix/baipix/pull/873), [#909](https://github.com/baipix/baipix/pull/909), [#950](https://github.com/baipix/baipix/pull/950), [#953](https://github.com/baipix/baipix/pull/953), [#954](https://github.com/baipix/baipix/pull/954))
-- [@jay23606](https://github.com/jay23606) for View › Grayscale, to check the values of a drawing. ([#945](https://github.com/baipix/baipix/pull/945))
+- [@jay23606](https://github.com/jay23606) for View › Grayscale, to check the values of a drawing, and for fixing the palettes menu right after the Stamp tool broke it. ([#945](https://github.com/baipix/baipix/pull/945), [#978](https://github.com/baipix/baipix/pull/978))
 - [@RajGahoi](https://github.com/RajGahoi) for the loop's total duration in the timeline, Speed to make several frames faster or slower together, and the spacing, margin and power-of-two options of the sprite sheet export. ([#949](https://github.com/baipix/baipix/pull/949), [#948](https://github.com/baipix/baipix/pull/948))
-- [@Daronely](https://github.com/Daronely) for fixing the overlapping saves behind drawings left in the Trash, and for `npm run verify`, which runs the same checks as the CI (except the browser tests) in one command before a pull request. ([#960](https://github.com/baipix/baipix/pull/960), [#961](https://github.com/baipix/baipix/pull/961))
+- [@Daronely](https://github.com/Daronely) for fixing the overlapping saves behind drawings left in the Trash, and for `npm run verify`, which runs the same checks as the CI (except the browser tests) in one command before a pull request, for counting the unique tiles, for the German translation, the tenth language, for the onion skin's Active layer only and Tint options, and for guide layers. ([#960](https://github.com/baipix/baipix/pull/960), [#961](https://github.com/baipix/baipix/pull/961), [#963](https://github.com/baipix/baipix/pull/963), [#984](https://github.com/baipix/baipix/pull/984), [#986](https://github.com/baipix/baipix/pull/986), [#964](https://github.com/baipix/baipix/pull/964))
+- [@jalal-sadat](https://github.com/jalal-sadat) for the tablet's top bar, and the thumbnails and times in the recent files menu. ([#898](https://github.com/baipix/baipix/pull/898))
 
 ## [0.8.1] - 2026-11-14
 

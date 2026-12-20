@@ -276,6 +276,8 @@ export const es: Record<MessageKey, string> = {
   'layer.show': 'Mostrar',
   'layer.solo': 'Alt+clic: mostrar solo esta capa',
   'layer.lock': 'Bloquear',
+  'layer.guideOn': 'Capa guía (no se exporta)',
+  'layer.guideOff': 'No es capa guía',
   'layer.unlock': 'Desbloquear',
 
   'preview.gap': 'Espacio entre píxeles: {gap} px',
@@ -629,6 +631,7 @@ export const es: Record<MessageKey, string> = {
   'canvas.drop': 'Suelta una imagen aquí para importarla',
 
   'display.grid': 'Cuadrícula de píxeles',
+  'display.gridSize': 'Tamaño del mosaico',
   'display.tile': 'Mosaico (vista previa de la baldosa)',
   'display.tileOpacity': 'Copias',
   'display.mirrorX': 'Simetría izquierda-derecha',
@@ -662,6 +665,8 @@ export const es: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Después',
   'timeline.onionOpacity': 'Opacidad del papel cebolla',
   'timeline.onionLoop': 'Bucle: antes del primer fotograma, los últimos',
+  'timeline.onionActiveLayer': 'Solo las capas en las que se dibuja',
+  'timeline.onionTint': 'Tinte: rojo antes, azul después',
   'display.isoCell': 'Celda',
   'display.isoVertical': 'Líneas verticales',
 
@@ -724,6 +729,8 @@ export const es: Record<MessageKey, string> = {
   'coordinates.layers': '{count} capas',
   'coordinates.color': '{count} color',
   'coordinates.colors': '{count} colores',
+  'coordinates.tile': '{count} mosaico único ({size}×{size})',
+  'coordinates.tiles': '{count} mosaicos únicos ({size}×{size})',
 
   'template.icon': 'Icono',
   'template.favicon': 'Favicon',

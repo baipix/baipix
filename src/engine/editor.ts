@@ -144,6 +144,8 @@ import { getNatureStampPreset, type NatureStampPreset } from './stampBrushes';
 
 export interface ViewSettings {
   grid: boolean;
+  /** The tile size the unique-tile count counts by, in pixels (#936). Shown as "Tile size". */
+  gridSize: number;
   tile: boolean;
   /** Tile preview: how visible the 8 copies around the drawing are, 0 to 1 (1: as the drawing). */
   tileOpacity: number;
@@ -185,6 +187,8 @@ const STRAIGHT_LINES: ToolId[] = ['pencil', 'eraser'];
 
 export const DEFAULT_TILE_OPACITY = 0.65;
 export const DEFAULT_ISO_CELL = 16;
+/** The pixel grid's default cell size: 8 × 8, the tile size of the Game Boy, GB Studio and the NES. */
+export const DEFAULT_GRID_SIZE = 8;
 
 /** A palette of the user's own, kept in the browser and usable in every file (copied into it). */
 export interface MyPalette {
@@ -531,6 +535,7 @@ export class Editor {
   }
   private view: ViewSettings = {
     grid: true,
+    gridSize: DEFAULT_GRID_SIZE,
     tile: false,
     tileOpacity: DEFAULT_TILE_OPACITY,
     mirrorX: false,
@@ -714,6 +719,11 @@ export class Editor {
     view: this.view,
     stroking: this.strokeTool,
   });
+
+  /** Get a document by its file id without switching the active file. */
+  getDocument(fileId: string): PixelDoc | undefined {
+    return this.boardFor(fileId)?.doc;
+  }
 
   /** UI state changes (not fired on every pointer move while drawing). */
   subscribe = (listener: Listener): (() => void) => this.on(this.listeners, listener);
@@ -2557,13 +2567,17 @@ export class Editor {
     });
   }
 
-  /** Merges a group into one layer, which keeps the group's name, opacity, blend mode and place. */
+  /** Merges a group into one layer, which keeps the group's name, opacity, blend mode and place.
+   *  Guides are left out of the merge and stay in the group. */
   mergeGroup(id: string): void {
     const doc = this.doc;
     const g = findGroup(doc, id);
     const layers = groupLayers(doc, id);
     if (!g || !layers.length) return;
-    if (layers.some((l) => isLocked(doc, l))) {
+    // Guides never merge into anything: only the group's other layers do (see #940).
+    const merging = layers.filter((l) => !l.guide);
+    if (!merging.length) return;
+    if (merging.some((l) => isLocked(doc, l))) {
       this.notice({ type: 'layerLocked' });
       return;
     }
@@ -2573,11 +2587,11 @@ export class Editor {
       flatten(
         {
           ...doc,
-          layers: layers.map((l) => ({ ...l, group: l.group === id ? undefined : l.group })),
+          layers: merging.map((l) => ({ ...l, group: l.group === id ? undefined : l.group })),
           groups: inner.map((x) => ({ ...x, parent: x.parent === id ? undefined : x.parent })),
           background: 0,
         },
-        { includeBackground: false },
+        { includeBackground: false, skipGuides: true },
       );
     this.edit((d) => {
       const merged = createLayer(g.name, d.width, d.height);
@@ -2586,10 +2600,11 @@ export class Editor {
       merged.visible = g.visible;
       if (g.blendMode) merged.blendMode = g.blendMode;
       if (g.parent) merged.group = g.parent;
+      // The merged image takes the group's lowest layer's place; the guides keep theirs, in the
+      // group, which stays for them. The emptied groups go, as normalizeGroups sweeps them.
       const at = d.layers.indexOf(layers[0]);
-      d.layers = d.layers.filter((l) => !layers.includes(l));
+      d.layers = d.layers.filter((l) => !merging.includes(l));
       d.layers.splice(at, 0, merged);
-      d.groups = (d.groups ?? []).filter((x) => x.id !== id && !inner.includes(x));
       d.activeLayer = at;
       normalizeGroups(d);
       delete this.active.pickedGroup;
@@ -2686,7 +2701,19 @@ export class Editor {
   /** Whether the active layer has a layer below it in the same group, to merge down into. */
   canMergeDown(): boolean {
     const i = this.doc.activeLayer;
-    return i > 0 && this.doc.layers[i - 1].group === this.doc.layers[i].group && !this.active.pickedGroup;
+    // Guides never merge into anything, in either direction (see #940).
+    return (
+      i > 0 &&
+      this.doc.layers[i - 1].group === this.doc.layers[i].group &&
+      !this.active.pickedGroup &&
+      !this.doc.layers[i].guide &&
+      !this.doc.layers[i - 1].guide
+    );
+  }
+
+  /** Whether the group has layers to merge — a group holding only guides has none (see #940). */
+  canMergeGroup(id: string): boolean {
+    return groupLayers(this.doc, id).some((l) => !l.guide);
   }
 
   /**
@@ -2745,17 +2772,20 @@ export class Editor {
     this.notice({ type: 'merged' });
   }
 
-  /** Merges the selected visible layers into the lowest of them, as one undo step. */
+  /** Merges the selected visible layers into the lowest of them, as one undo step. Guides are
+   *  left out of the merge and stay as they are. */
   mergeLayers(): void {
-    this.mergeInto(this.pickedLayers().filter((l) => l.visible));
+    this.mergeInto(this.pickedLayers().filter((l) => l.visible && !l.guide));
   }
 
-  /** Merges every visible layer into one and drops the hidden ones, as one undo step. */
+  /** Merges every visible layer into one and drops the hidden ones, as one undo step. Guides are
+   *  left out of the merge and stay as they are. */
   flattenImage(): void {
-    const visible = this.doc.layers.filter((l) => isShown(this.doc, l));
-    const [bottom] = visible;
-    if (!visible.length || (visible.length === 1 && this.doc.layers.length === 1 && !this.doc.groups)) return;
-    if (visible.some((l) => l.locked)) {
+    const flattenable = this.doc.layers.filter((l) => isShown(this.doc, l) && !l.guide);
+    const [bottom] = flattenable;
+    if (!flattenable.length || (flattenable.length === 1 && this.doc.layers.length === 1 && !this.doc.groups))
+      return;
+    if (flattenable.some((l) => l.locked)) {
       this.notice({ type: 'layerLocked' });
       return;
     }
@@ -2765,14 +2795,17 @@ export class Editor {
       detachInstance(bottom);
       delete bottom.component;
       delete bottom.effects;
-      eachFrame(doc, () => bottom.pixels.set(flatten(doc, { includeBackground: false })));
+      eachFrame(doc, () => bottom.pixels.set(flatten(doc, { includeBackground: false, skipGuides: true })));
       bottom.opacity = 1;
       delete bottom.blendMode;
       delete bottom.group;
       bottom.visible = true;
-      doc.layers = [bottom];
-      delete doc.groups;
-      doc.activeLayer = 0;
+      // The merged image takes the lowest flattenable layer's place; the guides keep theirs.
+      const guides = doc.layers.filter((l) => l.guide);
+      const below = doc.layers.slice(0, doc.layers.indexOf(bottom)).filter((l) => l.guide);
+      doc.layers = [...below, bottom, ...guides.filter((l) => !below.includes(l))];
+      doc.activeLayer = doc.layers.indexOf(bottom);
+      normalizeGroups(doc);
     });
     this.notice({ type: 'merged' });
   }
@@ -2817,9 +2850,10 @@ export class Editor {
     });
   }
 
-  /** Merges every visible layer into the lowest visible one, as one undo step. */
+  /** Merges every visible layer into the lowest visible one, as one undo step. Guides are left
+   *  out of the merge and stay as they are. */
   mergeVisible(): void {
-    this.mergeInto(this.doc.layers.filter((l) => isShown(this.doc, l)));
+    this.mergeInto(this.doc.layers.filter((l) => isShown(this.doc, l) && !l.guide));
   }
 
   setLayerVisible(index: number, visible: boolean): void {
@@ -2839,6 +2873,18 @@ export class Editor {
     if (!this.doc.layers[index]) return;
     this.edit((doc) => {
       doc.layers[index].locked = locked;
+    });
+  }
+
+  /**
+   * Marks a layer as a guide (or takes it off): it stays on the canvas to draw against, but every
+   * export leaves it out (see #940). Guides travel into Aseprite as hidden layers.
+   */
+  setLayerGuide(index: number, guide: boolean): void {
+    if (!this.doc.layers[index]) return;
+    this.edit((doc) => {
+      if (guide) doc.layers[index].guide = true;
+      else delete doc.layers[index].guide;
     });
   }
 
@@ -3351,10 +3397,12 @@ export class Editor {
     if (typeof p.primary === 'number') this.primary = p.primary >>> 0;
     if (typeof p.secondary === 'number') this.secondary = p.secondary >>> 0;
     if (p.view) {
-      const { grid, tile, tileOpacity, mirrorX, mirrorY, rulers } = { ...this.view, ...p.view };
+      const { grid, gridSize, tile, tileOpacity, mirrorX, mirrorY, rulers } = { ...this.view, ...p.view };
       // Older saves also had showGap, and no tileOpacity.
       this.view = {
         grid,
+        gridSize:
+          Number.isFinite(gridSize) && gridSize >= 1 ? clamp(Math.round(gridSize), 1, 64) : DEFAULT_GRID_SIZE,
         tile,
         tileOpacity: typeof tileOpacity === 'number' ? clamp(tileOpacity, 0, 1) : DEFAULT_TILE_OPACITY,
         mirrorX,

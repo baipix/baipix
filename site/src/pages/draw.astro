@@ -14,8 +14,8 @@ import { gallery } from '../gallery';
 import { animations as anim, OUTLINE_STEPS } from '../animations';
 import { draw as ill } from '../draw';
 import { APP_URL, REPO_URL } from '../links';
-import slimeUrl from '../art/slime.baipix?url';
-import { slimeFrames } from '../slime';
+import frogUrl from '../art/frog.baipix?url';
+import { frogFrames } from '../frog';
 import { icon } from '../toolIcons';
 
 const EYE = ['.......', '..###..', '.#...#.', '#..#..#', '.#...#.', '..###..', '.......'];
@@ -1014,12 +1014,15 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
             </div>
           </li>
         </ul>
-        <a class="btn btn-small more" href={`${APP_URL}?open=${encodeURIComponent(slimeUrl)}`}>
-          Animate the slime <ArrowIcon />
+        <a class="btn btn-small more" href={`${APP_URL}?open=${encodeURIComponent(frogUrl)}`}>
+          Animate the frog <ArrowIcon />
         </a>
       </div>
       <figure class="frame">
-        <Flipbook frames={slimeFrames} label="A green slime squashes, jumps and lands, frame by frame" />
+        <Flipbook
+          frames={frogFrames}
+          label="A frog on a lily pad crouches, jumps and lands, frame by frame"
+        />
         <figcaption class="cap">
           Each frame shows for its own duration: a pose holds, a jump flashes by.
         </figcaption>

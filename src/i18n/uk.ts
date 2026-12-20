@@ -276,6 +276,8 @@ export const uk: Record<MessageKey, string> = {
   'layer.show': 'Показати',
   'layer.solo': 'Alt+клацання: лише цей шар',
   'layer.lock': 'Заблокувати',
+  'layer.guideOn': 'Шар-орієнтир (не експортується)',
+  'layer.guideOff': 'Не шар-орієнтир',
   'layer.unlock': 'Розблокувати',
 
   'preview.gap': 'Проміжок {gap} px',
@@ -626,6 +628,7 @@ export const uk: Record<MessageKey, string> = {
   'canvas.drop': 'Перетягніть зображення сюди, щоб імпортувати',
 
   'display.grid': 'Піксельна сітка',
+  'display.gridSize': 'Розмір плитки',
   'display.tile': 'Перегляд мозаїки',
   'display.tileOpacity': 'Копії',
   'display.mirrorX': 'Симетрія ліворуч-праворуч',
@@ -659,6 +662,8 @@ export const uk: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Після',
   'timeline.onionOpacity': 'Непрозорість кальки',
   'timeline.onionLoop': 'Цикл: перед першим кадром — останні',
+  'timeline.onionActiveLayer': 'Лише шари, на яких малюється',
+  'timeline.onionTint': 'Тонування: попередні кадри червоним, наступні синім',
   'display.isoCell': 'Комірка',
   'display.isoVertical': 'Вертикальні лінії',
 
@@ -718,6 +723,8 @@ export const uk: Record<MessageKey, string> = {
   'coordinates.layers': 'Шарів: {count}',
   'coordinates.color': '{count} колір',
   'coordinates.colors': 'Кольорів: {count}',
+  'coordinates.tile': '{count} унікальна плитка ({size}×{size})',
+  'coordinates.tiles': '{count} унікальних плиток ({size}×{size})',
 
   'template.icon': 'Піктограма',
   'template.favicon': 'Значок сайту',

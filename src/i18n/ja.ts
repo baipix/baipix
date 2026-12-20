@@ -276,6 +276,8 @@ export const ja: Record<MessageKey, string> = {
   'layer.show': '表示',
   'layer.solo': 'Alt+クリック：これだけ表示',
   'layer.lock': 'ロック',
+  'layer.guideOn': 'ガイドレイヤー（書き出ししない）',
+  'layer.guideOff': 'ガイドレイヤーを解除',
   'layer.unlock': 'ロック解除',
 
   'preview.gap': '間隔{gap}px',
@@ -621,6 +623,7 @@ export const ja: Record<MessageKey, string> = {
   'canvas.drop': '画像をドロップして読み込む',
 
   'display.grid': 'ピクセルグリッド',
+  'display.gridSize': 'タイルのサイズ',
   'display.tile': 'タイルプレビュー',
   'display.tileOpacity': 'コピー',
   'display.mirrorX': '左右対称',
@@ -654,6 +657,8 @@ export const ja: Record<MessageKey, string> = {
   'timeline.onionAfter': '後',
   'timeline.onionOpacity': 'オニオンスキンの不透明度',
   'timeline.onionLoop': 'ループ：最初のフレームの前に最後のフレームを表示',
+  'timeline.onionActiveLayer': '描画しているレイヤーのみ表示',
+  'timeline.onionTint': '着色：前のフレームは赤、後のフレームは青',
   'display.isoCell': 'セル',
   'display.isoVertical': '縦線',
 
@@ -712,6 +717,8 @@ export const ja: Record<MessageKey, string> = {
   'coordinates.layers': '{count}レイヤー',
   'coordinates.color': '{count}色',
   'coordinates.colors': '{count}色',
+  'coordinates.tile': 'ユニークなタイル {count} 個 ({size}×{size})',
+  'coordinates.tiles': 'ユニークなタイル {count} 個 ({size}×{size})',
 
   'template.icon': 'アイコン',
   'template.favicon': 'ファビコン',

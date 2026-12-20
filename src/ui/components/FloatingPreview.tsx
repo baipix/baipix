@@ -92,9 +92,11 @@ function Window({ preview }: { preview: PreviewWindow }) {
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
   };
 
   const zoomTo = useCallback((z: number | null, c: Point | null) => {
@@ -368,9 +370,11 @@ function PreviewCanvas({
     const up = () => {
       window.removeEventListener('pointermove', go);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
     };
     window.addEventListener('pointermove', go);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
   };
 
   /** Zoomed in: drag to look around. */
@@ -388,9 +392,11 @@ function PreviewCanvas({
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
   };
 
   return (

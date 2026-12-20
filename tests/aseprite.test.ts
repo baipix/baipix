@@ -278,4 +278,22 @@ describe('export to Aseprite', () => {
       [1, 0, 2, 1],
     ]);
   });
+
+  it('writes a guide layer as hidden, out of the render (#940)', async () => {
+    const e = new Editor();
+    e.newFile(8, 4);
+    e.addLayer();
+    const doc = e.getState().doc;
+    doc.layers[0].name = 'Sprite';
+    doc.layers[0].pixels[3 * 8 + 1] = RED;
+    doc.layers[1].name = 'Ground line';
+    doc.layers[1].pixels[0] = BLUE;
+    e.setLayerGuide(1, true);
+
+    const bytes = await toAseprite(doc, { palette: [RED, BLUE] });
+    const f = await read(bytes);
+    // The sprite keeps its visibility; the guide arrives hidden, but editable.
+    expect(f.layers[0]).toMatchObject({ name: 'Sprite', flags: 1 | 2 });
+    expect(f.layers[1]).toMatchObject({ name: 'Ground line', flags: 2 });
+  });
 });

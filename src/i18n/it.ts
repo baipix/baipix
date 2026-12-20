@@ -276,6 +276,8 @@ export const it: Record<MessageKey, string> = {
   'layer.show': 'Mostra',
   'layer.solo': 'Alt+clic: solo questo',
   'layer.lock': 'Blocca',
+  'layer.guideOn': 'Livello guida (non esportato)',
+  'layer.guideOff': 'Non un livello guida',
   'layer.unlock': 'Sblocca',
 
   'preview.gap': 'Spaziatura {gap} px',
@@ -625,6 +627,7 @@ export const it: Record<MessageKey, string> = {
   'canvas.drop': 'Rilascia un’immagine per importarla',
 
   'display.grid': 'Griglia dei pixel',
+  'display.gridSize': 'Dimensione della tessera',
   'display.tile': 'Mosaico (anteprima della tessera)',
   'display.tileOpacity': 'Copie',
   'display.mirrorX': 'Simmetria sinistra-destra',
@@ -658,6 +661,8 @@ export const it: Record<MessageKey, string> = {
   'timeline.onionAfter': 'Dopo',
   'timeline.onionOpacity': 'Opacità della carta cipolla',
   'timeline.onionLoop': 'Loop: prima del primo fotogramma, gli ultimi',
+  'timeline.onionActiveLayer': 'Solo i livelli su cui si sta disegnando',
+  'timeline.onionTint': 'Tinta: rosso prima, blu dopo',
   'display.isoCell': 'Cella',
   'display.isoVertical': 'Linee verticali',
 
@@ -717,6 +722,8 @@ export const it: Record<MessageKey, string> = {
   'coordinates.layers': '{count} livelli',
   'coordinates.color': '{count} colore',
   'coordinates.colors': '{count} colori',
+  'coordinates.tile': '{count} tessera unica ({size}×{size})',
+  'coordinates.tiles': '{count} tessere uniche ({size}×{size})',
 
   'template.icon': 'Icona',
   'template.favicon': 'Favicon',

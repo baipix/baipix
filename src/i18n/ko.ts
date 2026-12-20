@@ -307,6 +307,8 @@ export const ko: Record<MessageKey, string> = {
   'layer.show': '표시',
   'layer.solo': 'Alt+클릭: 이 레이어만 표시',
   'layer.lock': '잠금',
+  'layer.guideOn': '가이드 레이어 (내보내기 제외)',
+  'layer.guideOff': '가이드 레이어 해제',
   'layer.unlock': '잠금 해제',
 
   'preview.gap': '간격 {gap} px',
@@ -688,6 +690,7 @@ export const ko: Record<MessageKey, string> = {
   'canvas.drop': '이미지를 드롭하여 가져오기',
 
   'display.grid': '픽셀 그리드',
+  'display.gridSize': '타일 크기',
   'display.tile': '타일 미리보기',
   'display.tileOpacity': '복사본',
   'display.mirrorX': '좌우 대칭',
@@ -721,6 +724,8 @@ export const ko: Record<MessageKey, string> = {
   'timeline.onionAfter': '이후',
   'timeline.onionOpacity': '어니언 스킨 불투명도',
   'timeline.onionLoop': '루프: 첫 프레임 이전으로 마지막 프레임 표시',
+  'timeline.onionActiveLayer': '그리고 있는 레이어만 표시',
+  'timeline.onionTint': '색조: 이전 프레임은 빨간색, 이후 프레임은 파란색',
 
   'display.isoCell': '셀',
   'display.isoVertical': '수직선',
@@ -786,6 +791,8 @@ export const ko: Record<MessageKey, string> = {
   'coordinates.layers': '{count}개 레이어',
   'coordinates.color': '{count}개 색상',
   'coordinates.colors': '{count}개 색상',
+  'coordinates.tile': '고유 타일 {count}개 ({size}×{size})',
+  'coordinates.tiles': '고유 타일 {count}개 ({size}×{size})',
 
   'template.icon': '아이콘',
   'template.favicon': '파비콘',

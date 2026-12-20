@@ -10,6 +10,7 @@ import { it as itDictionary } from '../src/i18n/it';
 import { zh } from '../src/i18n/zh';
 import { ko } from '../src/i18n/ko';
 import { pt } from '../src/i18n/pt';
+import { de } from '../src/i18n/de';
 
 const translations: Record<Exclude<Locale, 'en'>, Record<MessageKey, string>> = {
   fr,
@@ -20,6 +21,7 @@ const translations: Record<Exclude<Locale, 'en'>, Record<MessageKey, string>> = 
   zh,
   ko,
   pt,
+  de,
 };
 
 const getPlaceholders = (text: string): string[] =>
@@ -37,11 +39,11 @@ describe('translation (i18n) placeholders', () => {
 
 describe('browser language selection', () => {
   it('uses the first supported language and matches regional tags', () => {
-    expect(matchBrowserLocale(['de-DE', 'fr-CA', 'en-US'])).toBe('fr');
+    expect(matchBrowserLocale(['ru-RU', 'fr-CA', 'en-US'])).toBe('fr');
   });
 
   it('falls back to English without a notice when no language is supported', () => {
-    expect(resolveLocaleSelection(undefined, undefined, ['de-DE', 'ru-RU'])).toEqual({
+    expect(resolveLocaleSelection(undefined, undefined, ['ru-RU', 'tr-TR'])).toEqual({
       locale: 'en',
       preference: 'auto',
       notify: false,
@@ -99,6 +101,14 @@ describe('browser language selection', () => {
   it('selects Portuguese when it is the first supported browser language', () => {
     expect(resolveLocaleSelection(undefined, undefined, ['pt-BR', 'en-US'])).toEqual({
       locale: 'pt',
+      preference: 'auto',
+      notify: true,
+    });
+  });
+
+  it('selects German when it is the first supported browser language', () => {
+    expect(resolveLocaleSelection(undefined, undefined, ['de-DE', 'en-US'])).toEqual({
+      locale: 'de',
       preference: 'auto',
       notify: true,
     });

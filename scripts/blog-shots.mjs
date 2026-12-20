@@ -51,7 +51,7 @@ const BOARD = `const c = [...document.querySelectorAll('canvas')].sort((a, b) =>
   // Room above for the board's name, below for its size.
   return JSON.stringify({ x, y: y - 22, right: x + d.width * z, bottom: y + d.height * z + 30 });`;
 /** The slime from the animation page, its timeline open on a frame mid-jump, the onion skin on. */
-const SLIME = `__ed.addDocuments(ff.fileFromJson(await (await fetch('/site/src/art/slime.baipix')).text()));
+const SLIME = `__ed.addDocuments(ff.fileFromJson(await (await fetch('/site/public/blog/0-8/slime.baipix')).text()));
   await wait(300);
   ui.uiStore.set((s) => ({ timeline: true, onion: { ...s.onion, on: true, before: 2, after: 2 } }));
   __ed.setFrame(5);

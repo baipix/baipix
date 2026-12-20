@@ -275,6 +275,8 @@ export const en = {
   'layer.show': 'Show',
   'layer.solo': 'Alt+click: only this one',
   'layer.lock': 'Lock',
+  'layer.guideOn': 'Guide layer (not exported)',
+  'layer.guideOff': 'Not a guide layer',
   'layer.unlock': 'Unlock',
 
   'preview.gap': 'Gap {gap} px',
@@ -621,6 +623,7 @@ export const en = {
   'canvas.drop': 'Drop an image to import it',
 
   'display.grid': 'Pixel grid',
+  'display.gridSize': 'Tile size',
   'display.tile': 'Tile preview',
   'display.tileOpacity': 'Copies',
   'display.mirrorX': 'Left-right symmetry',
@@ -654,6 +657,8 @@ export const en = {
   'timeline.onionAfter': 'After',
   'timeline.onionOpacity': 'Onion skin opacity',
   'timeline.onionLoop': 'Loop: before the first frame, the last ones',
+  'timeline.onionActiveLayer': 'Active layer only: ghost just the layers being drawn',
+  'timeline.onionTint': 'Tint: red before, blue after',
   'display.isoCell': 'Cell',
   'display.isoVertical': 'Vertical lines',
 
@@ -712,6 +717,8 @@ export const en = {
   'coordinates.layers': '{count} layers',
   'coordinates.color': '{count} color',
   'coordinates.colors': '{count} colors',
+  'coordinates.tile': '{count} unique tile ({size}×{size})',
+  'coordinates.tiles': '{count} unique tiles ({size}×{size})',
 
   'template.icon': 'Icon',
   'template.favicon': 'Favicon',
