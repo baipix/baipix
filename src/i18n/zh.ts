@@ -273,6 +273,8 @@ export const zh: Record<MessageKey, string> = {
   'layer.show': '显示',
   'layer.solo': 'Alt+点击：仅此图层',
   'layer.lock': '锁定',
+  'layer.guideOn': '参考层（不导出）',
+  'layer.guideOff': '取消参考层',
   'layer.unlock': '解锁',
 
   'preview.gap': '间距 {gap} px',
@@ -641,6 +643,8 @@ export const zh: Record<MessageKey, string> = {
   'timeline.onionAfter': '之后',
   'timeline.onionOpacity': '洋葱皮不透明度',
   'timeline.onionLoop': '循环：第一帧前面显示的是最后几帧',
+  'timeline.onionActiveLayer': '只显示正在绘制的图层',
+  'timeline.onionTint': '着色：之前的帧显示成红色，之后的帧显示成蓝色',
   'display.isoCell': '格子',
   'display.isoVertical': '竖线',
 
@@ -906,7 +910,7 @@ export const zh: Record<MessageKey, string> = {
   'toast.noPaletteColors': '此文件中未找到颜色。请使用 .hex 或 .gpl 调色板。',
   'toast.colorsImported': '已导入 {count} 种颜色。',
   'toast.restored': '你之前的画作已恢复。',
-  'toast.languageDetected': 'Baipix 当前为英文。',
+  'toast.languageDetected': 'Baipix 当前为中文。',
   'toast.filesRestored': '已恢复 {count} 个文件。',
   'toast.legacyImported': '从旧版本里找回了 {count} 幅画。',
   'home.animated': '动画',

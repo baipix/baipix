@@ -138,7 +138,7 @@ export const uiStore = createStore<UiState>({
   layersFolded: false,
   timeline: false,
   grayscale: false,
-  onion: { on: false, before: 1, after: 1, opacity: 0.4, loop: false },
+  onion: { on: false, before: 1, after: 1, opacity: 0.4, loop: false, activeLayerOnly: false, tint: true },
   homeSort: 'modified',
   homeOrder: 'desc',
   homeView: 'grid',

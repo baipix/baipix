@@ -42,6 +42,7 @@ export function frameSpriteSheet(
     return flattenFrame(doc, index, {
       includeBackground: options.includeBackground ?? false,
       ...(layer && { onlyLayer: layer }),
+      ...(layer ? {} : { skipGuides: true }),
     });
   });
 

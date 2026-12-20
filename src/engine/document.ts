@@ -14,6 +14,11 @@ export interface Layer {
   visible: boolean;
   /** Locked layers can't be painted on (they can still be moved, renamed or deleted). */
   locked: boolean;
+  /**
+   * A guide layer helps while drawing (a ground line, a height grid) but stays out of every
+   * export: flatten skips it when asked (see #940).
+   */
+  guide?: true;
   /** 0..1 */
   opacity: number;
   /** How it mixes with the layers under it; missing: normal. */

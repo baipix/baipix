@@ -52,6 +52,7 @@ function maskEdges(sel: Selection): Path2D {
 }
 import { checkerPattern, type Theme } from './theme';
 import { referenceColorAt } from '../referenceColors';
+import { fitLabel } from './fitLabel';
 
 export interface Camera {
   dpr: number;
@@ -263,12 +264,20 @@ function drawFrame(
   ctx.textAlign = 'start';
 }
 
-/** Hit box of the frame name, in device pixels (a few pixels of slack around the text). */
-export function labelRect(ctx: CanvasRenderingContext2D, label: string, camera: Camera): Rect {
+/**
+ * Hit box of the frame name, in device pixels (a few pixels of slack around the text). The name
+ * is cut to `maxWidth`, the board's width on screen, as it is drawn.
+ */
+export function labelRect(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  camera: Camera,
+  maxWidth = Infinity,
+): Rect {
   const { dpr, originX: X, originY: Y } = camera;
   ctx.save();
   ctx.font = labelFont(dpr);
-  const w = ctx.measureText(label).width;
+  const w = ctx.measureText(fitLabel(ctx, label, maxWidth)).width;
   ctx.restore();
   const pad = Math.round(4 * dpr);
   const h = Math.round((LABEL.size + LABEL.gap) * dpr);
@@ -360,7 +369,7 @@ export function drawScene(
     ctx.font = labelFont(dpr);
     ctx.fillStyle = theme.muted;
     ctx.textBaseline = 'bottom';
-    ctx.fillText(b.label, bx, by - Math.round(LABEL.gap * dpr));
+    ctx.fillText(fitLabel(ctx, b.label, b.width * s), bx, by - Math.round(LABEL.gap * dpr));
   }
   // Boards selected as boards: a blue frame like a layer's, handles on a single one.
   const picked = scene.selectedBoards ?? [];
@@ -491,7 +500,9 @@ export function drawScene(
   ctx.font = labelFont(dpr);
   ctx.fillStyle = theme.muted;
   ctx.textBaseline = 'bottom';
-  if (!free) ctx.fillText(scene.label, X, Y - Math.round(LABEL.gap * dpr));
+  if (!free) {
+    ctx.fillText(fitLabel(ctx, scene.label, cw), X, Y - Math.round(LABEL.gap * dpr));
+  }
 
   // Pixel grid (every pixel) and major grid (every 8 pixels, drawn twice to stand out). Each line
   // is a column or row of the ink image, stretched: its color follows the pixels it runs along.

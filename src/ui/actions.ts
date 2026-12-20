@@ -148,7 +148,9 @@ export function createActions(editor: Editor) {
   function renderInput(onlyActiveLayer: boolean, quiet = false) {
     const d = doc();
     const pixels = editor.flatten(
-      onlyActiveLayer ? { onlyLayer: d.layers[d.activeLayer] } : { includeBackground: false },
+      onlyActiveLayer
+        ? { onlyLayer: d.layers[d.activeLayer] }
+        : { includeBackground: false, skipGuides: true },
     );
     const geometry = renderGeometry(d.width, d.height, d.render.pixelSize, d.render.gap);
     const withBackground = uiStore.get().exportBackground && !onlyActiveLayer && hasBackground(d);
@@ -168,7 +170,7 @@ export function createActions(editor: Editor) {
     if (!alpha(input.background)) return input;
     return {
       ...input,
-      pixels: editor.flatten(),
+      pixels: editor.flatten({ skipGuides: true }),
       background: input.geometry.gap > 0 ? input.background : 0,
     };
   }
@@ -200,7 +202,7 @@ export function createActions(editor: Editor) {
           f,
           layer
             ? { onlyLayer: { ...layer, pixels: celOf(d, layer, f).pixels } }
-            : { includeBackground: withBackground },
+            : { includeBackground: withBackground, skipGuides: true },
         );
 
         const background = withBackground && geometry.gap > 0 ? d.background : 0;
@@ -672,7 +674,7 @@ export function createActions(editor: Editor) {
             // The file's palette, or the drawing's colors when that's its palette (stored empty).
             palette: d.palette?.colors.length
               ? d.palette.colors
-              : uniqueColors(flatten(d, { includeBackground: false })),
+              : uniqueColors(flatten(d, { includeBackground: false, skipGuides: true })),
             background: withBackground(d) ? d.background : undefined,
           });
         else if (format === 'svg') {
@@ -683,7 +685,7 @@ export function createActions(editor: Editor) {
         } else {
           // Over the background when it's included, as on the canvas (see pictureInput).
           const over = alpha(background) > 0;
-          const pixels = flatten(d, { includeBackground: over });
+          const pixels = flatten(d, { includeBackground: over, skipGuides: true });
 
           const png = await canvasToBlob(
             renderToCanvas(pixels, d.width, d.height, geometry, over && geometry.gap > 0 ? background : 0),
@@ -830,7 +832,9 @@ export function createActions(editor: Editor) {
       const name = baseName();
       const { exportTileWidth, exportTileHeight, exportTileDrop } = uiStore.get();
       const pixels = editor.flatten(
-        onlyActiveLayer ? { onlyLayer: d.layers[d.activeLayer] } : { includeBackground: false },
+        onlyActiveLayer
+          ? { onlyLayer: d.layers[d.activeLayer] }
+          : { includeBackground: false, skipGuides: true },
       );
       const tiles = cutTiles(pixels, d.width, d.height, {
         tileWidth: exportTileWidth,

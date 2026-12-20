@@ -313,6 +313,10 @@ export interface OnionSkin {
   opacity: number;
   /** For a looping animation: past the ends, the frames from the other end. */
   loop?: boolean;
+  /** Ghost only the layers being drawn (the picked ones), not every moving layer. */
+  activeLayerOnly?: boolean;
+  /** Ghosts tinted red before and blue after; their own colors when off. */
+  tint?: boolean;
 }
 
 export const ONION = { max: 5 };
@@ -346,6 +350,21 @@ export function onionFrames(
     }
   // The farthest first, the nearest last: they lie on top.
   return out.sort((a, b) => a.opacity - b.opacity || (a.side === 'before' ? -1 : 1));
+}
+
+/**
+ * The layers the onion skin ghosts. Without `ids`, every layer except the still scenery at the
+ * bottom, which shows through from under the ghosts (see `stillUnder`). With `ids`, only those
+ * layers — the ones being drawn — even when they are still scenery. A layer's own visibility
+ * still decides whether it paints, as anywhere else.
+ */
+export function onionGhostLayers(doc: PixelDoc, ids?: string[]): Layer[] {
+  if (ids) {
+    const wanted = new Set(ids);
+    return doc.layers.filter((l) => wanted.has(l.id));
+  }
+  const k = stillUnder(doc);
+  return doc.layers.filter((_, i) => i >= k);
 }
 
 /** Whether a layer has the same pixels on every frame: scenery that doesn't move. */
