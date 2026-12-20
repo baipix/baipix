@@ -89,14 +89,29 @@ function colorPaths(
   docHeight: number,
   geometry: RenderGeometry,
 ): string[] {
-  const paths = new Map<Color, string[]>();
-  for (const { color, x, y, width, height } of colorRects(pixels, docWidth, docHeight, geometry)) {
-    const d = `M${x} ${y}h${width}v${height}h-${width}z`;
-    const list = paths.get(color);
-    if (list) list.push(d);
-    else paths.set(color, [d]);
+  const rects = colorRects(pixels, docWidth, docHeight, geometry);
+  const pathsByColor = new Map<Color, string[]>();
+
+  for (const rect of rects) {
+    const { color, x, y, width, height } = rect;
+    const path = `M${x} ${y}h${width}v${height}h-${width}z`;
+
+    const colorPaths = pathsByColor.get(color) ?? [];
+
+    colorPaths.push(path);
+    pathsByColor.set(color, colorPaths);
   }
-  return [...paths].map(([c, d]) => `<path ${fillAttrs(c)} d="${d.join('')}"/>`);
+
+  const paths: string[] = [];
+
+  for (const [color, colorRects] of pathsByColor) {
+    const pathData = colorRects.join('');
+    const svgPath = `<path ${fillAttrs(color)} d="${pathData}"/>`;
+
+    paths.push(svgPath);
+  }
+
+  return paths;
 }
 
 function svgDocument(geometry: RenderGeometry, background: Color, body: string[]): string {
