@@ -2,11 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { pack } from '../src/engine/color';
 import { createDocument, createLayer } from '../src/engine/document';
+import { addFrame } from '../src/engine/frames';
 import type { Editor } from '../src/engine/editor';
 import { createActions } from '../src/ui/actions';
 
 const RED = pack(255, 0, 0);
 const BLUE = pack(0, 0, 255);
+const GREEN = pack(0, 255, 0);
+const YELLOW = pack(255, 255, 0);
 const BACKGROUND = pack(20, 30, 40);
 
 const mocks = vi.hoisted(() => ({
@@ -86,6 +89,38 @@ describe('Lottie export actions', () => {
     expect(json.layers[0].shapes).toHaveLength(1);
     expect(json.layers[0].shapes[0].it.find((shape: { ty: string }) => shape.ty === 'fl').c.k).toEqual([
       0, 0, 1, 1,
+    ]);
+  });
+
+  it('exports the active layer across all frames', async () => {
+    const doc = createDocument('Layers', 1, 1, 'bottom');
+    const top = createLayer('top', 1, 1);
+
+    doc.layers[0].pixels[0] = RED;
+    top.pixels[0] = BLUE;
+    doc.layers.push(top);
+    doc.activeLayer = 1;
+
+    addFrame(doc, 0);
+
+    doc.layers[0].pixels[0] = YELLOW;
+    doc.layers[1].pixels[0] = GREEN;
+
+    await setup(doc).exportImage('lottie', true);
+    const json = readJson(mocks.savedFiles[0].data);
+
+    expect(json.layers).toHaveLength(2);
+
+    const fillColors = json.layers.map(
+      (layer: { shapes: Array<{ it: Array<{ ty: string; c?: { k: number[] } }> }> }) => {
+        expect(layer.shapes).toHaveLength(1);
+        return layer.shapes[0].it.find((shape) => shape.ty === 'fl')?.c?.k;
+      },
+    );
+
+    expect(fillColors).toEqual([
+      [0, 0, 1, 1],
+      [0, 1, 0, 1],
     ]);
   });
 
