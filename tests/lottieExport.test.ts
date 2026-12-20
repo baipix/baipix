@@ -102,11 +102,21 @@ describe('lottieOf', () => {
   it('preserves fill opacity', () => {
     const doc = createDocument('Alpha', 1, 1, 'art');
     doc.layers[0].pixels[0] = HALF_GREEN;
+
     const json = read(lottieOf(doc));
 
     expect(json.layers[0].shapes[0]?.it.find((shape) => shape.ty === 'fl')?.o?.k).toBeCloseTo(
       (128 / 255) * 100,
     );
+  });
+
+  it('keeps transparent pixels transparent when background is excluded', () => {
+    const doc = createDocument('Transparent', 3, 1, 'art');
+    doc.layers[0].pixels.set([RED, 0, BLUE]);
+
+    const json = read(lottieOf(doc));
+
+    expect(rects(json.layers[0])).toHaveLength(2);
   });
 
   it('adds a full-size background while keeping foreground shapes', () => {
