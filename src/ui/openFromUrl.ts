@@ -33,9 +33,11 @@ async function openSharedFromHash(editor: Editor): Promise<boolean> {
 }
 
 /**
- * `?open=/path/to/drawing.baipix` or `#share=<payload>` opens that drawing once the workspace is
- * loaded, as File › Open would. The parameter or hash is taken out of the address right away, so
- * a reload doesn't open the file a second time. Returns whether a file was opened.
+ * `?open=/path/to/drawing.baipix` opens only a `.baipix` file from this same origin, never one
+ * from elsewhere. `#share=<payload>` opens the drawing encoded in the link.
+ * Both are handled once the workspace is loaded, as File › Open would. The parameter or hash is
+ * taken out of the address right away, so a reload doesn't open the drawing a second time.
+ * Returns whether a file was opened.
  */
 export async function openFromUrl(editor: Editor): Promise<boolean> {
   const params = new URLSearchParams(location.search);
