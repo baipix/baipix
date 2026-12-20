@@ -32,17 +32,30 @@ const read = (json: string): LottieTestJson => JSON.parse(json) as LottieTestJso
 
 function frameDoc() {
   const doc = createDocument('Lottie test', 3, 1, 'art');
-  doc.render = { pixelSize: 2, gap: 1 };
-  doc.layers[0].pixels.set([RED, RED, BLUE]);
+
+  doc.render = {
+    pixelSize: 2,
+    gap: 1,
+  };
+
+  const firstFramePixels = [RED, RED, BLUE];
+  doc.layers[0].pixels.set(firstFramePixels);
+
   addFrame(doc, 0);
-  doc.layers[0].pixels.set([HALF_GREEN, 0, BLUE]);
+
+  const secondFramePixels = [HALF_GREEN, 0, BLUE];
+  doc.layers[0].pixels.set(secondFramePixels);
+
   doc.frames![0].duration = 75;
   doc.frames![1].duration = 150;
+
   return doc;
 }
 
-const rects = (layer: LottieTestJson['layers'][number]) =>
-  layer.shapes.flatMap((group) => group.it.filter((shape) => shape.ty === 'rc'));
+const rects = (layer: LottieTestJson['layers'][number]) => {
+  const shapes = layer.shapes.flatMap((group) => group.it);
+  return shapes.filter((shape) => shape.ty === 'rc');
+};
 
 describe('lottieOf', () => {
   it('writes one shape layer per frame with 100 FPS timing', () => {
