@@ -1004,6 +1004,7 @@ export const ko: Record<MessageKey, string> = {
   'toast.cut': '잘라내었습니다.',
   'toast.layerHidden': '이 레이어는 숨겨져 있습니다. 그리려면 레이어를 표시하세요.',
   'toast.layerLocked': '이 레이어는 잠겨 있습니다. 그리려면 잠금을 해제하세요.',
+  'toast.boardLocked': '이 보드는 잠겨 있습니다. 편집하려면 잠금을 해제하세요.',
   'toast.colorInPalette': '이 색상은 이미 팔레트에 있습니다.',
   'toast.colorNotInPalette': '기본 색상이 팔레트에 없습니다.',
   'toast.emptyDrawing': '그림이 비어 있습니다: 추출할 색상이 없습니다.',

@@ -10,7 +10,7 @@ import { PaletteColorButton } from '../ui/components/PaletteColorButton';
 import { ColorChips } from '../ui/components/ColorChips';
 import { Checkbox } from '../ui/components/Checkbox';
 import { Icon } from '../ui/components/Icon';
-import { MenuHost } from '../ui/components/Menu';
+import { MenuHost, openMenu } from '../ui/components/Menu';
 import { DitherSample } from '../ui/components/DitherSample';
 import { StampThumb } from '../ui/components/StampThumb';
 import { STAMP_COLLECTIONS } from '../engine/stampBrushes';
@@ -653,6 +653,56 @@ function FieldsBlock() {
   );
 }
 
+function BoardRowDemo() {
+  const [locked, setLocked] = useState(true);
+  const [folded, setFolded] = useState(false);
+  return (
+    <div className="ds-list item-list board-block">
+      <div
+        className={`item group-item board-item is-open${locked ? ' is-locked' : ''}`}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          openMenu(e.currentTarget, [
+            {
+              label: locked ? 'Unlock' : 'Lock',
+              icon: locked ? 'unlock' : 'lock',
+              onSelect: () => setLocked(!locked),
+            },
+          ]);
+        }}
+      >
+        <IconButton
+          icon={folded ? 'chevronRight' : 'caret'}
+          className="icon-btn board-toggle"
+          label={folded ? 'Expand the board' : 'Fold the board'}
+          onClick={() => setFolded(!folded)}
+        />
+        <span className="group-icon" aria-hidden="true">
+          <Icon name="board" size={16} />
+        </span>
+        <span className="item-name">Finished icons</span>
+        <span className="item-actions">
+          <IconButton
+            icon={locked ? 'lock' : 'unlock'}
+            className="icon-btn item-action item-lock"
+            label={locked ? 'Unlock' : 'Lock'}
+            pressed={locked}
+            onClick={() => setLocked(!locked)}
+          />
+        </span>
+      </div>
+      {!folded && (
+        <div className="board-layers">
+          <div className="item">
+            <span className="thumb" />
+            <span className="item-name">Artwork</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ListsBlock() {
   const row = (name: string, aside: string, state = '') => (
     <div className={`item${state}`}>
@@ -669,8 +719,14 @@ function ListsBlock() {
     <Block
       id="lists"
       title="Lists"
-      intro="File and layer rows. The name uses the whole row and is cut with an ellipsis; the icons float over its end on hover. A group has a fold arrow and a folder; what's in it is set in by a step per level (two levels at most)."
+      intro="File, board and layer rows. The name uses the whole row and is cut with an ellipsis; the icons float over its end on hover. A group has a fold arrow and a folder; what's in it is set in by a step per level (two levels at most)."
     >
+      <Specimen
+        label="Board row"
+        use="Every board has a row, even in a file with only one board. Its lock button shows on hover and stays visible while locked. Locking protects the board and its contents without changing individual layer locks. The row menu also offers Lock / Unlock; the fold arrow still works while locked."
+      >
+        <BoardRowDemo />
+      </Specimen>
       <div className="ds-list item-list">
         <div className="item group-item" style={{ '--depth': 0 } as React.CSSProperties}>
           <span className="icon-btn group-toggle">

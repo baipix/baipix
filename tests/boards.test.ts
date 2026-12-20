@@ -19,6 +19,127 @@ function twoBoards() {
 }
 
 describe('boards', () => {
+  it('preserves undo and redo steps while a board is locked', () => {
+    const e = twoBoards();
+    const id = e.getState().doc.id;
+    e.setTool('pencil');
+    e.setColor('primary', RED);
+    for (const x of [0, 1]) {
+      e.beginStroke({ x, y: 0 }, false, { shift: false });
+      e.endStroke();
+    }
+    const pixels = () => [...e.getState().doc.layers[0].pixels.slice(0, 2)];
+    e.setBoardLocked(id, true);
+    expect(e.getState().canUndo).toBe(false);
+    e.undo();
+    e.undo();
+    expect(pixels()).toEqual([RED, RED]);
+    expect(e.getState().doc.board?.locked).toBe(true);
+
+    e.setBoardLocked(id, false);
+    e.undo();
+    expect(pixels()).toEqual([RED, 0]);
+    e.setBoardLocked(id, true);
+    expect(e.getState().canRedo).toBe(false);
+    e.redo();
+    e.redo();
+    expect(pixels()).toEqual([RED, 0]);
+    e.setBoardLocked(id, false);
+    e.redo();
+    expect(pixels()).toEqual([RED, RED]);
+    e.undo();
+    e.undo();
+    expect(pixels()).toEqual([0, 0]);
+  });
+
+  it('holds board move history when an affected board is locked, even from another board', () => {
+    const e = twoBoards();
+    const [first, second] = e.getState().boards;
+    e.beginBoardMove();
+    e.moveBoard(second.id, 40, 8);
+    e.endBoardMove();
+    e.switchBoard(first.id);
+    e.setBoardLocked(second.id, true);
+    e.undo();
+    expect(e.getState().boards[1]).toMatchObject({ x: 40, y: 8, locked: true });
+    e.setBoardLocked(second.id, false);
+    e.undo();
+    expect(e.getState().boards[1]).toMatchObject({ x: 24, y: 0 });
+    e.setBoardLocked(second.id, true);
+    e.redo();
+    expect(e.getState().boards[1]).toMatchObject({ x: 24, y: 0, locked: true });
+    e.setBoardLocked(second.id, false);
+    e.redo();
+    expect(e.getState().boards[1]).toMatchObject({ x: 40, y: 8 });
+  });
+
+  it('keeps both sides of a layer transfer intact until both boards are unlocked', () => {
+    const e = twoBoards();
+    const [first, second] = e.getState().boards;
+    e.switchBoard(first.id);
+    const layer = e.getState().doc.layers[0].id;
+    expect(e.moveLayerToBoard(layer, second.id)).toBe(true);
+    const layers = () => e.fileBoards().map((d) => d.layers.map((l) => l.id));
+    const moved = layers();
+    e.setBoardLocked(first.id, true);
+    e.undo();
+    expect(layers()).toEqual(moved);
+    expect(e.getState().doc.id).toBe(second.id);
+    e.setBoardLocked(first.id, false);
+    e.undo();
+    const restored = layers();
+    expect(restored[0]).toContain(layer);
+    expect(restored[1]).not.toContain(layer);
+    e.setBoardLocked(second.id, true);
+    e.redo();
+    expect(layers()).toEqual(restored);
+    expect(e.getState().doc.id).toBe(first.id);
+    e.setBoardLocked(second.id, false);
+    e.redo();
+    expect(layers()).toEqual(moved);
+  });
+
+  it('does not consume a board deletion redo while the restored board is locked', () => {
+    const e = twoBoards();
+    const [first, second] = e.getState().boards;
+    e.deleteBoard(second.id);
+    e.undo();
+    e.switchBoard(first.id);
+    e.setBoardLocked(second.id, true);
+    e.redo();
+    expect(e.getState().boards).toHaveLength(2);
+    e.setBoardLocked(second.id, false);
+    e.redo();
+    expect(e.getState().boards.map((b) => b.id)).toEqual([first.id]);
+  });
+
+  it('reports a board lock when painting or editing pixels on a locked board', () => {
+    const e = twoBoards();
+    const notices: string[] = [];
+    e.onNotice((n) => notices.push(n.type));
+    const id = e.getState().doc.id;
+    e.setBoardLocked(id, true);
+    e.beginStroke({ x: 0, y: 0 }, false, { shift: false });
+    e.fill();
+    e.flip(true);
+    expect(notices).toEqual(['boardLocked', 'boardLocked', 'boardLocked']);
+    expect(e.getState().doc.layers[0].pixels.every((p) => p === 0)).toBe(true);
+  });
+
+  it('holds the deletion toast undo until the board is unlocked', () => {
+    const e = twoBoards();
+    const id = e.getState().doc.id;
+    e.addLayer();
+    const layer = e.getState().doc.layers[1].id;
+    e.deleteLayer();
+    e.setBoardLocked(id, true);
+    expect(e.restoreDeleted()).toBe(false);
+    expect(e.getState().doc.layers).toHaveLength(1);
+    e.setBoardLocked(id, false);
+    expect(e.restoreDeleted()).toBe(true);
+    expect(e.getState().doc.layers[1].id).toBe(layer);
+  });
+
   it('locks a board without changing its layers, blocks edits, and saves the lock', () => {
     const e = twoBoards();
     const [first, second] = e.getState().boards;

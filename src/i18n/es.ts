@@ -935,6 +935,7 @@ export const es: Record<MessageKey, string> = {
   'toast.cut': 'Cortado.',
   'toast.layerHidden': 'Esta capa está oculta. Muéstrala para dibujar en ella.',
   'toast.layerLocked': 'Esta capa está bloqueada. Desbloquéala para dibujar en ella.',
+  'toast.boardLocked': 'Este tablero está bloqueado. Desbloquéalo para editarlo.',
   'toast.colorInPalette': 'Este color ya está en la paleta.',
   'toast.colorNotInPalette': 'El color principal no está en la paleta.',
   'toast.emptyDrawing': 'El dibujo está vacío: no hay colores que extraer.',

@@ -892,6 +892,7 @@ export const zh: Record<MessageKey, string> = {
   'toast.cut': '已剪切。',
   'toast.layerHidden': '此图层已隐藏。显示后才能在其上绘制。',
   'toast.layerLocked': '此图层已锁定。解锁后才能在其上绘制。',
+  'toast.boardLocked': '此画板已锁定。解锁后才能编辑。',
   'toast.colorInPalette': '此颜色已在调色板中。',
   'toast.colorNotInPalette': '主颜色不在调色板中。',
   'toast.emptyDrawing': '画作是空的：没有可提取的颜色。',

@@ -13,7 +13,7 @@ import { clipSelection, type Selection } from '../../engine/selection';
 import { findGroup, isShown } from '../../engine/groups';
 import { hasBackground, isBoard, isEmptyBoard, type Layer, type PixelDoc } from '../../engine/document';
 import { gridInk } from '../render/grid';
-import type { ToolId } from '../../engine/tools';
+import { TOOLS, type ToolId } from '../../engine/tools';
 import { t as translate, useT } from '../../i18n';
 import { useActions } from '../ActionsContext';
 import { useEditor, useEditorState } from '../EditorContext';
@@ -1308,8 +1308,11 @@ export function CanvasView() {
               b.y - Math.ceil(((LABEL.size + LABEL.gap + 4) * viewport.dpr) / viewport.scale) &&
             p.y + (doc.board?.y ?? 0) < b.y + b.height,
         )
-      )
+      ) {
+        if (TOOLS[st.tool].editsPixels) toast(translate('toast.boardLocked'));
+        cancelPendingTouchGesture(e);
         return;
+      }
       // The board tool: a board, the active one or another, is dragged by its body too (a click
       // selects it, Alt-drag copies it); beside every board, a drag draws a new one, corner to corner.
       if (st.tool === 'board' && e.button === 0) {
