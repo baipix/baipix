@@ -220,14 +220,23 @@ export function createActions(editor: Editor) {
   /** Renders the board's frames as standard Lottie JSON. */
   function lottieTextOf(d: PixelDoc, onlyActiveLayer: boolean, quiet = false): string {
     const geometry = renderGeometry(d.width, d.height, d.render.pixelSize, d.render.gap);
-    if (!quiet && geometry.pixelSize !== d.render.pixelSize)
-      toast(t('toast.exportShrunk', { size: geometry.pixelSize }));
+    const pixelSizeChanged = geometry.pixelSize !== d.render.pixelSize;
 
-    const withBackground = !onlyActiveLayer && uiStore.get().exportBackground && hasBackground(d);
-    return lottieOf(d, {
+    if (!quiet && pixelSizeChanged) {
+      toast(t('toast.exportShrunk', { size: geometry.pixelSize }));
+    }
+
+    const exportBackground = uiStore.get().exportBackground;
+    const withBackground = !onlyActiveLayer && exportBackground && hasBackground(d);
+
+    const onlyLayer = onlyActiveLayer ? d.layers[d.activeLayer] : undefined;
+
+    const exportOptions = {
       includeBackground: withBackground,
-      ...(onlyActiveLayer && { onlyLayer: d.layers[d.activeLayer] }),
-    });
+      ...(onlyLayer && { onlyLayer }),
+    };
+
+    return lottieOf(d, exportOptions);
   }
 
   /** Renders the board's frames and encodes them as an animated GIF. */
