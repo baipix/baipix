@@ -4,6 +4,7 @@ import { hasBackground, type Layer, type PixelDoc } from '../document';
 import { DEFAULT_DURATION, celOf, frameCount } from '../frames';
 import { colorRects, renderGeometry, type ColorRect, type RenderGeometry } from './svg';
 
+/** 100 FPS gives the timeline the 10 ms precision required by the export. */
 const FPS = 100;
 const MS_PER_FRAME = 1000 / FPS;
 
@@ -40,7 +41,7 @@ interface LottieShapeLayer {
 }
 
 interface LottieComposition {
-  v: string;
+  ver: number;
   fr: number;
   ip: number;
   op: number;
@@ -212,7 +213,7 @@ export function lottieOf(doc: PixelDoc, options: LottieExportOptions = {}): stri
   }
 
   const composition: LottieComposition = {
-    v: '5.7.15',
+    ver: 10001,
     fr: FPS,
     ip: 0,
     op: time,

@@ -20,6 +20,7 @@ type Shape = {
 };
 type ShapeGroup = { ty: 'gr'; it: Shape[] };
 type LottieTestJson = {
+  ver: number;
   fr: number;
   w: number;
   h: number;
@@ -61,7 +62,15 @@ describe('lottieOf', () => {
   it('writes one shape layer per frame with 100 FPS timing', () => {
     const json = read(lottieOf(frameDoc()));
 
-    expect(json).toMatchObject({ fr: 100, w: 8, h: 2, ip: 0, op: 23 });
+    expect(json).toMatchObject({
+      ver: 10001,
+      fr: 100,
+      w: 8,
+      h: 2,
+      ip: 0,
+      op: 23,
+    });
+    expect(json).not.toHaveProperty('v');
     expect(json.layers).toHaveLength(2);
     expect(json.layers.map(({ ty, ip, op }) => ({ ty, ip, op }))).toEqual([
       { ty: 4, ip: 0, op: 8 },
