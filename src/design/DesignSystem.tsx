@@ -851,7 +851,7 @@ function SurfacesBlock() {
         </Specimen>
         <Specimen
           label="Stamp picker"
-          use="The Stamp tool's choice: a button with the current stamp, which opens a grid by collection and category. The thumbnails show the colors from the four-color Game Boy palette when Palette colors is on, or the original colors when off."
+          use="The Stamp tool's choice: a button with the current stamp, which opens a grid by collection and category. The thumbnails show the colors from the four-color Game Boy palette when Palette colors is on, or the original colors when off. Collections from the library will join Nature here."
         >
           <div className="popover stamp-picker ds-static" style={{ position: 'static' }}>
             <div className="popover-header">Nature</div>
