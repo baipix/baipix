@@ -11,6 +11,7 @@ import { zh } from '../src/i18n/zh';
 import { ko } from '../src/i18n/ko';
 import { pt } from '../src/i18n/pt';
 import { de } from '../src/i18n/de';
+import { fa } from '../src/i18n/fa';
 
 const translations: Record<Exclude<Locale, 'en'>, Record<MessageKey, string>> = {
   fr,
@@ -22,6 +23,7 @@ const translations: Record<Exclude<Locale, 'en'>, Record<MessageKey, string>> = 
   ko,
   pt,
   de,
+  fa,
 };
 
 const getPlaceholders = (text: string): string[] =>
@@ -109,6 +111,14 @@ describe('browser language selection', () => {
   it('selects German when it is the first supported browser language', () => {
     expect(resolveLocaleSelection(undefined, undefined, ['de-DE', 'en-US'])).toEqual({
       locale: 'de',
+      preference: 'auto',
+      notify: true,
+    });
+  });
+
+  it('selects Persian when it is the first supported browser language', () => {
+    expect(resolveLocaleSelection(undefined, undefined, ['fa-IR', 'en-US'])).toEqual({
+      locale: 'fa',
       preference: 'auto',
       notify: true,
     });
