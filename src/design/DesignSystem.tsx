@@ -884,8 +884,8 @@ function SurfacesBlock() {
             <span>Grass tufts</span>
             <Icon name="caret" size={12} />
           </button>
+          <Checkbox checked={paletteColors} onChange={setPaletteColors} label="Palette colors" />
         </Specimen>
-        <Checkbox checked={paletteColors} onChange={setPaletteColors} label="Palette colors" />
         <Specimen
           label="Size list"
           use="Starting points for a new file (the new file dialog, the first launch): plain rows: the name, the size and what it sets up. A click picks one, a double-click or Enter starts with it."
