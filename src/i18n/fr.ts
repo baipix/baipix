@@ -887,7 +887,7 @@ export const fr: Record<MessageKey, string> = {
   'toast.notBaipix': "Ce n'est pas un fichier .baipix valide.",
   'toast.shareCopied': 'Lien de partage copié dans le presse-papiers.',
   'toast.shareTooLarge':
-    'Ce dessin est trop volumineux pour un lien. Téléchargez-le plutôt en fichier .baipix.',
+    'Ce dessin est trop volumineux pour un lien. Télécharge-le plutôt en fichier .baipix.',
   'toast.shareTooLargeAction': 'Télécharger .baipix',
   'toast.shareClipboardFailed': 'Impossible de copier le lien dans le presse-papiers.',
   'toast.shareInvalid': 'Ce lien de partage est invalide ou corrompu.',
