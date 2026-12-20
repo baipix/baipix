@@ -14,7 +14,7 @@ description: 'Export pixel art from Baipix: PNG at 1× to 32×, animated GIF and
 ## Size and background
 
 - **Pixel size**, 1× to 32×: how many screen pixels each drawing pixel becomes. A 32 × 32 sprite at 8× is a 256 × 256 image.
-- The **gap** set in the Board section spaces the pixels apart, for an LED look, in PNG, GIF, SVG and sprite sheet exports.
+- The **gap** set in the Board section spaces the pixels apart, for an LED look, in PNG, GIF, Lottie, SVG and sprite sheet exports.
 - **Include the background**: the board's background color, or a transparent image.
 - **Active layer only**: just the layer you're on. Not for Aseprite or Layers + sprite sheet, which keep every layer.
 
