@@ -19,6 +19,14 @@ interface LottieValue<T> {
   k: T;
 }
 
+interface LottieLayerTransform {
+  o: LottieValue<number>;
+  r: LottieValue<number>;
+  p: LottieValue<[number, number, number]>;
+  a: LottieValue<[number, number, number]>;
+  s: LottieValue<[number, number, number]>;
+}
+
 interface LottieShapeLayer {
   ddd: 0;
   ind: number;
@@ -27,13 +35,7 @@ interface LottieShapeLayer {
   ip: number;
   op: number;
   st: 0;
-  ks: {
-    o: LottieValue<number>;
-    r: LottieValue<number>;
-    p: LottieValue<[number, number, number]>;
-    a: LottieValue<[number, number, number]>;
-    s: LottieValue<[number, number, number]>;
-  };
+  ks: LottieLayerTransform;
   shapes: unknown[];
 }
 
@@ -72,38 +74,59 @@ const shapeTransform = () => ({
 });
 
 function shapeGroup(color: Color, rects: ColorRect[]): unknown {
-  return {
-    ty: 'gr',
-    nm: `Color ${red(color)},${green(color)},${blue(color)}`,
-    it: [
-      ...rects.map(({ x, y, width, height }) => ({
-        ty: 'rc',
-        d: 1,
-        nm: 'Rectangle',
-        p: staticValue([x + width / 2, y + height / 2]),
-        s: staticValue([width, height]),
-        r: staticValue(0),
-      })),
-      {
-        ty: 'fl',
-        nm: 'Fill',
-        c: staticValue([red(color) / 255, green(color) / 255, blue(color) / 255, 1]),
-        o: staticValue((alpha(color) / 255) * 100),
-        r: 1,
-      },
-      shapeTransform(),
-    ],
+  const redValue = red(color);
+  const greenValue = green(color);
+  const blueValue = blue(color);
+  const alphaValue = alpha(color);
+
+  const colorName = `Color ${redValue},${greenValue},${blueValue}`;
+
+  const rectangles = rects.map(({ x, y, width, height }) => ({
+    ty: 'rc',
+    d: 1,
+    nm: 'Rectangle',
+    p: staticValue([x + width / 2, y + height / 2]),
+    s: staticValue([width, height]),
+    r: staticValue(0),
+  }));
+
+  const fill = {
+    ty: 'fl',
+    nm: 'Fill',
+    c: staticValue([redValue / 255, greenValue / 255, blueValue / 255, 1]),
+    o: staticValue((alphaValue / 255) * 100),
+    r: 1,
   };
+
+  const items = [...rectangles, fill, shapeTransform()];
+
+  const group = {
+    ty: 'gr',
+    nm: colorName,
+    it: items,
+  };
+
+  return group;
 }
 
 function groupedShapes(rects: ColorRect[]): unknown[] {
-  const byColor = new Map<Color, ColorRect[]>();
+  const rectsByColor = new Map<Color, ColorRect[]>();
+
   for (const rect of rects) {
-    const sameColor = byColor.get(rect.color);
-    if (sameColor) sameColor.push(rect);
-    else byColor.set(rect.color, [rect]);
+    const colorRects = rectsByColor.get(rect.color) ?? [];
+
+    colorRects.push(rect);
+    rectsByColor.set(rect.color, colorRects);
   }
-  return [...byColor].map(([color, colorRects]) => shapeGroup(color, colorRects));
+
+  const groups = [];
+
+  for (const [color, colorRects] of rectsByColor) {
+    const group = shapeGroup(color, colorRects);
+    groups.push(group);
+  }
+
+  return groups;
 }
 
 function durationFrames(ms: number): number {
@@ -116,15 +139,20 @@ function frameShapes(
   geometry: RenderGeometry,
   options: LottieExportOptions,
 ): unknown[] {
-  const onlyLayer = options.onlyLayer
-    ? { ...options.onlyLayer, pixels: celOf(doc, options.onlyLayer, frame).pixels }
-    : undefined;
+  const layer = options.onlyLayer;
+  const layerPixels = layer ? celOf(doc, layer, frame).pixels : undefined;
+
+  const onlyLayer = layer && layerPixels ? { ...layer, pixels: layerPixels } : undefined;
   const includeBackground = !onlyLayer && options.includeBackground === true && hasBackground(doc);
+
+  const skipGuides = !onlyLayer;
+
   const pixels = flattenFrame(doc, frame, {
     includeBackground,
     ...(onlyLayer && { onlyLayer }),
-    ...(!onlyLayer && { skipGuides: true }),
+    ...(skipGuides && { skipGuides: true }),
   });
+
   let rects = colorRects(pixels, doc.width, doc.height, geometry);
 
   if (includeBackground) {
@@ -146,7 +174,9 @@ function shapeLayer(
   end: number,
   options: LottieExportOptions,
 ): LottieShapeLayer {
-  return {
+  const shapes = frameShapes(doc, frame, geometry, options);
+
+  const layer: LottieShapeLayer = {
     ddd: 0,
     ind: frame + 1,
     ty: 4,
@@ -155,20 +185,29 @@ function shapeLayer(
     op: end,
     st: 0,
     ks: layerTransform(),
-    shapes: frameShapes(doc, frame, geometry, options),
+    shapes,
   };
+
+  return layer;
 }
 
 /** Builds a standard Lottie JSON animation without changing the document's active frame. */
 export function lottieOf(doc: PixelDoc, options: LottieExportOptions = {}): string {
   const geometry = renderGeometry(doc.width, doc.height, doc.render.pixelSize, doc.render.gap);
+
   const layers: LottieShapeLayer[] = [];
   let time = 0;
 
   for (let frame = 0; frame < frameCount(doc); frame++) {
-    const duration = doc.frames?.[frame].duration ?? DEFAULT_DURATION;
-    const end = time + durationFrames(duration);
-    layers.push(shapeLayer(doc, frame, geometry, time, end, options));
+    const frameData = doc.frames?.[frame];
+    const duration = frameData?.duration ?? DEFAULT_DURATION;
+
+    const frameDuration = durationFrames(duration);
+    const end = time + frameDuration;
+
+    const layer = shapeLayer(doc, frame, geometry, time, end, options);
+
+    layers.push(layer);
     time = end;
   }
 
