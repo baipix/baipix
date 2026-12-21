@@ -248,3 +248,34 @@ test('imports a sprite sheet with its JSON, each frame keeping its duration', as
   const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((m) => Number(m[1]));
   expect(durations).toEqual([80, 280]);
 });
+
+test('shares a drawing as a link and opens it in a new workspace', async ({ page, context, browser }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await createNewFile(page);
+
+  const layerPanel = page.locator('aside.panel-left');
+  await layerPanel.getByRole('button', { name: 'New layer' }).click();
+  await expect.poll(() => getLayerNames(page)).toEqual(['Layer 2', 'Layer 1']);
+
+  await clickMenuItem(page, 'File', 'Share link');
+  await expect(page.getByText('Share link copied to clipboard.')).toBeVisible();
+
+  const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(shareUrl).toContain('#share=');
+
+  const sharedContext = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    locale: 'en-US',
+  });
+
+  try {
+    const sharedPage = await sharedContext.newPage();
+    await sharedPage.goto(shareUrl);
+    await expect(sharedPage.locator('canvas.canvas')).toBeVisible();
+
+    await expect.poll(() => getLayerNames(sharedPage)).toEqual(['Layer 2', 'Layer 1']);
+    expect(sharedPage.url()).not.toContain('#share=');
+  } finally {
+    await sharedContext.close();
+  }
+});
