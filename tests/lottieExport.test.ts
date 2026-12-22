@@ -20,6 +20,7 @@ type Shape = {
 };
 type ShapeGroup = { ty: 'gr'; it: Shape[] };
 type LottieTestJson = {
+  v: string;
   ver: number;
   fr: number;
   w: number;
@@ -70,7 +71,7 @@ describe('lottieOf', () => {
       ip: 0,
       op: 23,
     });
-    expect(json).not.toHaveProperty('v');
+    expect(json).toHaveProperty('v', '5.7.0');
     expect(json.layers).toHaveLength(2);
     expect(json.layers.map(({ ty, ip, op }) => ({ ty, ip, op }))).toEqual([
       { ty: 4, ip: 0, op: 8 },

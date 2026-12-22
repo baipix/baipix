@@ -41,6 +41,9 @@ interface LottieShapeLayer {
 }
 
 interface LottieComposition {
+  /** Compatibility marker required by LottieFiles. */
+  v: string;
+  /** Lottie specification version: 1.0.1 (MMmmpp encoding). */
   ver: number;
   fr: number;
   ip: number;
@@ -213,6 +216,7 @@ export function lottieOf(doc: PixelDoc, options: LottieExportOptions = {}): stri
   }
 
   const composition: LottieComposition = {
+    v: '5.7.0',
     ver: 10001,
     fr: FPS,
     ip: 0,

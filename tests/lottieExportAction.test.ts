@@ -71,7 +71,13 @@ describe('Lottie export actions', () => {
 
     expect(mocks.savedFiles).toHaveLength(1);
     expect(mocks.savedFiles[0]).toMatchObject({ filename: 'Sprite.json', mime: 'application/json' });
-    expect(readJson(mocks.savedFiles[0].data)).toMatchObject({ fr: 100, w: 2, h: 1 });
+    expect(readJson(mocks.savedFiles[0].data)).toMatchObject({
+      v: '5.7.0',
+      ver: 10001,
+      fr: 100,
+      w: 2,
+      h: 1,
+    });
     expect(doc.activeFrame).toBe(before);
   });
 
