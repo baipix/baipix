@@ -136,7 +136,9 @@ describe('Lottie export actions', () => {
 
     const json = readJson(mocks.savedFiles[0].data);
     expect(json.layers[0].shapes).toHaveLength(2);
-    expect(json.layers[0].shapes[0].it[0].s.k).toEqual([2, 1]);
+
+    const shapes = json.layers[0].shapes;
+    expect(shapes[shapes.length - 1].it[0].s.k).toEqual([2, 1]);
   });
 
   it('puts every board in a ZIP as a separate JSON file', async () => {

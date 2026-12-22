@@ -127,9 +127,16 @@ describe('lottieOf', () => {
     doc.layers[0].pixels[0] = RED;
 
     const json = read(lottieOf(doc, { includeBackground: true }));
-    const background = json.layers[0].shapes.find((group) => group.it[0]?.ty === 'rc');
+    const shapes = json.layers[0].shapes;
+    const background = shapes[shapes.length - 1];
     const backgroundRect = background?.it.find((shape) => shape.ty === 'rc');
 
+    expect(background?.it.find((shape) => shape.ty === 'fl')?.c?.k).toEqual([
+      20 / 255,
+      30 / 255,
+      40 / 255,
+      1,
+    ]);
     expect(backgroundRect?.p?.k).toEqual([3.5, 1.5]);
     expect(backgroundRect?.s?.k).toEqual([7, 3]);
     expect(rects(json.layers[0])).toHaveLength(2);

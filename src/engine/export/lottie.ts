@@ -161,7 +161,7 @@ function frameShapes(
     // Remove cells that are exactly the background: the full-size rectangle below covers them and
     // also fills the gaps between pixels, just like the SVG export.
     rects = rects.filter(({ color }) => color !== doc.background);
-    rects.unshift({ color: doc.background, x: 0, y: 0, width: geometry.width, height: geometry.height });
+    rects.push({ color: doc.background, x: 0, y: 0, width: geometry.width, height: geometry.height });
   }
 
   return groupedShapes(rects);
