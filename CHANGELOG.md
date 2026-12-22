@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Export an animation as Lottie: a vector .json where each frame keeps its duration, rounded to 10 ms, with the pixel size, gap and background picked. With All boards, one .json per board in a .zip. ([#1003](https://github.com/baipix/baipix/pull/1003))
 - Share a drawing as a link: File › Share link copies a link that opens the whole file, boards and frames included, with nothing stored on a server. ([#985](https://github.com/baipix/baipix/pull/985))
 - With the grid on, the line under the canvas counts the drawing's different tiles, the number a Game Boy, GB Studio or NES tile budget counts. Repeated tiles count once, and empty ones as one kind. Tiles are 8×8 to start with, and their size is next to Grid in the display options. ([#963](https://github.com/baipix/baipix/pull/963))
 - The Stamp tool, N: paint with ready-made pixel-art pieces. It starts with 33 Nature stamps of grass, leaves, clouds and stones, each in a few shapes, picked from a grid in its options. Click to place one, or drag to scatter them: each stamp picks a shape, a flip and a small shift. With Palette colors on (the default), each shade is mapped to its nearest color in the current palette; turn it off to keep the stamps' original colors. The picker thumbnails follow the same mapping. Density sets the spacing. ([#954](https://github.com/baipix/baipix/pull/954), [#971](https://github.com/baipix/baipix/pull/971), [#977](https://github.com/baipix/baipix/pull/977))

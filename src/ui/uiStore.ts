@@ -88,7 +88,7 @@ export interface UiState {
   stylusMode: 'auto' | 'on' | 'off';
   /** A pen has reported variable pressure, so pressure controls can be shown. */
   stylusPressureDetected: boolean;
-  exportFormat: 'png' | 'gif' | 'sequence' | 'frames' | 'svg' | 'aseprite' | 'tileset' | 'layers';
+  exportFormat: 'png' | 'gif' | 'lottie' | 'sequence' | 'frames' | 'svg' | 'aseprite' | 'tileset' | 'layers';
   /** The language picked in the Code dialog. */
   exportCode: CodeLanguage;
   exportActiveLayer: boolean;

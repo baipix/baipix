@@ -13,6 +13,14 @@ export interface RenderGeometry {
 
 export const MAX_EXPORT_SIZE = 8192;
 
+export interface ColorRect {
+  color: Color;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 /**
  * Output size for a document rendered with a pixel size and gap. The pixel size is halved
  * until the image fits within MAX_EXPORT_SIZE.
@@ -42,22 +50,21 @@ const fillAttrs = (c: Color): string =>
   `fill="${toHex(c)}"${alpha(c) < 255 ? ` fill-opacity="${(alpha(c) / 255).toFixed(3)}"` : ''}`;
 
 /**
- * One <path> per color. Without a gap, horizontal runs of the same color are merged into a single
- * rectangle, which keeps files small and makes them pleasant to edit in design tools.
+ * The colored rectangles used by vector exports. Without a gap, horizontal runs of the same color
+ * are merged into a single rectangle, which keeps files small and makes them pleasant to edit in
+ * design tools. Lottie uses these same rectangles instead of trying to parse SVG paths.
  */
-function colorPaths(
+export function colorRects(
   pixels: Uint32Array,
   docWidth: number,
   docHeight: number,
   geometry: RenderGeometry,
-): string[] {
+): ColorRect[] {
   const { pixelSize: k, gap: g } = geometry;
   const step = k + g;
-  const paths = new Map<Color, string[]>();
-  const add = (c: Color, d: string) => {
-    const list = paths.get(c);
-    if (list) list.push(d);
-    else paths.set(c, [d]);
+  const rects: ColorRect[] = [];
+  const add = (color: Color, x: number, y: number, width: number) => {
+    rects.push({ color, x, y, width, height: k });
   };
   for (let y = 0; y < docHeight; y++) {
     for (let x = 0; x < docWidth; x++) {
@@ -66,15 +73,45 @@ function colorPaths(
       if (g === 0) {
         let end = x + 1;
         while (end < docWidth && pixels[y * docWidth + end] === c) end++;
-        const w = (end - x) * k;
-        add(c, `M${x * k} ${y * k}h${w}v${k}h-${w}z`);
+        add(c, x * k, y * k, (end - x) * k);
         x = end - 1;
       } else {
-        add(c, `M${x * step} ${y * step}h${k}v${k}h-${k}z`);
+        add(c, x * step, y * step, k);
       }
     }
   }
-  return [...paths].map(([c, d]) => `<path ${fillAttrs(c)} d="${d.join('')}"/>`);
+  return rects;
+}
+
+function colorPaths(
+  pixels: Uint32Array,
+  docWidth: number,
+  docHeight: number,
+  geometry: RenderGeometry,
+): string[] {
+  const rects = colorRects(pixels, docWidth, docHeight, geometry);
+  const pathsByColor = new Map<Color, string[]>();
+
+  for (const rect of rects) {
+    const { color, x, y, width, height } = rect;
+    const path = `M${x} ${y}h${width}v${height}h-${width}z`;
+
+    const colorPaths = pathsByColor.get(color) ?? [];
+
+    colorPaths.push(path);
+    pathsByColor.set(color, colorPaths);
+  }
+
+  const paths: string[] = [];
+
+  for (const [color, colorRects] of pathsByColor) {
+    const pathData = colorRects.join('');
+    const svgPath = `<path ${fillAttrs(color)} d="${pathData}"/>`;
+
+    paths.push(svgPath);
+  }
+
+  return paths;
 }
 
 function svgDocument(geometry: RenderGeometry, background: Color, body: string[]): string {
