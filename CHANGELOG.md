@@ -73,6 +73,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Website
 
+- On a phone, the pull request links at the end of a changelog line wrap instead of running off the edge. ([#1014](https://github.com/baipix/baipix/pull/1014))
 - A frog jumping on its lily pad replaces the slime on the home page, /draw, the animation page, the roadmap and the docs. Its pond was made with the Stamp tool. ([#974](https://github.com/baipix/baipix/pull/974))
 
 ### Thanks
