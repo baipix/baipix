@@ -63,6 +63,10 @@ export function fileMenu(
       label: t('file.download'),
       onSelect: () => (editor.switchFile(file.id), void actions.saveDocument()),
     },
+    {
+      label: t('file.shareLink'),
+      onSelect: () => (editor.switchFile(file.id), void actions.shareLink()),
+    },
     '-',
     {
       label: t('common.delete'),
@@ -183,6 +187,7 @@ export const MENU_BAR: MenuBarMenu[] = [
           onSelect: renameFile,
         },
         { label: t('file.download'), onSelect: () => void actions.saveDocument() },
+        { label: t('file.shareLink'), onSelect: () => void actions.shareLink() },
         '-',
         {
           label: t('menu.export'),

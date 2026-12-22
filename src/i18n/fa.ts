@@ -251,6 +251,7 @@ export const fa: Record<MessageKey, string> = {
   'file.actions': 'عملیات فایل',
   'file.duplicate': 'تکثیر',
   'file.download': 'بارگیری به‌صورت .baipix',
+  'file.shareLink': 'اشتراک‌گذاری پیوند',
   'file.rename': 'تغییر نام',
 
   'group.create': 'گروه کردن انتخاب',
@@ -400,6 +401,7 @@ export const fa: Record<MessageKey, string> = {
   'stamp.grayStones': 'سنگ‌های خاکستری',
   'stamp.darkPebbles': 'ریزه‌سنگ‌های تیره',
   'stamp.grassyRocks': 'سنگ‌ها در چمن',
+  'stamp.paletteColors': 'رنگ‌های پالت',
   'stamp.densityHint': 'چگالی بالاتر مهرها را به هم نزدیک‌تر می‌کند.',
   'options.stabilizer': 'لرزش‌گیر',
   'options.stabilizerHint':
@@ -871,6 +873,11 @@ export const fa: Record<MessageKey, string> = {
     'این فایل {count} فریم دارد. Baipix حداکثر {max} فریم را پشتیبانی می‌کند. تعدادی فریم را در Aseprite حذف کنید.',
   'toast.asepriteCelTooLarge': 'سل Aseprite از بیشینه مساحت واردسازی ({max} پیکسل) فراتر می‌رود.',
   'toast.notBaipix': 'این فایل .baipix معتبر نیست.',
+  'toast.shareCopied': 'پیوند اشتراک‌گذاری در کلیپ‌بورد کپی شد.',
+  'toast.shareTooLarge': 'این طرح برای پیوند بسیار بزرگ است. به‌جای آن به‌صورت فایل .baipix بارگیری کنید.',
+  'toast.shareTooLargeAction': 'بارگیری .baipix',
+  'toast.shareClipboardFailed': 'کپی کردن پیوند در کلیپ‌بورد انجام نشد.',
+  'toast.shareInvalid': 'این پیوند اشتراک‌گذاری نامعتبر یا خراب است.',
   'toast.notImage': 'این فایل تصویر نیست. از PNG، GIF، JPEG یا WebP استفاده کنید.',
   'toast.unreadableImage': 'این تصویر خوانده نمی‌شود.',
   'toast.imageAsLayer': 'تصویر روی لایه‌ای جدید اضافه شد.',

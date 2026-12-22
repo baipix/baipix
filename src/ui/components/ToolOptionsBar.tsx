@@ -819,6 +819,11 @@ export function ToolOptionsBar() {
       body = (
         <>
           <StampPicker />
+          <Checkbox
+            checked={options.stampPaletteColors}
+            onChange={set('stampPaletteColors')}
+            label={t('stamp.paletteColors')}
+          />
           <Row label={t('options.density')}>
             <NumberField
               slider

@@ -243,6 +243,7 @@ export const de: Record<MessageKey, string> = {
   'file.actions': 'Dateiaktionen',
   'file.duplicate': 'Duplizieren',
   'file.download': 'Als .baipix herunterladen',
+  'file.shareLink': 'Link teilen',
   'file.rename': 'Umbenennen',
   'group.create': 'Auswahl gruppieren',
   'group.ungroup': 'Gruppierung aufheben',
@@ -388,6 +389,7 @@ export const de: Record<MessageKey, string> = {
   'stamp.grayStones': 'Graue Steine',
   'stamp.darkPebbles': 'Dunkle Kieselsteine',
   'stamp.grassyRocks': 'Felsen im Gras',
+  'stamp.paletteColors': 'Palettenfarben',
   'stamp.densityHint': 'Höhere Dichte setzt die Stempel näher zusammen.',
   'options.stabilizer': 'Stabilisator',
   'options.stabilizerHint':
@@ -858,6 +860,12 @@ export const de: Record<MessageKey, string> = {
     'Die Datei enthält {count} Frames. Baipix unterstützt bis zu {max} Frames. Entferne einige Frames in Aseprite.',
   'toast.asepriteCelTooLarge': 'Das Aseprite-Cel überschreitet den maximalen Importbereich von {max} Pixeln.',
   'toast.notBaipix': 'Dies ist keine gültige .baipix-Datei.',
+  'toast.shareCopied': 'Freigabelink in die Zwischenablage kopiert.',
+  'toast.shareTooLarge':
+    'Diese Zeichnung ist zu groß für einen Link. Lade sie stattdessen als .baipix-Datei herunter.',
+  'toast.shareTooLargeAction': '.baipix herunterladen',
+  'toast.shareClipboardFailed': 'Link konnte nicht in die Zwischenablage kopiert werden.',
+  'toast.shareInvalid': 'Dieser Freigabelink ist ungültig oder beschädigt.',
   'toast.notImage': 'Diese Datei ist kein Bild. Nutze ein PNG, GIF, JPEG oder WebP.',
   'toast.unreadableImage': 'Dieses Bild kann nicht gelesen werden.',
   'toast.imageAsLayer': 'Bild auf einer neuen Ebene hinzugefügt.',

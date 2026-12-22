@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { pack } from '../engine/color';
 import { Editor } from '../engine/editor';
+import { PaletteIndex, presetColors } from '../engine/palette';
 import { EditorContext } from '../ui/EditorContext';
 import { AnchorGrid, type Anchor } from '../ui/components/AnchorGrid';
 import { LightStage } from '../ui/components/LightStage';
@@ -72,6 +73,8 @@ gradientEditor.setOption('gradientStops', [
   { at: 0.5, color: pack(239, 125, 87) },
   { at: 1, color: pack(255, 205, 117) },
 ]);
+
+const stampDemoPalette = new PaletteIndex(presetColors('gameboy'));
 
 /** Demo artwork for the recent-file thumbnail, using the existing sprite template. */
 const menuDemoArt = TEMPLATE_ART.sprite;
@@ -735,6 +738,8 @@ function PillTabsDemo() {
 
 function SurfacesBlock() {
   const grass = STAMP_COLLECTIONS[0].categories[0];
+  const [paletteColors, setPaletteColors] = useState(true);
+
   return (
     <Block id="surfaces" title="Surfaces">
       <div className="ds-grid">
@@ -846,7 +851,7 @@ function SurfacesBlock() {
         </Specimen>
         <Specimen
           label="Stamp picker"
-          use="The Stamp tool's choice: a button with the current stamp, which opens a grid by collection and category, to pick one by how it looks. The current one has the violet frame. Collections from the library will join Nature here."
+          use="The Stamp tool's choice: a button with the current stamp, which opens a grid by collection and category. The thumbnails show the colors from the four-color Game Boy palette when Palette colors is on, or the original colors when off. Collections from the library will join Nature here."
         >
           <div className="popover stamp-picker ds-static" style={{ position: 'static' }}>
             <div className="popover-header">Nature</div>
@@ -862,7 +867,7 @@ function SurfacesBlock() {
                       aria-label={p.id}
                       aria-pressed={k === 0}
                     >
-                      <StampThumb preset={p} />
+                      <StampThumb preset={p} palette={stampDemoPalette} paletteColors={paletteColors} />
                     </button>
                   ))}
                 </div>
@@ -870,10 +875,16 @@ function SurfacesBlock() {
             </div>
           </div>
           <button type="button" className="stamp-picker-button" aria-expanded="true">
-            <StampThumb preset={grass.presets[0]} size={20} />
+            <StampThumb
+              preset={grass.presets[0]}
+              size={20}
+              palette={stampDemoPalette}
+              paletteColors={paletteColors}
+            />
             <span>Grass tufts</span>
             <Icon name="caret" size={12} />
           </button>
+          <Checkbox checked={paletteColors} onChange={setPaletteColors} label="Palette colors" />
         </Specimen>
         <Specimen
           label="Size list"

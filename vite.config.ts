@@ -15,6 +15,17 @@ const analytics = (): Plugin => ({
   transformIndexHtml: (html) => html.replace('</body>', `<script>${ANALYTICS_SNIPPET}</script></body>`),
 });
 
+/**
+ * Workbox settings for the editor's service worker. The navigation denylist keeps the service worker from answering
+ * navigations to the Design System page with the editor's index.html: design.html is not precached, so without it
+ * the navigation fallback would serve the editor in its place.
+ */
+export const PWA_WORKBOX_OPTIONS = {
+  globPatterns: ['**/*.{js,css,html,woff,woff2,png}'],
+  globIgnores: ['design.html', 'assets/design-*'],
+  navigateFallbackDenylist: [/^\/app\/design\.html/],
+};
+
 // `npm run build:single` produces one self-contained index.html (handy for sharing or embedding).
 export default defineConfig(({ command, mode }) => ({
   plugins:
@@ -28,10 +39,7 @@ export default defineConfig(({ command, mode }) => ({
             injectRegister: false,
             scope: '/app/',
             includeAssets: ['pwa-192.png', 'pwa-512.png'],
-            workbox: {
-              globPatterns: ['**/*.{js,css,html,woff,woff2,png}'],
-              globIgnores: ['design.html', 'assets/design-*'],
-            },
+            workbox: PWA_WORKBOX_OPTIONS,
             manifest: {
               name: 'Baipix',
               short_name: 'Baipix',

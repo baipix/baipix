@@ -294,6 +294,10 @@ body {
   transform: none !important;
   opacity: 1 !important;
 }
+/* The stamp picker keeps its 296px, as in the editor: a narrower padding lets it fit its column. */
+.ds-stage:has(> .stamp-picker) {
+  padding-inline: 4px;
+}
 
 /* Accessibility */
 .ds-table {
