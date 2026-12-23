@@ -129,12 +129,30 @@ export function setLocale(next: Locale, preference: LocalePreference = 'auto'): 
 
 export type Vars = Record<string, string | number>;
 
+/** Locales rendered right-to-left. Bidi isolates apply only to these. */
+const RTL_LOCALES: ReadonlySet<Locale> = new Set(['fa']);
+
+/**
+ * Unicode bidi isolates (UAX #9): FSI…PDI wraps an interpolated value as its
+ * own directional run, so embedded punctuation — the leading dot of an
+ * extension, the parentheses of a size — resolves inside the value instead of
+ * against the surrounding RTL paragraph. FSI picks the value's direction from
+ * its first strong character, so a Persian-named layer still renders RTL.
+ */
+const FIRST_STRONG_ISOLATE = '\u2068';
+const POP_DIRECTIONAL_ISOLATE = '\u2069';
+
 /** Translates a key, replacing `{name}` placeholders. Falls back to English, then to the key. */
 export function t(key: MessageKey, vars?: Vars): string {
   const template = dictionaries[locale][key] ?? en[key] ?? key;
-  return vars
-    ? template.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`))
-    : template;
+  if (!vars) {
+    return template;
+  }
+  const isolate = RTL_LOCALES.has(locale);
+  return template.replace(/\{(\w+)\}/g, (_, name: string) => {
+    const value = String(vars[name] ?? `{${name}}`);
+    return isolate ? FIRST_STRONG_ISOLATE + value + POP_DIRECTIONAL_ISOLATE : value;
+  });
 }
 
 /** Re-renders the component when the language changes. */
