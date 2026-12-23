@@ -29,14 +29,14 @@ Every color becomes a single SVG path, with neighboring pixels merged: light fil
 - **Components:** draw a sprite once, place instances of it anywhere, and they follow when you draw on it. Repeat one in a grid.
 - **Layer effects:** outline, drop shadow and glow, drawn from the layer without changing its pixels.
 - **Light:** a light per board, set by dragging a lamp around a sphere, to shade by; drop shadows can follow it.
-- **Animation:** a timeline of frames under the canvas, a duration for each, onion skin, playback with Enter or Space, frames to copy, paste, reverse or empty, and animated GIF export.
+- **Animation:** a timeline of frames under the canvas, a duration for each, onion skin, playback with Enter or Space, frames to copy, paste, reverse or empty, and export as animated GIF or Lottie.
 - **Symmetry** around axes you can drag anywhere, **tile preview** for seamless textures, rulers and guides, a reference image to trace over.
 - **Rendering for design work:** choose the exported pixel size and a gap between pixels (LED / dot-matrix look), previewed live on the canvas.
 - **Export:** PNG, animated GIF, PNG sequences, clean SVG (a group per layer, one path per color, merged runs), **copy as SVG to paste straight into Figma or Illustrator**, `.aseprite` files with every frame to keep working in Aseprite, sprite sheets of the frames or the layers with their JSON for game engines, tilesets, every board at once as a .zip, `.baipix` project files, Lospec `.hex` palettes.
 - **Import:** images (PNG, JPG, GIF, WebP), with the real pixels of upscaled pixel art recovered; animated GIFs and sprite sheets as animations; Aseprite files with their layers, frames and palette.
 - **Local-first:** everything is saved in your browser (IndexedDB), each board's last 50 undo steps included. Nothing is sent anywhere. It works offline once opened, and installs as an app.
-- **Touch:** on a phone or tablet, a long press picks a color, a two-finger tap undoes and a three-finger tap redoes.
-- English, French, Ukrainian, Spanish, Japanese, Italian, Korean, Brazilian Portuguese and Simplified Chinese, opening in your browser's language; light and dark themes. Missing yours? [Add it](CONTRIBUTING.md#adding-a-language).
+- **Touch and pens:** a layout made for phones and tablets; with a pen, the pen draws and fingers pan and zoom, and pressure sets the brush size. A long press picks a color, a two-finger tap undoes and a three-finger tap redoes.
+- English, French, Ukrainian, Spanish, Japanese, Italian, Korean, Brazilian Portuguese, Simplified Chinese, German and Persian, opening in your browser's language; light and dark themes. Missing yours? [Add it](CONTRIBUTING.md#adding-a-language).
 
 ## Getting started
 
