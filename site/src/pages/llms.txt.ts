@@ -22,14 +22,14 @@ Baipix is made for pixel artists, game developers and designers who want pixel a
 - Colors: each file keeps its own palette (presets like PICO-8, Game Boy, Sweetie 16, Endesga 32, or the drawing's own colors), shade and lighten along palette ramps, remap a drawing to another palette, .hex and .gpl palette files, any Lospec palette.
 - Rework without new colors: liquify, jumble, blur that stays within the palette.
 - Isometric: a 2:1 isometric grid, and boxes, cylinders, pyramids, stairs and ramps drawn in one drag, already shaded, with bevels and a color per face.
-- Animation: a timeline of frames under the canvas, a duration for each, onion skin, playback.
+- Animation: a timeline of frames under the canvas, a duration for each, onion skin, playback, and Lottie export.
 - Light: a light per board to shade by, that drop shadows can follow.
 - Layers like a design tool: groups, blend modes, effects (outline, shadow, glow), components and instances, several boards (artboards) in one file.
 - Symmetry, rulers and guides, seamless tile preview, a reference image to trace over.
 - Import: PNG, JPG, GIF and WebP images, with the real pixels of upscaled pixel art recovered; animated GIFs and sprite sheets as animations; Aseprite files (.ase, .aseprite) with their layers, frames and palette.
 - Export: PNG from 1× to 32×, animated GIF, PNG sequences, sprite sheets of the frames or the layers with TexturePacker JSON, SVG (one path per color, layers kept), copy as SVG for Figma, Aseprite (.aseprite, every frame and its duration), tilesets for Godot and Tiled, every board at once, and code: a React component, CSS, JSON or ASCII.
-- Offline and on touch screens: it can be installed as an app from the browser, and takes touch gestures (long press to pick a color, two-finger tap to undo, three-finger tap to redo).
-- In English, French, Ukrainian, Spanish, Japanese, Italian, Korean, Brazilian Portuguese and Simplified Chinese.
+- Offline, on touch screens and with a pen: it can be installed as an app from the browser, has a layout for phones and tablets, a stylus mode where the pen draws and fingers move the canvas, pen pressure, and touch gestures (long press to pick a color, two-finger tap to undo, three-finger tap to redo).
+- In English, French, Ukrainian, Spanish, Japanese, Italian, Korean, Brazilian Portuguese, Simplified Chinese, German and Persian.
 - Privacy: drawings never leave the browser. Page views are counted without cookies.
 
 ## Links

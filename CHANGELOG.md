@@ -4,6 +4,10 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-23
+
+Baipix gets ready for tablets and pens: stylus mode, pressure, a top bar and tools sized for a finger, and a phone layout of its own. It also gets a Stamp tool with Nature stamps, Mix, outline as you paint, skew, polygons, grayscale, a tile count, guide layers, Lottie export, drawings shared as a link, scripting, and speaks Simplified Chinese, German and Persian.
+
 ### Added
 
 - Export an animation as Lottie: a vector .json where each frame keeps its duration, rounded to 10 ms, with the pixel size, gap and background picked. With All boards, one .json per board in a .zip. ([#1003](https://github.com/baipix/baipix/pull/1003))
@@ -730,7 +734,8 @@ The first public version.
 - Everything saved in the browser, English and French, light and dark themes.
 - The website, with a gallery of drawings rendered by the editor itself.
 
-[Unreleased]: https://github.com/baipix/baipix/compare/v0.8.1...main
+[Unreleased]: https://github.com/baipix/baipix/compare/v0.9.0...main
+[0.9.0]: https://github.com/baipix/baipix/releases/tag/v0.9.0
 [0.8.1]: https://github.com/baipix/baipix/releases/tag/v0.8.1
 [0.8.0]: https://github.com/baipix/baipix/releases/tag/v0.8.0
 [0.7.7]: https://github.com/baipix/baipix/releases/tag/v0.7.7
