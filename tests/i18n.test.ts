@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { getLocale, matchBrowserLocale, resolveLocaleSelection, setLocale, t, type Locale } from '../src/i18n';
+import {
+  getLocale,
+  matchBrowserLocale,
+  resolveLocaleSelection,
+  setLocale,
+  t,
+  type Locale,
+} from '../src/i18n';
 import { en, type MessageKey } from '../src/i18n/en';
 import { fr } from '../src/i18n/fr';
 import { uk } from '../src/i18n/uk';
@@ -139,10 +146,8 @@ describe('t() bidi isolates (RTL prototype)', () => {
 
   it('wraps every interpolated value in FSI…PDI for the Persian locale', () => {
     setLocale('fa', 'manual');
-    expect(t('default.copyOf', { name: 'sketch.baipix' }))
-      .toBe(`کپی ${FSI}sketch.baipix${PDI}`);
-    expect(t('timeline.frame', { n: 3, ms: 250 }))
-      .toBe(`فریم ${FSI}3${PDI}، ${FSI}250${PDI} میلی‌ثانیه`);
+    expect(t('default.copyOf', { name: 'sketch.baipix' })).toBe(`کپی ${FSI}sketch.baipix${PDI}`);
+    expect(t('timeline.frame', { n: 3, ms: 250 })).toBe(`فریم ${FSI}3${PDI}، ${FSI}250${PDI} میلی‌ثانیه`);
   });
 
   it('keeps the missing-placeholder fallback inside the isolate', () => {
