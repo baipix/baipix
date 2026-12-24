@@ -285,11 +285,16 @@ function clampSide(value: number): number {
 export function computeEmbedFrameSize(width: number, height: number): { width: number; height: number } {
   const safeWidth = width > 0 ? width : 1;
   const safeHeight = height > 0 ? height : 1;
-  const scale = EMBED_DEFAULT_MAX_SIDE / Math.max(safeWidth, safeHeight);
+
+  const maxDimension = Math.max(safeWidth, safeHeight);
+  const scaleFactor = EMBED_DEFAULT_MAX_SIDE / maxDimension;
+
+  const frameWidth = clampSide(safeWidth * scaleFactor);
+  const frameHeight = clampSide(safeHeight * scaleFactor);
 
   return {
-    width: clampSide(safeWidth * scale),
-    height: clampSide(safeHeight * scale),
+    width: frameWidth,
+    height: frameHeight,
   };
 }
 
