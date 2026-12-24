@@ -4,7 +4,7 @@ import { pack, toHex } from '../src/engine/color';
 import { createDocument, createLayer } from '../src/engine/document';
 import { animatedSvgOf } from '../src/engine/export/animatedSvg';
 import { MAX_EXPORT_SIZE } from '../src/engine/export/svg';
-import { addFrame } from '../src/engine/frames';
+import { addFrame, DURATION, MAX_FRAMES } from '../src/engine/frames';
 
 const RED = pack(255, 0, 0);
 const BLUE = pack(0, 0, 255);
@@ -61,6 +61,29 @@ describe('animatedSvgOf', () => {
     expect(svg).toContain('<g class="f f2">');
     expect(doc.activeFrame).toBe(activeAfterAdding);
     expect(activeBefore).toBeUndefined();
+  });
+
+  it('preserves the duration of the shortest frames at the maximum frame count', () => {
+    const doc = createDocument('Maximum frames', 1, 1, 'art');
+    doc.render.pixelSize = 1;
+    doc.layers[0].pixels[0] = RED;
+
+    for (let frame = 1; frame < MAX_FRAMES; frame++) {
+      addFrame(doc, frame - 1);
+    }
+
+    doc.frames!.forEach((frame, index, frames) => {
+      frame.duration = index === 0 || index === frames.length - 1 ? DURATION.min : DURATION.max;
+    });
+
+    const svg = animatedSvgOf(doc);
+
+    expect(svg).toContain(
+      '@keyframes k0 { 0% { opacity: 1; } 0.0001% { opacity: 0; } 100% { opacity: 0; } }',
+    );
+    expect(svg).toContain(
+      '@keyframes k998 { 0% { opacity: 0; } 99.9999% { opacity: 1; } 100% { opacity: 1; } }',
+    );
   });
 
   it('keeps the background as one root rect and omits matching background pixels from frames', () => {
