@@ -74,7 +74,7 @@ With **All boards**, each board's animation is a GIF of its own, in a .zip.
 
 ## Export as Animated SVG
 
-Pick **Animated SVG** to export the animation as one crisp `.svg` file powered by CSS keyframes. Every frame keeps its duration, plays in a loop in `<img>`, websites, GitHub READMEs and Notion, and stops on the first frame with reduced motion enabled. Design tools like Figma show the first frame only. See [Export](../../export/export/).
+Pick **Animated SVG** to export the animation as one crisp `.svg` file powered by CSS keyframes. Every frame keeps its duration and plays in a loop in `<img>`, websites, GitHub READMEs and Notion. The exported SVG includes a `prefers-reduced-motion` rule that keeps the first frame visible when opened as a standalone document. However, browsers may not apply the embedding page's reduced-motion preference to SVGs loaded through `<img>`. In Chromium, the animation continues in this embedding mode even when reduced motion is enabled. Design tools like Figma show the first frame only. See [Export](../../export/export/).
 
 ## Export as Lottie
 
