@@ -28,7 +28,10 @@ async function mountEmbed(): Promise<void> {
   if (detected) setLocale(detected, 'auto');
   document.documentElement.lang = getLocale();
 
-  const { EmbedViewer } = await import('./ui/embed/EmbedViewer');
+  const [{ EmbedViewer }] = await Promise.all([
+    import('./ui/embed/EmbedViewer'),
+    import('./ui/styles/embed.css'),
+  ]);
 
   root.render(
     <StrictMode>

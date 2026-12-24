@@ -18,8 +18,6 @@ import { Icon } from '../components/Icon';
 import { createFlattenedCanvas, drawDocArtwork, fitDocRect, type FlattenedArt } from '../render/drawPreview';
 import { readTheme } from '../render/theme';
 
-import './embed.css';
-
 const CANVAS_PADDING_CSS = 24;
 const OPEN_ICON_SIZE = 12;
 const CONTROL_ICON_SIZE = 14;
