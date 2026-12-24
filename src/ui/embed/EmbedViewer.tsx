@@ -47,21 +47,35 @@ export function EmbedViewer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cacheRef = useRef<CachedFrame | null>(null);
   const options = useMemo(() => parseEmbedOptions(location.search), []);
-  const openUrl = useMemo(() => buildOpenInBaipixUrl(location.href), []);
 
+  const [hash, setHash] = useState(() => location.hash);
   const [loadState, setLoadState] = useState<LoadState>({ status: 'loading' });
   const [boardIndex, setBoardIndex] = useState(options.boardIndex);
   const [frameIndex, setFrameIndex] = useState(0);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
 
+  const openUrl = useMemo(() => {
+    const current = new URL(location.href);
+    current.hash = hash;
+    return buildOpenInBaipixUrl(current.toString());
+  }, [hash]);
+
+  useEffect(() => {
+    const onHashChange = () => setHash(location.hash);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-    const payload = extractSharePayload(location.hash);
+    const payload = extractSharePayload(hash);
 
     if (!payload) {
       setLoadState({ status: 'empty' });
       return;
     }
+
+    setLoadState({ status: 'loading' });
 
     (async () => {
       try {
@@ -86,7 +100,7 @@ export function EmbedViewer() {
     return () => {
       cancelled = true;
     };
-  }, [options.boardIndex]);
+  }, [hash, options.boardIndex]);
 
   const activeDoc =
     loadState.status === 'ready' ? loadState.docs[clampBoardIndex(boardIndex, loadState.docs.length)] : null;
