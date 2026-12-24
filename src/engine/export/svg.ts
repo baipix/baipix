@@ -46,7 +46,7 @@ export function renderGeometry(
   return g;
 }
 
-const fillAttrs = (c: Color): string =>
+export const fillAttrs = (c: Color): string =>
   `fill="${toHex(c)}"${alpha(c) < 255 ? ` fill-opacity="${(alpha(c) / 255).toFixed(3)}"` : ''}`;
 
 /**
@@ -83,13 +83,8 @@ export function colorRects(
   return rects;
 }
 
-function colorPaths(
-  pixels: Uint32Array,
-  docWidth: number,
-  docHeight: number,
-  geometry: RenderGeometry,
-): string[] {
-  const rects = colorRects(pixels, docWidth, docHeight, geometry);
+/** Converts colored rectangles into one SVG `<path>` element per color. */
+export function colorPathsFromRects(rects: ColorRect[]): string[] {
   const pathsByColor = new Map<Color, string[]>();
 
   for (const rect of rects) {
@@ -114,7 +109,18 @@ function colorPaths(
   return paths;
 }
 
-function svgDocument(geometry: RenderGeometry, background: Color, body: string[]): string {
+function colorPaths(
+  pixels: Uint32Array,
+  docWidth: number,
+  docHeight: number,
+  geometry: RenderGeometry,
+): string[] {
+  const rects = colorRects(pixels, docWidth, docHeight, geometry);
+  return colorPathsFromRects(rects);
+}
+
+/** Wraps SVG body elements in the root `<svg>` tag with an optional background rect. */
+export function svgDocument(geometry: RenderGeometry, background: Color, body: string[]): string {
   const { width, height } = geometry;
   const lines = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges">`,
