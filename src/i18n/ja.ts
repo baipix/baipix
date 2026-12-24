@@ -668,6 +668,9 @@ export const ja: Record<MessageKey, string> = {
   'export.asepriteHint':
     'レイヤー、グループ、合成モード、パレット、そして各フレームとその表示時間を書き出します。',
   'export.sequence': 'PNG連番（ZIP）',
+  'export.animatedSvg': 'アニメーション SVG',
+  'export.animatedSvgHint':
+    'CSS キーフレームで全フレームを再生する 1 つの .svg。どのサイズでも鮮明で、視差効果を減らす設定では停止します。Figma などのデザインツールでは最初のフレームのみ表示されます。',
   'export.sequenceHint': 'フレームごとに1枚のPNGを、順番どおりの名前で.zipにまとめます。',
   'export.allBoards': 'ボード{count}個すべてを.zipで',
   'export.layers': 'レイヤー＋スプライトシート（ZIP）',

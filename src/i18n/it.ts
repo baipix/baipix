@@ -671,6 +671,9 @@ export const it: Record<MessageKey, string> = {
   'export.format': 'Formato',
   'export.asepriteHint': 'Livelli, gruppi, metodi di fusione, palette e ogni fotogramma con la sua durata.',
   'export.sequence': 'Sequenza PNG (ZIP)',
+  'export.animatedSvg': 'SVG animato',
+  'export.animatedSvgHint':
+    'Un file .svg che riproduce ogni fotogramma con CSS keyframes. Nitido a qualsiasi dimensione e si ferma con movimento ridotto. Strumenti come Figma mostrano solo il primo fotogramma.',
   'export.sequenceHint': 'Un PNG per fotogramma, numerati in ordine, in un .zip.',
   'export.allBoards': 'Tutte le {count} tavole, in un .zip',
   'export.layers': 'Livelli + sprite sheet (ZIP)',

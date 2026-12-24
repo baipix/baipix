@@ -671,6 +671,9 @@ export const pt: Record<MessageKey, string> = {
   'export.format': 'Formato',
   'export.asepriteHint': 'Camadas, grupos, modos de mesclagem, a paleta e todos os quadros com sua duração.',
   'export.sequence': 'Sequência de PNG (ZIP)',
+  'export.animatedSvg': 'SVG animado',
+  'export.animatedSvgHint':
+    'Um .svg que reproduz cada quadro com CSS keyframes. Nítido em qualquer tamanho e para com movimento reduzido. Ferramentas como o Figma mostram apenas o primeiro quadro.',
   'export.sequenceHint': 'Um PNG por quadro, nomeados em ordem, em um .zip.',
   'export.allBoards': 'Todas as {count} pranchetas, em um .zip',
   'export.layers': 'Camadas + sprite sheet (ZIP)',

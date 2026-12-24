@@ -676,6 +676,9 @@ export const es: Record<MessageKey, string> = {
   'export.asepriteHint':
     'Las capas, los grupos, los modos de fusión, la paleta y cada fotograma con su duración.',
   'export.sequence': 'Secuencia PNG (ZIP)',
+  'export.animatedSvg': 'SVG animado',
+  'export.animatedSvgHint':
+    'Un .svg que reproduce cada fotograma con CSS keyframes. Nítido a cualquier tamaño y se detiene con movimiento reducido. Herramientas como Figma solo muestran el primer fotograma.',
   'export.sequenceHint': 'Un PNG por fotograma, numerados en orden, en un .zip.',
   'export.allBoards': 'Los {count} tableros en un archivo .zip',
   'export.layers': 'Capas + hoja de sprites (ZIP)',

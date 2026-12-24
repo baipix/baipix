@@ -654,6 +654,9 @@ export const de: Record<MessageKey, string> = {
   'export.format': 'Format',
   'export.asepriteHint': 'Ebenen, Gruppen, Mischmodi, die Palette und jeden Frame mit seiner Dauer.',
   'export.sequence': 'PNG-Sequenz (ZIP)',
+  'export.animatedSvg': 'Animiertes SVG',
+  'export.animatedSvgHint':
+    'Eine .svg-Datei, die jeden Frame per CSS-Keyframes abspielt. Scharf in jeder Größe und hält bei reduzierter Bewegung an. Design-Tools wie Figma zeigen nur den ersten Frame.',
   'export.sequenceHint': 'Ein PNG pro Frame, der Reihe nach benannt, in einer .zip.',
   'export.allBoards': 'Alle {count} Boards, in einer .zip',
   'export.layers': 'Ebenen + Sprite-Sheet (ZIP)',
