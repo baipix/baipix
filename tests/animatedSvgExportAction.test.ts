@@ -125,14 +125,56 @@ describe('Animated SVG export actions', () => {
     expect(mocks.toast).toHaveBeenCalledWith(expect.stringContaining('8'));
   });
 
-  it('puts every board in a ZIP as a separate SVG file', async () => {
+  it('puts every animated board in a ZIP as a separate SVG file', async () => {
     const first = createDocument('Same', 1, 1, 'art');
+    first.render.pixelSize = 1;
+    first.layers[0].pixels[0] = RED;
+
+    addFrame(first, 0);
+    first.layers[0].pixels[0] = BLUE;
+
+    first.frames![0].duration = 100;
+    first.frames![1].duration = 200;
+
     const second = createDocument('Same', 1, 1, 'art');
+    second.render.pixelSize = 1;
+    second.layers[0].pixels[0] = GREEN;
+
+    addFrame(second, 0);
+    second.layers[0].pixels[0] = YELLOW;
+
+    second.frames![0].duration = 100;
+    second.frames![1].duration = 300;
 
     await setup(first, [first, second]).exportAllBoards('animated-svg');
 
     expect(mocks.zipFiles.map(({ name }) => name)).toEqual(['Same.svg', 'Same 2.svg']);
-    expect(readText(mocks.zipFiles[0].data)).toContain('<svg');
+
+    const firstSvg = readText(mocks.zipFiles[0].data);
+    const secondSvg = readText(mocks.zipFiles[1].data);
+
+    // First board
+    expect(firstSvg).toContain('animation-duration: 0.3s;');
+    expect(firstSvg).toContain('@keyframes k0');
+    expect(firstSvg).toContain('@keyframes k1');
+    expect(firstSvg).toContain('<g class="f f0">');
+    expect(firstSvg).toContain('<g class="f f1">');
+    expect(firstSvg).toContain(toHex(RED));
+    expect(firstSvg).toContain(toHex(BLUE));
+    expect(firstSvg).not.toContain(toHex(GREEN));
+    expect(firstSvg).not.toContain(toHex(YELLOW));
+
+    // Second board
+    expect(secondSvg).toContain('animation-duration: 0.4s;');
+    expect(secondSvg).toContain('@keyframes k0');
+    expect(secondSvg).toContain('@keyframes k1');
+    expect(secondSvg).toContain('<g class="f f0">');
+    expect(secondSvg).toContain('<g class="f f1">');
+    expect(secondSvg).toContain(toHex(GREEN));
+    expect(secondSvg).toContain(toHex(YELLOW));
+    expect(secondSvg).not.toContain(toHex(RED));
+    expect(secondSvg).not.toContain(toHex(BLUE));
+
     expect(mocks.savedFiles).toMatchObject([{ filename: 'Same.zip', mime: 'application/zip' }]);
   });
 });
