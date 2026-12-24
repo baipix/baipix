@@ -1,18 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+
 import { flatten, flattenFrame } from '../../engine/composite';
 import type { PixelDoc } from '../../engine/document';
 import { frameCount } from '../../engine/frames';
+
 import { useT } from '../../i18n';
+
 import {
   buildOpenInBaipixUrl,
   decodeSharePayload,
   extractSharePayload,
   parseEmbedOptions,
 } from '../../io/shareLink';
+
 import { fileFromJson } from '../../storage/fileFormat';
 import { Icon } from '../components/Icon';
 import { createFlattenedCanvas, drawDocArtwork, fitDocRect, type FlattenedArt } from '../render/drawPreview';
 import { readTheme } from '../render/theme';
+
 import './embed.css';
 
 const CANVAS_PADDING_CSS = 24;
@@ -35,7 +40,10 @@ function prefersReducedMotion(): boolean {
 function clampBoardIndex(index: number, total: number): number {
   if (total <= 0) return 0;
 
-  return Math.min(Math.max(0, index), total - 1);
+  const maxIndex = total - 1;
+  const clampedIndex = Math.min(Math.max(0, index), maxIndex);
+
+  return clampedIndex;
 }
 
 /**
@@ -44,6 +52,7 @@ function clampBoardIndex(index: number, total: number): number {
  */
 export function EmbedViewer() {
   const t = useT();
+
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cacheRef = useRef<CachedFrame | null>(null);
   const options = useMemo(() => parseEmbedOptions(location.search), []);
@@ -54,18 +63,24 @@ export function EmbedViewer() {
   const [frameIndex, setFrameIndex] = useState(0);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
 
+  // Embed URL
   const openUrl = useMemo(() => {
     const current = new URL(location.href);
     current.hash = hash;
     return buildOpenInBaipixUrl(current.toString());
   }, [hash]);
 
+  // Hash synchronization
   useEffect(() => {
-    const onHashChange = () => setHash(location.hash);
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const handleHashChange = () => setHash(location.hash);
+    window.addEventListener('hashchange', handleHashChange);
+
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+    };
   }, []);
 
+  // Document loading
   useEffect(() => {
     let cancelled = false;
     const payload = extractSharePayload(hash);
@@ -109,6 +124,7 @@ export function EmbedViewer() {
   const currentBoard = clampBoardIndex(boardIndex, totalBoards);
   const currentFrame = totalFrames > 0 ? frameIndex % totalFrames : 0;
 
+  // Document title synchronization
   useEffect(() => {
     if (!activeDoc) return;
 
@@ -116,6 +132,7 @@ export function EmbedViewer() {
     document.title = t('embed.frameTitle', { name });
   }, [activeDoc, t]);
 
+  // Frame playback
   useEffect(() => {
     if (!activeDoc || !playing || totalFrames < 2) return;
 
@@ -127,6 +144,7 @@ export function EmbedViewer() {
     return () => clearTimeout(timer);
   }, [activeDoc, playing, totalFrames, currentFrame]);
 
+  // Canvas rendering
   useEffect(() => {
     if (!activeDoc) return;
 
@@ -134,6 +152,7 @@ export function EmbedViewer() {
 
     const draw = () => {
       rafId = 0;
+
       const canvas = canvasRef.current;
       if (!canvas) return;
 
@@ -141,6 +160,7 @@ export function EmbedViewer() {
       if (!bounds.width || !bounds.height) return;
 
       const dpr = window.devicePixelRatio || 1;
+
       canvas.width = Math.round(bounds.width * dpr);
       canvas.height = Math.round(bounds.height * dpr);
 
@@ -148,47 +168,82 @@ export function EmbedViewer() {
       if (!ctx) return;
 
       const theme = readTheme();
+
+      // Clear canvas
       ctx.imageSmoothingEnabled = false;
       ctx.fillStyle = theme.canvas;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      if (
-        !cacheRef.current ||
-        cacheRef.current.doc !== activeDoc ||
-        cacheRef.current.frameIndex !== currentFrame
-      ) {
-        const pixels =
-          totalFrames > 1
-            ? flattenFrame(activeDoc, currentFrame, { includeBackground: false })
-            : flatten(activeDoc, { includeBackground: false });
+      // Update artwork cache if necessary
+      const cache = cacheRef.current;
+      const shouldUpdateCache = !cache || cache.doc !== activeDoc || cache.frameIndex !== currentFrame;
+
+      if (shouldUpdateCache) {
+        let pixels;
+
+        if (totalFrames > 1) {
+          pixels = flattenFrame(activeDoc, currentFrame, {
+            includeBackground: false,
+          });
+        } else {
+          pixels = flatten(activeDoc, {
+            includeBackground: false,
+          });
+        }
+
         const image = createFlattenedCanvas(pixels, activeDoc.width, activeDoc.height);
-        cacheRef.current = { doc: activeDoc, frameIndex: currentFrame, art: { pixels, image } };
+
+        cacheRef.current = {
+          doc: activeDoc,
+          frameIndex: currentFrame,
+          art: { pixels, image },
+        };
       }
 
+      // Calculate document bounds
       const padding = Math.round(CANVAS_PADDING_CSS * dpr * 2);
       const rect = fitDocRect(canvas.width, canvas.height, activeDoc.width, activeDoc.height, padding);
-      drawDocArtwork(ctx, activeDoc, cacheRef.current.art, rect, dpr, theme);
+
+      // Render artwork
+      const cachedArt = cacheRef.current;
+      if (!cachedArt) return;
+
+      drawDocArtwork(ctx, activeDoc, cachedArt.art, rect, dpr, theme);
     };
 
     const requestDraw = () => {
-      if (!rafId) rafId = requestAnimationFrame(draw);
+      if (!rafId) {
+        rafId = requestAnimationFrame(draw);
+      }
     };
 
+    // Initial render
     requestDraw();
 
-    const ro = new ResizeObserver(requestDraw);
-    if (canvasRef.current) ro.observe(canvasRef.current);
+    // Observe canvas size changes
+    const resizeObserver = new ResizeObserver(requestDraw);
 
+    if (canvasRef.current) {
+      resizeObserver.observe(canvasRef.current);
+    }
+
+    // Observe system theme changes
     const media = matchMedia('(prefers-color-scheme: dark)');
     media.addEventListener('change', requestDraw);
 
-    const mo = new MutationObserver(requestDraw);
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    // Observe application theme changes
+    const mutationObserver = new MutationObserver(requestDraw);
 
+    mutationObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    // Cleanup
     return () => {
-      ro.disconnect();
+      resizeObserver.disconnect();
       media.removeEventListener('change', requestDraw);
-      mo.disconnect();
+      mutationObserver.disconnect();
       cancelAnimationFrame(rafId);
     };
   }, [activeDoc, currentFrame, totalFrames]);
