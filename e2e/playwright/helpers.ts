@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer';
-import { expect, type BrowserContext, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
 
 /** Runs in a probe page before the app starts: it may read saved work, never write it. */
 function blockSaving() {
@@ -117,6 +117,45 @@ export async function activeLayerThumbnailHasPixels(page: Page): Promise<boolean
 
     return false;
   });
+}
+
+/** Collects the colors rendered by an image over a given duration. */
+async function collectImageColors(element: Element, durationMs: number): Promise<string[]> {
+  if (!(element instanceof HTMLImageElement)) {
+    throw new Error('Expected an image element.');
+  }
+
+  const canvas = document.createElement('canvas');
+
+  canvas.width = 1;
+  canvas.height = 1;
+
+  const context = canvas.getContext('2d');
+
+  if (!context) {
+    throw new Error('Could not create a 2D canvas context.');
+  }
+
+  const colors = new Set<string>();
+  const deadline = performance.now() + durationMs;
+
+  while (performance.now() < deadline) {
+    context.clearRect(0, 0, 1, 1);
+    context.drawImage(element, 0, 0, 1, 1);
+
+    const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data;
+
+    colors.add(`${red},${green},${blue},${alpha}`);
+
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 20));
+  }
+
+  return [...colors];
+}
+
+/** Observes the colors rendered by an image over a given duration. */
+export async function observeImageColors(locator: Locator, durationMs: number): Promise<string[]> {
+  return locator.evaluate(collectImageColors, durationMs);
 }
 
 /** Creates a 4×4 PNG that doesn't trigger Baipix's pixel-grid recovery dialog. */
