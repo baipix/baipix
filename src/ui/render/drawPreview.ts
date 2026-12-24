@@ -42,7 +42,7 @@ export function createFlattenedCanvas(pixels: Uint32Array, width: number, height
 }
 
 /**
- * Computes the largest whole scale (or fractional scale for oversized art) that fits a document inside a canvas.
+ * Computes the fitted rectangle and scale for drawing a document inside a canvas.
  */
 export function fitDocRect(
   canvasWidth: number,
@@ -53,9 +53,9 @@ export function fitDocRect(
   zoom: number | null = null,
   center: Point | null = null,
 ): FittedRect {
-  const availWidth = Math.max(1, canvasWidth - padding);
-  const availHeight = Math.max(1, canvasHeight - padding);
-  const fit = Math.min(availWidth / docWidth, availHeight / docHeight);
+  // Fit: the largest whole scale that shows the whole drawing (or smaller, for big ones).
+  const fit = Math.min((canvasWidth - padding) / docWidth, (canvasHeight - padding) / docHeight);
+  // Zooms are relative to the fit: 200% shows the drawing twice as large as fitted.
   const fitted = fit >= 1 ? Math.floor(fit) : fit;
   const f = zoom === null ? fitted : fitted * (zoom / 100);
   const at = center ?? { x: docWidth / 2, y: docHeight / 2 };
