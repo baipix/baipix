@@ -6,14 +6,14 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { alpha, toCss } from '../../engine/color';
 import { flatten } from '../../engine/composite';
 import type { PixelDoc } from '../../engine/document';
 import type { Point } from '../../engine/math';
 import { useT } from '../../i18n';
 import { useEditor, useEditorState } from '../EditorContext';
 import { RULER } from '../render/drawScene';
-import { checkerPattern, readTheme } from '../render/theme';
+import { createFlattenedCanvas, drawDocArtwork, fitDocRect } from '../render/drawPreview';
+import { readTheme } from '../render/theme';
 import { uiStore, type PreviewWindow } from '../uiStore';
 import { viewport } from '../viewport';
 import { IconButton } from './IconButton';
@@ -218,56 +218,19 @@ function PreviewCanvas({
       ctx.fillStyle = theme.canvas;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       const { zoom: z, center: c } = view.current;
-      // Fit: the largest whole scale that shows the whole drawing (or smaller, for big ones).
-      const fit = Math.min((canvas.width - 16) / doc.width, (canvas.height - 16) / doc.height);
-      // Zooms are relative to the fit: 200% shows the drawing twice as large as fitted.
-      const fitted = fit >= 1 ? Math.floor(fit) : fit;
-      const f = z === null ? fitted : fitted * (z / 100);
+      const rect = fitDocRect(canvas.width, canvas.height, doc.width, doc.height, 16, z, c);
+      const { x, y, f, fitted, k } = rect;
       scale.current = f / dpr;
       fitScale.current = fitted / dpr;
-      const at = c ?? { x: doc.width / 2, y: doc.height / 2 };
-      const w = doc.width * f;
-      const h = doc.height * f;
-      const x = Math.round(z === null ? (canvas.width - w) / 2 : canvas.width / 2 - at.x * f);
-      const y = Math.round(z === null ? (canvas.height - h) / 2 : canvas.height / 2 - at.y * f);
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = checkerPattern(ctx, Math.max(3, Math.round(5 * dpr)), theme.checkA, theme.checkB);
-      ctx.fillRect(0, 0, w, h);
-      ctx.restore();
-      if (doc.backgroundVisible && alpha(doc.background) > 0) {
-        ctx.fillStyle = toCss(doc.background);
-        ctx.fillRect(x, y, w, h);
-      }
-      const { gap, pixelSize } = doc.render;
+      const { gap } = doc.render;
       // Flattened again only when the pixels changed, not when the view or the selection did.
       if (!flat.current || flat.current.doc !== doc || pixelsDirty.current) {
         const pixels = flatten(doc, { includeBackground: false });
-        const image = document.createElement('canvas');
-        image.width = doc.width;
-        image.height = doc.height;
-        const data = new ImageData(doc.width, doc.height);
-        new Uint32Array(data.data.buffer).set(pixels);
-        image.getContext('2d')!.putImageData(data, 0, 0);
+        const image = createFlattenedCanvas(pixels, doc.width, doc.height);
         flat.current = { doc, pixels, image };
         pixelsDirty.current = false;
       }
-      const { pixels, image } = flat.current;
-      const k = Math.floor(f);
-      if (gap > 0 && k >= 3 && k === f && doc.width * doc.height <= 16384) {
-        // The render gap, as it will be exported.
-        const gp = Math.max(1, Math.round((k * gap) / (pixelSize + gap)));
-        const size = Math.max(1, k - gp);
-        for (let py = 0; py < doc.height; py++)
-          for (let px = 0; px < doc.width; px++) {
-            const color = pixels[py * doc.width + px];
-            if (!alpha(color)) continue;
-            ctx.fillStyle = toCss(color);
-            ctx.fillRect(x + px * k, y + py * k, size, size);
-          }
-      } else {
-        ctx.drawImage(image, x, y, w, h);
-      }
+      drawDocArtwork(ctx, doc, flat.current, rect, dpr, theme);
       // Minimap: when the canvas shows only part of the drawing, a frame around that part.
       const v = viewport.visibleArea();
       const framed =

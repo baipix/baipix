@@ -1,0 +1,130 @@
+html.embed-mode,
+html.embed-mode body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.embed-viewer,
+.embed-viewer * {
+  box-sizing: border-box;
+}
+
+.embed-viewer {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+.embed-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.embed-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.embed-status .embed-open {
+  position: static;
+}
+
+.embed-controls {
+  position: fixed;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+  opacity: 0.78;
+  transition: opacity 0.15s ease;
+}
+
+.embed-controls:hover,
+.embed-controls:focus-within {
+  opacity: 1;
+}
+
+.embed-control-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--icon-btn);
+  height: var(--icon-btn);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.embed-control-button:hover {
+  background: var(--hover);
+}
+
+.embed-control-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.embed-board-count {
+  padding: 0 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.embed-open {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  text-decoration: none;
+  opacity: 0.72;
+  transition: opacity 0.15s ease;
+}
+
+.embed-open:hover,
+.embed-open:focus-visible {
+  opacity: 1;
+}
+
+.embed-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

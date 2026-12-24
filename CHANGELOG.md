@@ -4,6 +4,10 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Embed a drawing in a page or in Notion: `File › Copy embed link` and `File › Copy embed code` produce a read-only viewer (`?embed=1#share=...`) that plays animations, switches between boards, and keeps a discreet "Open in Baipix" link. ([#87](https://github.com/baipix/baipix/issues/87))
+
 ## [0.9.0] - 2026-12-23
 
 Baipix gets ready for tablets and pens: stylus mode, pressure, a top bar and tools sized for a finger, and a phone layout of its own. It also gets a Stamp tool with Nature stamps, Mix, outline as you paint, skew, polygons, grayscale, a tile count, guide layers, Lottie export, drawings shared as a link, scripting, and speaks Simplified Chinese, German and Persian.
