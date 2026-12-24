@@ -11,9 +11,12 @@ const root = createRoot(document.getElementById('root')!);
 function browserLanguages(): string[] {
   if (typeof navigator === 'undefined') return [];
 
-  if (navigator.languages?.length) return [...navigator.languages];
+  const { languages, language } = navigator;
+  // Return a copy so the original array isn't exposed
+  if (languages?.length) return [...languages];
 
-  return navigator.language ? [navigator.language] : [];
+  // Fallback: the single primary language, if there is one
+  return language ? [language] : [];
 }
 
 async function mountEmbed(): Promise<void> {
