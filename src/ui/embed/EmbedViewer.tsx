@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { flatten, flattenFrame } from '../../engine/composite';
-import type { PixelDoc } from '../../engine/document';
+import { isBoard, type PixelDoc } from '../../engine/document';
 import { frameCount } from '../../engine/frames';
 
 import { useT } from '../../i18n';
@@ -93,7 +93,7 @@ export function EmbedViewer() {
     (async () => {
       try {
         const text = await decodeSharePayload(payload);
-        const docs = fileFromJson(text);
+        const docs = fileFromJson(text).filter(isBoard);
 
         if (cancelled) return;
 
