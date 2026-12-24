@@ -11,8 +11,6 @@ export const MAX_SHARE_URL_LENGTH = 32_768;
 export const MAX_DECOMPRESSED_BYTES = 16 * 1024 * 1024;
 
 const EMBED_DEFAULT_MAX_SIDE = 480;
-const EMBED_MIN_SIDE = 200;
-const EMBED_MAX_SIDE = 800;
 
 export type EmbedTheme = 'light' | 'dark';
 
@@ -275,12 +273,8 @@ export function buildOpenInBaipixUrl(href: string): string {
   return url.toString();
 }
 
-function clampSide(value: number): number {
-  return Math.round(Math.min(EMBED_MAX_SIDE, Math.max(EMBED_MIN_SIDE, value)));
-}
-
 /**
- * Computes responsive default iframe dimensions that keep the drawing's aspect ratio.
+ * Computes default iframe dimensions while preserving the drawing's aspect ratio.
  */
 export function computeEmbedFrameSize(width: number, height: number): { width: number; height: number } {
   const safeWidth = width > 0 ? width : 1;
@@ -289,12 +283,11 @@ export function computeEmbedFrameSize(width: number, height: number): { width: n
   const maxDimension = Math.max(safeWidth, safeHeight);
   const scaleFactor = EMBED_DEFAULT_MAX_SIDE / maxDimension;
 
-  const frameWidth = clampSide(safeWidth * scaleFactor);
-  const frameHeight = clampSide(safeHeight * scaleFactor);
+  const scaleDimension = (dimension: number) => Math.max(1, Math.round(dimension * scaleFactor));
 
   return {
-    width: frameWidth,
-    height: frameHeight,
+    width: scaleDimension(safeWidth),
+    height: scaleDimension(safeHeight),
   };
 }
 

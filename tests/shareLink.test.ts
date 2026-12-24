@@ -164,7 +164,8 @@ describe('Share Link', () => {
 
   it('computes bounded iframe sizes and escapes embed code attributes', () => {
     expect(computeEmbedFrameSize(32, 32)).toEqual({ width: 480, height: 480 });
-    expect(computeEmbedFrameSize(64, 16)).toEqual({ width: 480, height: 200 });
+    expect(computeEmbedFrameSize(64, 16)).toEqual({ width: 480, height: 120 });
+    expect(computeEmbedFrameSize(16, 64)).toEqual({ width: 120, height: 480 });
 
     const snippet = buildEmbedCode(
       'https://baipix.app/app/?embed=1&a=1&b=2#share=xyz',
