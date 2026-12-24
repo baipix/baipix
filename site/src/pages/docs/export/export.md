@@ -14,7 +14,7 @@ description: 'Export pixel art from Baipix: PNG at 1× to 32×, animated GIF and
 ## Size and background
 
 - **Pixel size**, 1× to 32×: how many screen pixels each drawing pixel becomes. A 32 × 32 sprite at 8× is a 256 × 256 image.
-- The **gap** set in the Board section spaces the pixels apart, for an LED look, in PNG, GIF, Lottie, SVG and sprite sheet exports.
+- The **gap** set in the Board section spaces the pixels apart, for an LED look, in PNG, GIF, Animated SVG, Lottie, SVG and sprite sheet exports.
 - **Include the background**: the board's background color, or a transparent image.
 - **Active layer only**: just the layer you're on. Not for Aseprite or Layers + sprite sheet, which keep every layer.
 
@@ -22,6 +22,7 @@ description: 'Export pixel art from Baipix: PNG at 1× to 32×, animated GIF and
 
 - **PNG**: an image, sharp at the pixel size you picked.
 - **GIF**: an animated image that loops forever. Each frame keeps its duration from the timeline, rounded to 10 ms, and the drawing keeps its exact colors up to 255 of them. Fully transparent pixels stay transparent; semi-transparent pixels become opaque. See [Animation](../../animation/animation/).
+- **Animated SVG**: one self-contained `.svg` file holding every frame (one path per color, as in SVG export) and CSS keyframes that loop through them using each frame's duration. It stays sharp at any size, plays on its own in `<img>`, websites, GitHub READMEs and Notion, supports a transparent or board background, and stops on the first frame when reduced motion is enabled. Design tools like Figma show the first frame only.
 - **Lottie**: a standard vector animation in a `.json` file. It uses 100 FPS, so every frame duration is rounded to the nearest 10 ms. Each frame becomes one shape layer, with shapes grouped by color. The board uses the selected **Pixel size** and **Gap**, and can stay transparent or include the background. A single-frame board exports as a one-frame animation too.
 - **PNG sequence**: one PNG per frame, named in order (`frog-01.png`, `frog-02.png`…), in a .zip, for tools and pipelines that want the frames apart.
 - **SVG**: vector, light and sharp at any size. Each color is one path, neighboring pixels of the same color merged, so there are no thin lines between them. Layers and groups come out as named groups, with their opacity and blend modes. See [Pixel art to SVG](../../../pixel-art-to-svg/).
@@ -34,7 +35,7 @@ For either sprite sheet format, **Cell spacing** and **Outer padding** add trans
 
 ## Every board at once
 
-In a file of several boards, **All boards** exports each one, named after it, in a .zip, in every format but Tileset and Layers + sprite sheet. For GIF, each board's animation is a GIF of its own. For Lottie, each board gets its own `.json`. For a PNG sequence, each board's frames go in a folder of their own. For Frames + sprite sheet, each board gets its sheet and its JSON.
+In a file of several boards, **All boards** exports each one, named after it, in a .zip, in every format but Tileset and Layers + sprite sheet. For GIF, each board's animation is a GIF of its own. For Animated SVG, each board gets its own `.svg`. For Lottie, each board gets its own `.json`. For a PNG sequence, each board's frames go in a folder of their own. For Frames + sprite sheet, each board gets its sheet and its JSON.
 
 ## Copy instead of saving
 
