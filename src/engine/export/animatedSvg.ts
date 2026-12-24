@@ -6,7 +6,8 @@ import { colorPathsFromRects, colorRects, renderGeometry, svgDocument, type Rend
 
 const MS_PER_SECOND = 1000;
 const PERCENT_SCALE = 100;
-const PRECISION = 3;
+// Six decimal places preserve 10 ms frames even in a 999-frame animation with maximum durations.
+const PRECISION = 6;
 
 export interface AnimatedSvgExportOptions {
   /** Include the board background behind the rendered frames. */
