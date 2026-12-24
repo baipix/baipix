@@ -19,6 +19,9 @@ function browserLanguages(): string[] {
   return language ? [language] : [];
 }
 
+/**
+ * Mounts a lightweight read-only viewer without loading the editor.
+ */
 async function mountEmbed(): Promise<void> {
   document.documentElement.classList.add('embed-mode');
 
@@ -43,6 +46,9 @@ async function mountEmbed(): Promise<void> {
   );
 }
 
+/**
+ * Loads the editor and its dependencies only when embed mode is inactive.
+ */
 async function mountEditor(): Promise<void> {
   const [
     { installAgentApi },
@@ -68,11 +74,13 @@ async function mountEditor(): Promise<void> {
   let storage: StorageAdapter = memoryStorage;
   // The screenshots (dev only) never read or write the saved files.
   const shot = screenshotTheme();
+
   try {
     if (typeof indexedDB !== 'undefined' && !shot) storage = new IndexedDbStorage();
   } catch {
     storage = memoryStorage;
   }
+
   if (shot) prepareScreenshot(shot);
 
   document.documentElement.lang = getLocale();
@@ -88,6 +96,7 @@ async function mountEditor(): Promise<void> {
       <App editor={editor} storage={storage} />
     </StrictMode>,
   );
+
   // After the app has loaded its (empty) workspace.
   if (shot) setTimeout(() => void openScreenshotScene(editor), 300);
 }
