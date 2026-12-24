@@ -214,10 +214,14 @@ export async function decodeSharePayload(
 export function isEmbedMode(search: string): boolean {
   const params = new URLSearchParams(search);
 
-  if (!params.has(EMBED_PARAM)) return false;
+  if (!params.has(EMBED_PARAM)) {
+    return false;
+  }
 
-  const value = params.get(EMBED_PARAM);
-  return value !== '0' && value !== 'false';
+  const embedMode = params.get(EMBED_PARAM);
+  const isEmbedModeEnabled = embedMode !== '0' && embedMode !== 'false';
+
+  return isEmbedModeEnabled;
 }
 
 /**
