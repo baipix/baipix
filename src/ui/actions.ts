@@ -40,7 +40,7 @@ import { copyHtmlAndPng, copyPng, copyText } from '../io/clipboard';
 import { saveFile, safeFileName } from '../io/download';
 import { imageToBlock, loadImage, readPixels } from '../io/image';
 import { pickFile, pickFiles } from '../io/pickFile';
-import { encodeShareUrl } from '../io/shareLink';
+import { buildEmbedCode, encodeEmbedUrl, encodeShareUrl } from '../io/shareLink';
 import { parseSheetJson, sliceSheetFrames } from '../engine/import/sheetJson';
 import { referenceFromFile } from '../io/reference';
 import { zip } from '../io/zip';
@@ -467,6 +467,23 @@ export function createActions(editor: Editor) {
     if (r === 'saved') toast(t('toast.saved', { name: filename }));
     else if (r === 'cancelled') toast(t('toast.downloadCancelled'));
     else toast(t('toast.downloadBusy'));
+  }
+
+  function showShareTooLarge() {
+    toast(t('toast.shareTooLarge'), {
+      label: t('toast.shareTooLargeAction'),
+      run: () => {
+        const filename = `${safeFileName(fileNameOf(doc()))}${FILE_EXTENSION}`;
+        const fileJson = fileToJson(editor.fileBoards());
+
+        void report(filename, saveFile(filename, fileJson, 'application/json'));
+      },
+    });
+  }
+
+  async function copyShareOutput(value: string, successKey: MessageKey) {
+    const copied = await copyText(value);
+    toast(t(copied ? successKey : 'toast.shareClipboardFailed'));
   }
 
   /** Adds a new document from a pixel block and shows a toast (with "Use as reference" if from an imported file). */
@@ -976,27 +993,40 @@ export function createActions(editor: Editor) {
       const fileJson = fileToJson(editor.fileBoards());
       const result = await encodeShareUrl(fileJson, baseUrl);
 
-      if (result.ok) {
-        const copied = await copyText(result.url);
-
-        if (copied) {
-          toast(t('toast.shareCopied'));
-          return;
-        }
-
-        toast(t('toast.shareClipboardFailed'));
+      if (!result.ok) {
+        showShareTooLarge();
         return;
       }
 
-      toast(t('toast.shareTooLarge'), {
-        label: t('toast.shareTooLargeAction'),
-        run: () => {
-          const filename = `${safeFileName(fileNameOf(doc()))}${FILE_EXTENSION}`;
-          const fileJson = fileToJson(editor.fileBoards());
+      await copyShareOutput(result.url, 'toast.shareCopied');
+    },
 
-          void report(filename, saveFile(filename, fileJson, 'application/json'));
-        },
-      });
+    async copyEmbedLink() {
+      const baseUrl = `${location.origin}${location.pathname}`;
+      const fileJson = fileToJson(editor.fileBoards());
+      const result = await encodeEmbedUrl(fileJson, baseUrl);
+
+      if (!result.ok) {
+        showShareTooLarge();
+        return;
+      }
+
+      await copyShareOutput(result.url, 'toast.embedLinkCopied');
+    },
+
+    async copyEmbedCode() {
+      const baseUrl = `${location.origin}${location.pathname}`;
+      const currentDoc = doc();
+      const fileJson = fileToJson(editor.fileBoards());
+      const result = await encodeEmbedUrl(fileJson, baseUrl);
+
+      if (!result.ok) {
+        showShareTooLarge();
+        return;
+      }
+
+      const code = buildEmbedCode(result.url, currentDoc.width, currentDoc.height, fileNameOf(currentDoc));
+      await copyShareOutput(code, 'toast.embedCodeCopied');
     },
 
     /** Each of the given files as its own .baipix, in one .zip: a copy of the drawings kept in the browser. */

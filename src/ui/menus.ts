@@ -67,6 +67,14 @@ export function fileMenu(
       label: t('file.shareLink'),
       onSelect: () => (editor.switchFile(file.id), void actions.shareLink()),
     },
+    {
+      label: t('file.shareEmbedLink'),
+      onSelect: () => (editor.switchFile(file.id), void actions.copyEmbedLink()),
+    },
+    {
+      label: t('file.shareEmbedCode'),
+      onSelect: () => (editor.switchFile(file.id), void actions.copyEmbedCode()),
+    },
     '-',
     {
       label: t('common.delete'),
@@ -188,6 +196,8 @@ export const MENU_BAR: MenuBarMenu[] = [
         },
         { label: t('file.download'), onSelect: () => void actions.saveDocument() },
         { label: t('file.shareLink'), onSelect: () => void actions.shareLink() },
+        { label: t('file.shareEmbedLink'), onSelect: () => void actions.copyEmbedLink() },
+        { label: t('file.shareEmbedCode'), onSelect: () => void actions.copyEmbedCode() },
         '-',
         {
           label: t('menu.export'),
