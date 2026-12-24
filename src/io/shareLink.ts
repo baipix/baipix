@@ -306,9 +306,9 @@ function escapeHtmlAttribute(value: string): string {
  * Generates an iframe HTML snippet for embedding a Baipix share link in a website.
  */
 export function buildEmbedCode(embedUrl: string, width: number, height: number, title = 'Baipix'): string {
-  const size = computeEmbedFrameSize(width, height);
-  const src = escapeHtmlAttribute(embedUrl);
-  const safeTitle = escapeHtmlAttribute(title);
+  const frameSize = computeEmbedFrameSize(width, height);
+  const escapedEmbedUrl = escapeHtmlAttribute(embedUrl);
+  const escapedTitle = escapeHtmlAttribute(title);
 
-  return `<iframe src="${src}" title="${safeTitle}" width="${size.width}" height="${size.height}" style="border:0" loading="lazy"></iframe>`;
+  return `<iframe src="${escapedEmbedUrl}" title="${escapedTitle}" width="${frameSize.width}" height="${frameSize.height}" style="border:0" loading="lazy"></iframe>`;
 }
