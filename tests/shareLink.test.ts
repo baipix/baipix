@@ -3,12 +3,20 @@ import { describe, expect, it } from 'vitest';
 import { createDocument } from '../src/engine/document';
 import { fileFromJson, fileToJson } from '../src/storage/fileFormat';
 import {
+  EMBED_PARAM,
   MAX_SHARE_URL_LENGTH,
   SHARE_HASH_PREFIX,
+  buildEmbedBaseUrl,
+  buildEmbedCode,
+  buildOpenInBaipixUrl,
+  computeEmbedFrameSize,
   decodeSharePayload,
+  encodeEmbedUrl,
   encodeShareUrl,
   extractSharePayload,
   fromBase64Url,
+  isEmbedMode,
+  parseEmbedOptions,
   toBase64Url,
 } from '../src/io/shareLink';
 
@@ -115,5 +123,76 @@ describe('Share Link', () => {
     for (const hash of unrelatedHashes) {
       expect(extractSharePayload(hash)).toBeNull();
     }
+  });
+
+  it('detects embed mode from the query string', () => {
+    expect(isEmbedMode('?embed=1')).toBe(true);
+    expect(isEmbedMode('?embed')).toBe(true);
+    expect(isEmbedMode('?foo=bar&embed=true')).toBe(true);
+    expect(isEmbedMode('')).toBe(false);
+    expect(isEmbedMode('?embed=0')).toBe(false);
+    expect(isEmbedMode('?embed=false')).toBe(false);
+    expect(isEmbedMode('?open=/gallery/sunset.baipix')).toBe(false);
+  });
+
+  it('parses optional embed theme and board index', () => {
+    expect(parseEmbedOptions('?embed=1')).toEqual({ theme: null, boardIndex: 0 });
+    expect(parseEmbedOptions('?embed=1&theme=dark&board=2')).toEqual({ theme: 'dark', boardIndex: 2 });
+    expect(parseEmbedOptions('?embed=1&theme=light&board=-1')).toEqual({ theme: 'light', boardIndex: 0 });
+    expect(parseEmbedOptions('?embed=1&theme=sepia&board=abc')).toEqual({ theme: null, boardIndex: 0 });
+  });
+
+  it('builds and encodes embed URLs with the embed query parameter', async () => {
+    expect(buildEmbedBaseUrl('https://baipix.app/app/#old')).toBe(`https://baipix.app/app/?${EMBED_PARAM}=1`);
+
+    const doc = createDocument('Embed Sprite', 8, 8);
+    const result = await encodeEmbedUrl(fileToJson([doc]), 'https://baipix.app/app/');
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    const url = new URL(result.url);
+    expect(url.searchParams.get(EMBED_PARAM)).toBe('1');
+    expect(url.hash.startsWith(SHARE_HASH_PREFIX)).toBe(true);
+  });
+
+  it('builds the Open in Baipix URL without embed-only parameters', () => {
+    const embedUrl = 'https://baipix.app/app/?embed=1&theme=dark&board=1&keep=yes#share=abc123';
+
+    expect(buildOpenInBaipixUrl(embedUrl)).toBe('https://baipix.app/app/?keep=yes#share=abc123');
+  });
+
+  it('computes bounded iframe sizes and escapes embed code attributes', () => {
+    expect(computeEmbedFrameSize(32, 32)).toEqual({ width: 480, height: 480 });
+    expect(computeEmbedFrameSize(64, 16)).toEqual({ width: 480, height: 200 });
+
+    const snippet = buildEmbedCode(
+      'https://baipix.app/app/?embed=1&a=1&b=2#share=xyz',
+      32,
+      32,
+      'Hero "Idle" <v1>',
+    );
+
+    expect(snippet).toBe(
+      '<iframe src="https://baipix.app/app/?embed=1&amp;a=1&amp;b=2#share=xyz" title="Hero &quot;Idle&quot; &lt;v1&gt;" width="480" height="480" style="border:0" loading="lazy"></iframe>',
+    );
+  });
+
+  it('counts the embed query parameter against the URL length limit', async () => {
+    const json = JSON.stringify({ data: 'x'.repeat(50) });
+    const base = 'https://baipix.app/app/';
+    const shareResult = await encodeShareUrl(json, base, 10_000);
+
+    expect(shareResult.ok).toBe(true);
+    if (!shareResult.ok) return;
+
+    // Limit matches the plain share URL, so adding ?embed=1 must overflow.
+    const embedResult = await encodeEmbedUrl(json, base, shareResult.url.length);
+
+    expect(embedResult.ok).toBe(false);
+    if (embedResult.ok) return;
+
+    expect(embedResult.reason).toBe('tooLong');
+    expect(embedResult.length).toBeGreaterThan(shareResult.url.length);
   });
 });

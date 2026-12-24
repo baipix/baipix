@@ -1,10 +1,25 @@
 export const SHARE_HASH_PREFIX = '#share=';
+export const EMBED_PARAM = 'embed';
+export const EMBED_PARAM_VALUE = '1';
+export const EMBED_THEME_PARAM = 'theme';
+export const EMBED_BOARD_PARAM = 'board';
 
 /** Conservative URL length cap so shared links survive browsers, messengers, and link parsers. */
 export const MAX_SHARE_URL_LENGTH = 32_768;
 
 /** Cap decompressed payload size so a malformed or crafted link cannot exhaust tab memory. */
 export const MAX_DECOMPRESSED_BYTES = 16 * 1024 * 1024;
+
+const EMBED_DEFAULT_MAX_SIDE = 480;
+const EMBED_MIN_SIDE = 200;
+const EMBED_MAX_SIDE = 800;
+
+export type EmbedTheme = 'light' | 'dark';
+
+export interface EmbedOptions {
+  theme: EmbedTheme | null;
+  boardIndex: number;
+}
 
 const COMPRESSION_FORMAT: CompressionFormat = 'deflate-raw';
 const BASE64_CHUNK_SIZE = 0x8000;
@@ -191,4 +206,97 @@ export async function decodeSharePayload(
 ): Promise<string> {
   const bytes = fromBase64Url(payload);
   return decompressText(bytes, maxBytes);
+}
+
+/**
+ * Returns whether the query string requests the read-only embed viewer.
+ */
+export function isEmbedMode(search: string): boolean {
+  const params = new URLSearchParams(search);
+
+  if (!params.has(EMBED_PARAM)) return false;
+
+  const value = params.get(EMBED_PARAM);
+  return value !== '0' && value !== 'false';
+}
+
+/**
+ * Parses optional display settings for the embed viewer from the query string.
+ */
+export function parseEmbedOptions(search: string): EmbedOptions {
+  const params = new URLSearchParams(search);
+  const rawTheme = params.get(EMBED_THEME_PARAM);
+  const theme: EmbedTheme | null = rawTheme === 'light' || rawTheme === 'dark' ? rawTheme : null;
+
+  const rawBoard = params.get(EMBED_BOARD_PARAM);
+  const parsedBoard = rawBoard === null ? NaN : Number.parseInt(rawBoard, 10);
+  const boardIndex = Number.isInteger(parsedBoard) && parsedBoard >= 0 ? parsedBoard : 0;
+
+  return { theme, boardIndex };
+}
+
+/**
+ * Adds the embed query parameter to a base URL and strips any hash fragment.
+ */
+export function buildEmbedBaseUrl(baseUrl: string): string {
+  const url = new URL(removeUrlHash(baseUrl));
+  url.searchParams.set(EMBED_PARAM, EMBED_PARAM_VALUE);
+
+  return url.toString();
+}
+
+/**
+ * Encodes JSON into a read-only embed URL, checking the final URL length against the limit.
+ */
+export async function encodeEmbedUrl(
+  json: string,
+  baseUrl: string,
+  maxLength = MAX_SHARE_URL_LENGTH,
+): Promise<ShareUrlResult> {
+  return encodeShareUrl(json, buildEmbedBaseUrl(baseUrl), maxLength);
+}
+
+/**
+ * Builds the editor URL for the "Open in Baipix" link, dropping embed-only parameters while keeping #share=.
+ */
+export function buildOpenInBaipixUrl(href: string): string {
+  const url = new URL(href);
+  url.searchParams.delete(EMBED_PARAM);
+  url.searchParams.delete(EMBED_THEME_PARAM);
+  url.searchParams.delete(EMBED_BOARD_PARAM);
+
+  return url.toString();
+}
+
+function clampSide(value: number): number {
+  return Math.round(Math.min(EMBED_MAX_SIDE, Math.max(EMBED_MIN_SIDE, value)));
+}
+
+/**
+ * Computes responsive default iframe dimensions that keep the drawing's aspect ratio.
+ */
+export function computeEmbedFrameSize(width: number, height: number): { width: number; height: number } {
+  const safeWidth = width > 0 ? width : 1;
+  const safeHeight = height > 0 ? height : 1;
+  const scale = EMBED_DEFAULT_MAX_SIDE / Math.max(safeWidth, safeHeight);
+
+  return {
+    width: clampSide(safeWidth * scale),
+    height: clampSide(safeHeight * scale),
+  };
+}
+
+function escapeHtmlAttribute(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/**
+ * Generates an iframe HTML snippet for embedding a Baipix share link in a website.
+ */
+export function buildEmbedCode(embedUrl: string, width: number, height: number, title = 'Baipix'): string {
+  const size = computeEmbedFrameSize(width, height);
+  const src = escapeHtmlAttribute(embedUrl);
+  const safeTitle = escapeHtmlAttribute(title);
+
+  return `<iframe src="${src}" title="${safeTitle}" width="${size.width}" height="${size.height}" style="border:0" loading="lazy"></iframe>`;
 }
