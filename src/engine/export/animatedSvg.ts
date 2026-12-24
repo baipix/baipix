@@ -2,13 +2,7 @@ import type { Color } from '../color';
 import { flattenFrame } from '../composite';
 import { hasBackground, type Layer, type PixelDoc } from '../document';
 import { DEFAULT_DURATION, celOf, frameCount } from '../frames';
-import {
-  colorPathsFromRects,
-  colorRects,
-  renderGeometry,
-  svgDocument,
-  type RenderGeometry,
-} from './svg';
+import { colorPathsFromRects, colorRects, renderGeometry, svgDocument, type RenderGeometry } from './svg';
 
 const MS_PER_SECOND = 1000;
 const PERCENT_SCALE = 100;
