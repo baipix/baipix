@@ -229,12 +229,15 @@ export function isEmbedMode(search: string): boolean {
  */
 export function parseEmbedOptions(search: string): EmbedOptions {
   const params = new URLSearchParams(search);
+
   const rawTheme = params.get(EMBED_THEME_PARAM);
   const theme: EmbedTheme | null = rawTheme === 'light' || rawTheme === 'dark' ? rawTheme : null;
 
-  const rawBoard = params.get(EMBED_BOARD_PARAM);
-  const parsedBoard = rawBoard === null ? NaN : Number.parseInt(rawBoard, 10);
-  const boardIndex = Number.isInteger(parsedBoard) && parsedBoard >= 0 ? parsedBoard : 0;
+  const rawBoardIndex = params.get(EMBED_BOARD_PARAM);
+  const parsedBoardIndex = rawBoardIndex === null ? NaN : Number.parseInt(rawBoardIndex, 10);
+
+  const isValidBoardIndex = Number.isInteger(parsedBoardIndex) && parsedBoardIndex >= 0;
+  const boardIndex = isValidBoardIndex ? parsedBoardIndex : 0;
 
   return { theme, boardIndex };
 }
