@@ -667,6 +667,9 @@ export const en = {
   'export.format': 'Format',
   'export.asepriteHint': 'Layers, groups, blend modes, the palette, and every frame with its duration.',
   'export.sequence': 'PNG sequence (ZIP)',
+  'export.animatedSvg': 'Animated SVG',
+  'export.animatedSvgHint':
+    'One .svg playing every frame with CSS keyframes. Sharp at any size and stops with reduced motion. Design tools like Figma show the first frame only.',
   'export.sequenceHint': 'One PNG per frame, named in order, in a .zip.',
   'export.allBoards': 'All {count} boards, in a .zip',
   'export.layers': 'Layers + sprite sheet (ZIP)',

@@ -670,6 +670,9 @@ export const fa: Record<MessageKey, string> = {
   'export.format': 'قالب',
   'export.asepriteHint': 'لایه‌ها، گروه‌ها، حالت‌های ترکیب، پالت و هر فریم با مدتش.',
   'export.sequence': 'دنباله PNG (ZIP)',
+  'export.animatedSvg': 'SVG متحرک',
+  'export.animatedSvgHint':
+    'یک فایل .svg که همه فریم‌ها را با CSS keyframes پخش می‌کند. در هر اندازه‌ای واضح است و با کاهش حرکت متوقف می‌شود. ابزارهای طراحی مثل Figma فقط فریم اول را نمایش می‌دهند.',
   'export.sequenceHint': 'یک PNG برای هر فریم، به ترتیب نام‌گذاری‌شده، در یک .zip.',
   'export.allBoards': 'همه {count} بوم، در یک .zip',
   'export.layers': 'لایه‌ها + اسپرایت‌شیت (ZIP)',

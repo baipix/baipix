@@ -735,6 +735,9 @@ export const ko: Record<MessageKey, string> = {
   'export.format': '형식',
   'export.asepriteHint': '레이어, 그룹, 혼합 모드, 팔레트 및 각 프레임의 지속 시간을 보존합니다.',
   'export.sequence': 'PNG 시퀀스 (ZIP)',
+  'export.animatedSvg': '애니메이션 SVG',
+  'export.animatedSvgHint':
+    'CSS keyframes로 모든 프레임을 재생하는 하나의 .svg 파일입니다. 어떤 크기에서도 선명하며 동작 줄이기 설정 시 정지합니다. Figma 같은 디자인 도구에서는 첫 프레임만 표시됩니다.',
   'export.sequenceHint': '프레임당 하나의 PNG로 순서대로 이름을 지정하여 .zip으로 압축합니다.',
   'export.allBoards': '모든 {count}개 보드 (.zip)',
   'export.layers': '레이어 + 스프라이트 시트 (ZIP)',

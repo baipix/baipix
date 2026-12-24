@@ -29,6 +29,7 @@ import {
 } from '../engine/import/aseprite';
 import { CODE_EXTENSIONS, codeOf, type CodeLanguage } from '../engine/export/code';
 import { MAX_EXPORT_SIZE, renderGeometry, toLayeredSvg, toSvg } from '../engine/export/svg';
+import { animatedSvgOf } from '../engine/export/animatedSvg';
 import { frameSpriteSheet } from '../engine/export/frames';
 import { lottieOf } from '../engine/export/lottie';
 import { cutTiles, tiledMap, tiledTileset } from '../engine/export/tileset';
@@ -57,6 +58,7 @@ export const EXPORT_FORMATS = [
   'png',
   'gif',
   'lottie',
+  'animated-svg',
   'sequence',
   'frames',
   'svg',
@@ -66,6 +68,12 @@ export const EXPORT_FORMATS = [
 ] as const;
 
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+
+function formatExtension(format: ExportFormat): string {
+  if (format === 'lottie') return 'json';
+  if (format === 'animated-svg') return 'svg';
+  return format;
+}
 
 const PALETTE_FILES = '.hex,.gpl,.txt,text/plain';
 
@@ -238,6 +246,23 @@ export function createActions(editor: Editor) {
     };
 
     return lottieOf(d, exportOptions);
+  }
+
+  /** Renders the board's frames as a self-contained animated SVG. */
+  function animatedSvgTextOf(d: PixelDoc, onlyActiveLayer: boolean, quiet = false): string {
+    const geometry = renderGeometry(d.width, d.height, d.render.pixelSize, d.render.gap);
+
+    if (!quiet && geometry.pixelSize !== d.render.pixelSize) {
+      toast(t('toast.exportShrunk', { size: geometry.pixelSize }));
+    }
+
+    const withBackground = !onlyActiveLayer && uiStore.get().exportBackground && hasBackground(d);
+    const onlyLayer = onlyActiveLayer ? d.layers[d.activeLayer] : undefined;
+
+    return animatedSvgOf(d, {
+      includeBackground: withBackground,
+      ...(onlyLayer && { onlyLayer }),
+    });
   }
 
   /** Renders the board's frames and encodes them as an animated GIF. */
@@ -605,7 +630,7 @@ export function createActions(editor: Editor) {
       if (format === 'layers') return actions.exportLayers();
       if (format === 'frames') return actions.exportFrames(onlyActiveLayer);
 
-      const filename = `${baseName()}.${format === 'lottie' ? 'json' : format}`;
+      const filename = `${baseName()}.${formatExtension(format)}`;
 
       // A PNG per frame, in a .zip.
       if (format === 'sequence') {
@@ -639,6 +664,14 @@ export function createActions(editor: Editor) {
         return;
       }
 
+      if (format === 'animated-svg') {
+        await report(
+          filename,
+          saveFile(filename, animatedSvgTextOf(doc(), onlyActiveLayer), 'image/svg+xml'),
+        );
+        return;
+      }
+
       if (format === 'svg') {
         await report(filename, saveFile(filename, svgOf(onlyActiveLayer), 'image/svg+xml'));
         return;
@@ -661,7 +694,7 @@ export function createActions(editor: Editor) {
       const usedFrameNames = new Set<string>();
       const nameOf = (d: PixelDoc) => {
         const base = safeFileName(d.name) || 'board';
-        const extension = format === 'lottie' ? 'json' : format;
+        const extension = formatExtension(format);
         let name = base;
         for (let n = 2; used.has(name); n++) name = `${base} ${n}`;
         used.add(name);
@@ -699,6 +732,11 @@ export function createActions(editor: Editor) {
         if (format === 'lottie') {
           const name = nameOf(d);
           files.push({ name, data: new TextEncoder().encode(lottieTextOf(d, false, true)) });
+          continue;
+        }
+        if (format === 'animated-svg') {
+          const name = nameOf(d);
+          files.push({ name, data: new TextEncoder().encode(animatedSvgTextOf(d, false, true)) });
           continue;
         }
         const geometry = renderGeometry(d.width, d.height, d.render.pixelSize, d.render.gap);

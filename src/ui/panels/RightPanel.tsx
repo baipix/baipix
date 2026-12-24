@@ -814,6 +814,21 @@ function SheetLayoutOptions() {
   );
 }
 
+function exportExtension(format: ExportFormat, everyBoard: boolean): string {
+  if (
+    format === 'tileset' ||
+    format === 'layers' ||
+    format === 'sequence' ||
+    format === 'frames' ||
+    everyBoard
+  ) {
+    return 'zip';
+  }
+  if (format === 'lottie') return 'json';
+  if (format === 'animated-svg') return 'svg';
+  return format;
+}
+
 /** The export's options and buttons, in the Export dialog (the top bar's Export button). */
 export function ExportOptions() {
   const t = useT();
@@ -850,17 +865,7 @@ export function ExportOptions() {
               }
             }}
           />
-          <span className="field-suffix">
-            {format === 'tileset' ||
-            format === 'layers' ||
-            format === 'sequence' ||
-            format === 'frames' ||
-            everyBoard
-              ? 'zip'
-              : format === 'lottie'
-                ? 'json'
-                : format}
-          </span>
+          <span className="field-suffix">{exportExtension(format, everyBoard)}</span>
         </label>
       </Row>
       <Row label={t('export.format')}>
@@ -870,6 +875,7 @@ export function ExportOptions() {
           options={[
             { value: 'png', label: 'PNG' },
             { value: 'gif', label: 'GIF' },
+            { value: 'animated-svg', label: t('export.animatedSvg') },
             { value: 'lottie', label: 'Lottie' },
             { value: 'sequence', label: t('export.sequence') },
             { value: 'svg', label: 'SVG' },
@@ -898,6 +904,7 @@ export function ExportOptions() {
         />
       )}
       {format === 'aseprite' && <p className="hint">{t('export.asepriteHint')}</p>}
+      {format === 'animated-svg' && <p className="hint">{t('export.animatedSvgHint')}</p>}
       {format === 'sequence' && <p className="hint">{t('export.sequenceHint')}</p>}
       {format === 'layers' && <LayerSheetOptions />}
       {format === 'layers' && <p className="hint">{t('export.layersHint')}</p>}

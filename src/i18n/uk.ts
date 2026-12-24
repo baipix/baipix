@@ -672,6 +672,9 @@ export const uk: Record<MessageKey, string> = {
   'export.format': 'Формат',
   'export.asepriteHint': 'Шари, групи, режими змішування, палітра й кожен кадр із його тривалістю.',
   'export.sequence': 'Послідовність PNG (ZIP)',
+  'export.animatedSvg': 'Анімований SVG',
+  'export.animatedSvgHint':
+    'Один файл .svg, що програє всі кадри через CSS keyframes. Чіткий у будь-якому розмірі та зупиняється при зменшеному русі. Дизайн-інструменти на кшталт Figma показують лише перший кадр.',
   'export.sequenceHint': 'Окремий PNG для кожного кадру, пронумерований по порядку, у ZIP-файлі.',
   'export.allBoards': 'Усі артборди ({count}) у ZIP-файлі',
   'export.layers': 'Шари та спрайт-лист (ZIP)',

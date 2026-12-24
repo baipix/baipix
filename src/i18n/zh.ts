@@ -653,6 +653,9 @@ export const zh: Record<MessageKey, string> = {
   'export.format': '格式',
   'export.asepriteHint': '图层、组、混合模式、调色板，以及每一帧及其时长。',
   'export.sequence': 'PNG 序列（ZIP）',
+  'export.animatedSvg': '动态 SVG',
+  'export.animatedSvgHint':
+    '使用 CSS keyframes 播放每一帧的单个 .svg 文件。任意尺寸都清晰，开启减少动态效果时会停在第一帧。Figma 等设计工具只会显示第一帧。',
   'export.sequenceHint': '每帧一张 PNG，按顺序命名，打包为 .zip。',
   'export.allBoards': '全部 {count} 个画板，打包为 .zip',
   'export.layers': '图层 + 精灵表（ZIP）',
