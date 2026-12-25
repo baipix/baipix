@@ -2,14 +2,17 @@ import { BAYER } from './dither';
 import type { Color } from './color';
 import { blendOver } from './composite';
 import type { Layer } from './document';
+import { DEFAULT_LIGHT, normalizeAngle, towardLight } from './light';
+import { PaletteIndex, shiftLightness } from './palette';
 
 /**
  * Layer effects, like in Figma: drawn from the layer's pixels when the picture is put together,
  * never written into them, so they can be tuned, hidden or removed at any time. Pixel art ones:
- * hard pixels, and a glow that fades in dithering rather than in shades.
+ * hard pixels, a glow that fades in dithering rather than in shades, and volume shading that steps
+ * along the palette's ramp.
  */
-export type EffectType = 'outline' | 'shadow' | 'glow';
-export const EFFECT_TYPES: EffectType[] = ['outline', 'shadow', 'glow'];
+export type EffectType = 'outline' | 'shadow' | 'glow' | 'shading';
+export const EFFECT_TYPES: EffectType[] = ['outline', 'shadow', 'glow', 'shading'];
 
 export type LayerEffect =
   | {
@@ -39,9 +42,20 @@ export type LayerEffect =
       color: Color;
       /** How far it reaches, in pixels; it thins out in dithering toward the end. */
       size: number;
+    }
+  | {
+      type: 'shading';
+      visible: boolean;
+      /** How deep the shaded edge reaches, in pixels. */
+      size: number;
+      /** Direction the light comes from, in degrees (0 right, 90 top, counterclockwise). */
+      angle: number;
+      /** The angle follows the board's light (see light.ts), set again whenever the light moves. */
+      followLight?: boolean;
     };
 
 export const MAX_EFFECT_SIZE = 16;
+export const MAX_SHADING_SIZE = 4;
 export const MAX_SHADOW_OFFSET = 32;
 
 /** A new effect, in `color`, with settings that read well on most sprites. */
@@ -51,6 +65,8 @@ export function newEffect(type: EffectType, color: Color): LayerEffect {
       return { type, visible: true, color, x: 1, y: 1 };
     case 'glow':
       return { type, visible: true, color, size: 3 };
+    case 'shading':
+      return { type, visible: true, size: 1, angle: DEFAULT_LIGHT.angle };
     default:
       return { type: 'outline', visible: true, color, size: 1, place: 'outside', corners: false };
   }
@@ -108,10 +124,17 @@ const under = (out: Uint32Array, i: number, color: Color) => (out[i] = blendOver
 
 /**
  * The layer's pixels with its visible effects, as a new buffer (or `pixels` itself when there's
- * nothing to add). Shadows and glows go under the drawing, the first listed on top; an outside
- * outline around it, an inside one over its edge.
+ * nothing to add). Shadows and glows go under the drawing, the first listed on top; volume shading
+ * darkens the edges facing away from the light along the `palette` ramp; an outside outline goes
+ * around it, an inside one over its edge.
  */
-export function withEffects(pixels: Uint32Array, w: number, h: number, effects: LayerEffect[] | undefined) {
+export function withEffects(
+  pixels: Uint32Array,
+  w: number,
+  h: number,
+  effects: LayerEffect[] | undefined,
+  palette?: Color[],
+) {
   const shown = effects?.filter((e) => e.visible);
   if (!shown?.length) return pixels;
   const mask = drawnMask(pixels);
@@ -136,6 +159,38 @@ export function withEffects(pixels: Uint32Array, w: number, h: number, effects: 
         const x = i % w;
         const y = (i / w) | 0;
         if (BAYER[(y & 3) * 4 + (x & 3)] < (16 * (size - k + 1)) / size) under(out, i, e.color);
+      }
+    }
+  }
+  for (const e of shown) {
+    if (e.type !== 'shading') continue;
+    const size = Math.min(MAX_SHADING_SIZE, Math.max(1, e.size));
+    const { x: ux, y: uy } = towardLight(e.angle);
+    const dx = -ux;
+    const dy = -uy;
+    const m = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
+    const sx = dx / m;
+    const sy = dy / m;
+    const index = palette?.length ? new PaletteIndex(palette) : null;
+    const cache = new Map<Color, Color>();
+    const darker = (c: Color): Color => {
+      const hit = cache.get(c);
+      if (hit !== undefined) return hit;
+      const next = index ? (index.shade(c, -1, 'ramp') ?? c) : shiftLightness(c, -1, 1, true);
+      cache.set(c, next);
+      return next;
+    };
+    for (let i = 0; i < mask.length; i++) {
+      if (!mask[i]) continue;
+      const x = i % w;
+      const y = (i / w) | 0;
+      for (let k = 1; k <= size; k++) {
+        const nx = Math.round(x + sx * k);
+        const ny = Math.round(y + sy * k);
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h || !mask[ny * w + nx]) {
+          out[i] = darker(out[i]);
+          break;
+        }
       }
     }
   }
@@ -165,9 +220,9 @@ export function withEffects(pixels: Uint32Array, w: number, h: number, effects: 
 }
 
 /** Writes a layer's visible effects into its pixels, and drops all its effects (merging, "Apply"). */
-export function bakeEffects(layer: Layer, w: number, h: number): void {
+export function bakeEffects(layer: Layer, w: number, h: number, palette?: Color[]): void {
   if (!layer.effects) return;
-  const out = withEffects(layer.pixels, w, h, layer.effects);
+  const out = withEffects(layer.pixels, w, h, layer.effects, palette);
   if (out !== layer.pixels) layer.pixels.set(out);
   delete layer.effects;
 }
@@ -183,8 +238,20 @@ export function cleanEffects(raw: unknown): LayerEffect[] | undefined {
     )
     .slice(0, 8)
     .map((e): LayerEffect => {
+      const visible = e.visible !== false;
+      if (e.type === 'shading')
+        return {
+          type: 'shading',
+          visible,
+          size: int(e.size, 1, MAX_SHADING_SIZE, 1),
+          angle:
+            typeof e.angle === 'number' && Number.isFinite(e.angle)
+              ? normalizeAngle(e.angle)
+              : DEFAULT_LIGHT.angle,
+          ...(e.followLight === true && { followLight: true }),
+        };
       const base = {
-        visible: e.visible !== false,
+        visible,
         color: typeof e.color === 'number' ? e.color >>> 0 : 0xff000000,
       };
       if (e.type === 'shadow')
