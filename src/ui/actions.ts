@@ -985,7 +985,14 @@ export function createActions(editor: Editor) {
       const name = fileNameOf(current);
       const size = `${current.width}×${current.height}`;
       const filename = `${safeFileName(name)}${FILE_EXTENSION}`;
-      await report(filename, saveFile(filename, fileToJson(editor.fileBoards()), 'application/json'));
+
+      const result = await report(
+        filename,
+        saveFile(filename, fileToJson(editor.fileBoards()), 'application/json'),
+      );
+
+      if (result !== 'saved') return;
+
       openDialog({ type: 'sendToGallery', name, size });
     },
 
