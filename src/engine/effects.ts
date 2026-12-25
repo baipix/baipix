@@ -55,7 +55,7 @@ export type LayerEffect =
     };
 
 export const MAX_EFFECT_SIZE = 16;
-export const MAX_SHADING_SIZE = 4;
+export const MAX_SHADING_SIZE = 2;
 export const MAX_SHADOW_OFFSET = 32;
 
 /** A new effect, in `color`, with settings that read well on most sprites. */

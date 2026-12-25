@@ -111,7 +111,7 @@ describe('effects', () => {
       { type: 'glow', visible: true, color: INK, size: 16 },
     ]);
     expect(cleanEffects([{ type: 'shading', size: 99, angle: -90, followLight: true }])).toEqual([
-      { type: 'shading', visible: true, size: 4, angle: 270, followLight: true },
+      { type: 'shading', visible: true, size: 2, angle: 270, followLight: true },
     ]);
   });
 });
