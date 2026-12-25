@@ -4,6 +4,10 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Lock a board from its row in Layers or its menu to keep its position, size and artwork safe from edits. A lock appears beside its name on the canvas, clicks pass through it, and the lock stays when the file is saved and reopened. ([#1004](https://github.com/baipix/baipix/pull/1004))
+
 ## [0.9.0] - 2026-12-23
 
 Baipix gets ready for tablets and pens: stylus mode, pressure, a top bar and tools sized for a finger, and a phone layout of its own. It also gets a Stamp tool with Nature stamps, Mix, outline as you paint, skew, polygons, grayscale, a tile count, guide layers, Lottie export, drawings shared as a link, scripting, and speaks Simplified Chinese, German and Persian.

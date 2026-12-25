@@ -938,6 +938,7 @@ export const it: Record<MessageKey, string> = {
   'toast.cut': 'Tagliato.',
   'toast.layerHidden': 'Questo livello è nascosto. Mostralo per disegnarci sopra.',
   'toast.layerLocked': 'Questo livello è bloccato. Sbloccalo per disegnarci sopra.',
+  'toast.boardLocked': 'Questa tavola è bloccata. Sbloccala per modificarla.',
   'toast.colorInPalette': 'Questo colore è già nella palette.',
   'toast.colorNotInPalette': 'Il colore primario non è nella palette.',
   'toast.emptyDrawing': 'Il disegno è vuoto: nessun colore da estrarre.',

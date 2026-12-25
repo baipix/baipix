@@ -933,6 +933,7 @@ export const ja: Record<MessageKey, string> = {
   'toast.cut': '切り取りました。',
   'toast.layerHidden': 'このレイヤーは非表示です。描くには表示してください。',
   'toast.layerLocked': 'このレイヤーはロックされています。描くにはロックを解除してください。',
+  'toast.boardLocked': 'このボードはロックされています。編集するにはロックを解除してください。',
   'toast.colorInPalette': 'この色はすでにパレットにあります。',
   'toast.colorNotInPalette': 'メインカラーはパレットにありません。',
   'toast.emptyDrawing': '絵が空です。取り出す色がありません。',

@@ -36,5 +36,6 @@ export async function openScreenshotScene(editor: Editor): Promise<void> {
   // The drawing's own colors as the palette, no pixel grid, and the preview under the layers.
   editor.setPalettePreset('drawing');
   editor.setView('grid', false);
-  uiStore.set((s) => ({ preview: { ...s.preview, x: 10, y: 270 } }));
+  // Leave room for the board row above its layers.
+  uiStore.set((s) => ({ preview: { ...s.preview, x: 10, y: 302 } }));
 }

@@ -941,6 +941,7 @@ export const fr: Record<MessageKey, string> = {
   'toast.cut': 'Coupé.',
   'toast.layerHidden': 'Ce calque est masqué. Affiche-le pour dessiner dessus.',
   'toast.layerLocked': 'Ce calque est verrouillé. Déverrouille-le pour dessiner dessus.',
+  'toast.boardLocked': 'Ce plan est verrouillé. Déverrouille-le pour le modifier.',
   'toast.colorInPalette': 'Cette couleur est déjà dans la palette.',
   'toast.colorNotInPalette': 'La couleur principale ne fait pas partie de la palette.',
   'toast.emptyDrawing': 'Le dessin est vide : aucune couleur à extraire.',

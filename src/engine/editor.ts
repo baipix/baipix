@@ -233,6 +233,7 @@ export interface BoardInfo {
   y: number;
   width: number;
   height: number;
+  locked: boolean;
 }
 
 /** Immutable snapshot consumed by the UI. A new object is created on every change. */
@@ -302,6 +303,7 @@ export interface EditorLabels {
 export type Notice =
   | { type: 'layerHidden' }
   | { type: 'layerLocked' }
+  | { type: 'boardLocked' }
   | { type: 'colorInPalette' }
   | { type: 'colorNotInPalette' }
   | { type: 'emptyDrawing' }
@@ -380,6 +382,8 @@ export interface BoardHistory {
 
 /** A change to a file's boards themselves, undone and redone outside their histories. */
 interface FileStep {
+  /** Boards this step changes, so locking any of them holds the whole step. */
+  boards: string[];
   undo(): boolean;
   redo(): void;
 }
@@ -774,6 +778,7 @@ export class Editor {
           y: doc.board?.y ?? 0,
           width: doc.width,
           height: doc.height,
+          locked: !!doc.board?.locked,
         })),
       selectedBoards: this.boardSelection.filter((id) =>
         this.boardsOf(fileIdOf(s.doc)).some((b) => b.doc.id === id),
@@ -797,8 +802,8 @@ export class Editor {
       layerFramed: !s.unframed,
       repeat: this.repeatSession?.grid ?? null,
       extrude: this.extrudeSession?.options ?? null,
-      canUndo: s.history.canUndo || this.fileSteps.length > 0,
-      canRedo: s.history.canRedo || this.fileRedos.length > 0,
+      canUndo: !this.historyLocked('undo') && (s.history.canUndo || this.fileSteps.length > 0),
+      canRedo: !this.historyLocked('redo') && (s.history.canRedo || this.fileRedos.length > 0),
       revision: this.revision,
       contentRevision: this.contentRevision,
     };
@@ -912,12 +917,35 @@ export class Editor {
     if (snapshot.palette) this.sharePalette();
   }
 
+  /** A move between boards can be replayed from either side, including removed free layers. */
+  private linkedStep(way: 'undo' | 'redo'): string | undefined {
+    if (way === 'undo') return this.active.history.top()?.linked;
+    return (
+      this.active.history.nextRedo()?.linked ??
+      [...this.links].find(
+        ([k, l]) => l.from === this.active && l.at !== undefined && l.to.history.nextRedo()?.linked === k,
+      )?.[0]
+    );
+  }
+
+  /** Check every board before consuming a step: linked histories must stay together. */
+  private historyLocked(way: 'undo' | 'redo'): boolean {
+    if (this.doc.board?.locked) return true;
+    const step = (way === 'undo' ? this.fileSteps : this.fileRedos).at(-1);
+    if (step) return this.sessions.some((s) => step.boards.includes(s.doc.id) && s.doc.board?.locked);
+    const id = this.linkedStep(way);
+    const link = id ? this.links.get(id) : undefined;
+    return !!(link?.from.doc.board?.locked || link?.to.doc.board?.locked);
+  }
+
   undo(): void {
+    if (this.boardLocked()) return;
     if (this.repeatSession) return this.endRepeat(false);
     if (this.extrudeSession) return this.endExtrude(false);
     if (this.stroke || this.groupMove || this.adjusting || this.scaling) return;
     // Boards moved, aligned or deleted come back first, like in Figma.
     while (this.fileSteps.length) {
+      if (this.historyLocked('undo')) return this.notice({ type: 'boardLocked' });
       const step = this.fileSteps.pop()!;
       this.replaying = true;
       const done = step.undo();
@@ -927,7 +955,8 @@ export class Editor {
       this.commit();
       return;
     }
-    const id = this.active.history.top()?.linked;
+    if (this.historyLocked('undo')) return this.notice({ type: 'boardLocked' });
+    const id = this.linkedStep('undo');
     const link = id ? this.links.get(id) : undefined;
     // A layer moved across boards: both sides are undone, and it's back on the board it left.
     if (id && link) {
@@ -950,6 +979,7 @@ export class Editor {
   }
 
   redo(): void {
+    if (this.historyLocked('redo')) return this.notice({ type: 'boardLocked' });
     if (this.stroke || this.groupMove || this.adjusting || this.scaling) return;
     const again = this.fileRedos.pop();
     if (again) {
@@ -961,11 +991,7 @@ export class Editor {
       return;
     }
     // Back on free layers that went with their last layer: the move is redone from its other side.
-    const id =
-      this.active.history.nextRedo()?.linked ??
-      [...this.links].find(
-        ([k, l]) => l.from === this.active && l.at !== undefined && l.to.history.nextRedo()?.linked === k,
-      )?.[0];
+    const id = this.linkedStep('redo');
     const link = id ? this.links.get(id) : undefined;
     if (id && link) {
       for (const side of [this.active, this.active === link.to ? link.from : link.to]) {
@@ -1014,6 +1040,7 @@ export class Editor {
 
   /** Runs a document mutation as one undoable step. */
   private edit(mutate: (doc: PixelDoc) => void): void {
+    if (this.doc.board?.locked) return;
     this.checkpoint();
     mutate(this.doc);
     this.commit();
@@ -1358,6 +1385,7 @@ export class Editor {
     const h = clamp(Math.round(height), 1, MAX_SIZE);
     const board = createDocument(name ?? this.labels.board(shown + 1), w, h, this.labels.layer(1));
     board.board = { ...doc.board, x: Math.round(x), y: Math.round(y) };
+    delete board.board.locked;
     delete board.board.empty;
     delete board.board.free;
     board.render = { ...doc.render };
@@ -1396,8 +1424,8 @@ export class Editor {
    * like Figma. Board places aren't in the undo history, like moving a board.
    */
   alignBoards(to: 'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom'): void {
-    const picked = this.boardsOf(fileIdOf(this.doc)).filter((s) =>
-      this.state.selectedBoards.includes(s.doc.id),
+    const picked = this.boardsOf(fileIdOf(this.doc)).filter(
+      (s) => this.state.selectedBoards.includes(s.doc.id) && !s.doc.board?.locked,
     );
     if (picked.length < 2) return;
     const before = this.boardPlaces();
@@ -1464,6 +1492,7 @@ export class Editor {
     }
     if (!moved.size) return;
     this.recordFileStep({
+      boards: [...moved.keys()],
       undo: () => {
         this.placeBoards(was);
         return true;
@@ -1476,6 +1505,7 @@ export class Editor {
   private recordDeletion(again: () => void): void {
     const step = {
       gone: this.deleted,
+      boards: this.deleted?.kind === 'file' ? this.deleted.sessions.map((s) => s.doc.id) : [],
       undo: () => {
         // Brought back already (the toast's Undo): nothing to undo here.
         const gone = step.gone;
@@ -1519,7 +1549,7 @@ export class Editor {
     const from = this.active;
     const to = this.boardsOf(fileIdOf(from.doc)).find((b) => b.doc.id === boardId);
     const layer = from.doc.layers.find((l) => l.id === layerId);
-    if (!to || to === from || !layer) return false;
+    if (!to || to === from || !layer || from.doc.board?.locked || to.doc.board?.locked) return false;
     if (layer.locked) {
       this.notice({ type: 'layerLocked' });
       return false;
@@ -1597,7 +1627,7 @@ export class Editor {
   /** Moves a board of the active file to (`x`, `y`) in the file. */
   moveBoard(id: string, x: number, y: number): void {
     const s = this.boardsOf(fileIdOf(this.doc)).find((b) => b.doc.id === id);
-    if (!s?.doc.board) return;
+    if (!s?.doc.board || s.doc.board.locked) return;
     s.doc.board = { ...s.doc.board, x: Math.round(x), y: Math.round(y) };
     s.doc.updatedAt = Date.now();
     this.commit();
@@ -1607,8 +1637,27 @@ export class Editor {
   renameBoard(id: string, name: string): void {
     const s = this.sessions.find((x) => x.doc.id === id);
     const clean = name.trim().slice(0, 120);
-    if (!s || !clean || clean === s.doc.name) return;
+    if (!s || s.doc.board?.locked || !clean || clean === s.doc.name) return;
     s.doc.name = clean;
+    s.doc.updatedAt = Date.now();
+    this.fresh.delete(id);
+    this.commit();
+  }
+
+  /** Locks or unlocks a board without changing its layers' individual locks. */
+  setBoardLocked(id: string, locked: boolean): void {
+    const s = this.boardsOf(fileIdOf(this.doc)).find((b) => b.doc.id === id && isBoard(b.doc));
+    if (!s || !!s.doc.board?.locked === locked) return;
+    if (s === this.active) {
+      this.cancelStroke();
+      this.cancelScale();
+      this.cancelAdjust();
+      if (this.repeatSession) this.endRepeat(false);
+      if (this.extrudeSession) this.endExtrude(false);
+    }
+    s.doc.board ??= { file: s.doc.id, fileName: s.doc.name, x: 0, y: 0 };
+    if (locked) s.doc.board.locked = true;
+    else delete s.doc.board.locked;
     s.doc.updatedAt = Date.now();
     this.fresh.delete(id);
     this.commit();
@@ -1626,7 +1675,7 @@ export class Editor {
    */
   deleteBoards(ids: string[]): number {
     const boards = this.boardsOf(fileIdOf(this.doc));
-    const going = boards.filter((b) => ids.includes(b.doc.id) && isBoard(b.doc));
+    const going = boards.filter((b) => ids.includes(b.doc.id) && isBoard(b.doc) && !b.doc.board?.locked);
     if (!going.length) return 0;
     this.cancelStroke();
     const index = this.sessions.indexOf(going[0]);
@@ -1779,6 +1828,10 @@ export class Editor {
   restoreDeleted(): boolean {
     const d = this.deleted;
     if (!d) return false;
+    if (d.kind !== 'file' && d.session.doc.board?.locked) {
+      this.notice({ type: 'boardLocked' });
+      return false;
+    }
     this.deleted = null;
     this.cancelStroke();
     if (d.kind === 'file') {
@@ -1859,6 +1912,7 @@ export class Editor {
    */
   resizeBoardTo(rect: Rect): void {
     const doc = this.doc;
+    if (doc.board?.locked) return;
     const at = doc.board ?? { x: 0, y: 0 };
     const w = clamp(Math.round(rect.w), 1, MAX_SIZE);
     const h = clamp(Math.round(rect.h), 1, MAX_SIZE);
@@ -1902,6 +1956,7 @@ export class Editor {
 
   private recordReferenceRemoval(session: Session, reference: ReferenceImage): void {
     this.recordFileStep({
+      boards: [session.doc.id],
       undo: () => {
         // Its board gone, or the image back already (the toast's Undo): nothing to undo here.
         if (!this.sessions.includes(session) || session.doc.reference) return false;
@@ -1936,6 +1991,7 @@ export class Editor {
    * but nothing is saved until the gesture ends.
    */
   updateReference(patch: Partial<Omit<ReferenceImage, 'src' | 'width' | 'height'>>, final = true): void {
+    if (this.doc.board?.locked) return;
     const r = this.doc.reference;
     if (!r) return;
     this.doc.reference = { ...r, ...patch, opacity: clamp(patch.opacity ?? r.opacity, 0, 1) };
@@ -1978,6 +2034,7 @@ export class Editor {
   }
 
   previewBackground(color: Color): void {
+    if (this.doc.board?.locked) return;
     this.doc.background = color;
     this.commit();
   }
@@ -1987,6 +2044,7 @@ export class Editor {
    * puts it back in the middle.
    */
   setMirrorAxis(axis: 'x' | 'y', value: number | null): void {
+    if (this.doc.board?.locked) return;
     const doc = this.doc;
     const size = axis === 'x' ? doc.width : doc.height;
     const key = axis === 'x' ? 'axisX' : 'axisY';
@@ -2003,6 +2061,7 @@ export class Editor {
    * rounded. Returns the guide's index (or -1 once removed).
    */
   setGuide(axis: 'x' | 'y', index: number | null, at: number | null): number {
+    if (this.doc.board?.locked) return -1;
     const guides = this.doc.guides ?? { x: [], y: [] };
     const list = [...guides[axis]];
     let i = index ?? list.length;
@@ -2023,6 +2082,7 @@ export class Editor {
    * `isoCellSize`), or off with null. The width is remembered for the next file.
    */
   setIsoGrid(cell: number | null): void {
+    if (this.doc.board?.locked) return;
     if (cell === null) delete this.doc.isoGrid;
     else this.doc.isoGrid = this.isoCell = isoCellSize(cell);
     this.touch();
@@ -2031,6 +2091,7 @@ export class Editor {
 
   /** Adds upright lines to the isometric grid, through its diamonds' corners, or takes them away. */
   setIsoGridVertical(on: boolean): void {
+    if (this.doc.board?.locked) return;
     if (on) this.doc.isoGridVertical = true;
     else delete this.doc.isoGridVertical;
     this.touch();
@@ -2042,6 +2103,7 @@ export class Editor {
    * lamp is dragged: the canvas follows, and the file is saved when it's let go.
    */
   setLight(light: BoardLight | null, final = true): void {
+    if (this.doc.board?.locked) return;
     if (light) this.doc.light = readLight(light);
     else delete this.doc.light;
     // Shadows that follow the light move with it: they're the pixels' business too.
@@ -2352,6 +2414,7 @@ export class Editor {
    * how many were deleted; they can be brought back with `restoreDeleted`.
    */
   deleteLayers(): number {
+    if (this.doc.board?.locked) return 0;
     const picked = this.pickedLayers();
     if (isFreeZone(this.doc) && picked.length >= this.doc.layers.length) return this.dropFree();
     if (picked.length < 2) return this.deleteLayer() ? 1 : 0;
@@ -2396,6 +2459,7 @@ export class Editor {
 
   /** Returns false when nothing was deleted. The layer can be brought back with `restoreDeleted`. */
   deleteLayer(): boolean {
+    if (this.doc.board?.locked) return false;
     if (this.doc.layers.length < 2) return false;
     this.edit((doc) => {
       const index = doc.activeLayer;
@@ -2456,6 +2520,7 @@ export class Editor {
 
   /** Puts the selected layer or group right above `below`, or at its group's bottom without one. */
   private placeSelected(below: LayerNode | undefined): void {
+    if (this.doc.board?.locked) return;
     const { item, parent } = this.siblings();
     const top = (n: LayerNode) =>
       n.kind === 'layer' ? n.layer.id : groupLayers(this.doc, n.group.id).at(-1)!.id;
@@ -2469,6 +2534,7 @@ export class Editor {
 
   /** Drops the dragged layers or groups at a place in the Layers panel (one undo step). */
   moveItemsTo(items: LayerItem[], parent: string | undefined, aboveLayer: string | null): boolean {
+    if (this.doc.board?.locked) return false;
     this.checkpoint();
     if (!moveItems(this.doc, items, { parent, aboveLayer })) {
       this.active.history.discardLast();
@@ -2638,6 +2704,7 @@ export class Editor {
   }
 
   private changeGroup(id: string, change: (g: LayerGroup) => void, history = true): void {
+    if (this.doc.board?.locked) return;
     const g = findGroup(this.doc, id);
     if (!g) return;
     if (history) this.checkpoint();
@@ -2669,6 +2736,7 @@ export class Editor {
 
   /** Opacity drags: one undo step per gesture. Call with `done` on release. */
   setGroupOpacity(id: string, opacity: number, done = false): void {
+    if (this.doc.board?.locked) return;
     const g = findGroup(this.doc, id);
     if (!g) return;
     if (!this.opacityChange) {
@@ -2888,11 +2956,19 @@ export class Editor {
     });
   }
 
+  /** A board lock takes precedence over the locks on the layers inside it. */
+  private boardLocked(): boolean {
+    if (!this.doc.board?.locked) return false;
+    this.notice({ type: 'boardLocked' });
+    return true;
+  }
+
   /**
-   * Paint on a locked layer, or on an instance (its pixels come from its master): tells the user
-   * why nothing happens. `moving`: an instance can still be moved.
+   * Paint on a locked board or layer, or on an instance (its pixels come from its master): tells
+   * the user why nothing happens. `moving`: an instance can still be moved.
    */
   private activeLocked(moving = false): boolean {
+    if (this.boardLocked()) return true;
     const layer = activeLayer(this.doc);
     if (isLocked(this.doc, layer)) {
       this.notice({ type: 'layerLocked' });
@@ -2950,6 +3026,7 @@ export class Editor {
 
   /** The active layer's blend mode, as one undo step. */
   setLayerBlendMode(mode: BlendMode): void {
+    if (this.doc.board?.locked) return;
     this.endBlendPreview();
     const layer = activeLayer(this.doc);
     if ((layer.blendMode ?? 'normal') === mode) return;
@@ -2960,6 +3037,7 @@ export class Editor {
   }
 
   setLayerOpacity(opacity: number, done = false): void {
+    if (this.doc.board?.locked) return;
     if (!this.opacityChange) {
       this.checkpoint();
       this.opacityChange = true;
@@ -2993,6 +3071,7 @@ export class Editor {
 
   /** Changes an effect of the active layer. While dragging (`done` false), one undo step in all. */
   setEffect(index: number, patch: Partial<LayerEffect>, done = true): void {
+    if (this.doc.board?.locked) return;
     const effects = activeLayer(this.doc).effects;
     if (!effects?.[index]) return;
     if (!this.effectChange) {
@@ -3158,6 +3237,7 @@ export class Editor {
    * opacity), and in the palette: one undo step for all. Returns how many pixels changed.
    */
   replaceColor(from: Color, to: Color): number {
+    if (this.doc.board?.locked) return 0;
     const a = opaque(from);
     const b = opaque(to);
     if (a === b || !alpha(to)) return 0;
@@ -3538,6 +3618,7 @@ export class Editor {
    * on the active layer. Returns false when there's nothing to repeat.
    */
   beginRepeat(): boolean {
+    if (this.doc.board?.locked) return false;
     if (this.repeatSession) this.endRepeat(false);
     const doc = this.doc;
     const layer = activeLayer(doc);
@@ -3690,6 +3771,7 @@ export class Editor {
    * else what's drawn on it. Returns false when there's nothing to make one of.
    */
   createComponent(): boolean {
+    if (this.doc.board?.locked) return false;
     const doc = this.doc;
     const layer = activeLayer(doc);
     if (isLinkedInstance(doc, layer)) {
@@ -3720,6 +3802,7 @@ export class Editor {
 
   /** Turns the active instance into a plain layer with the same pixels (Ctrl/Cmd+Alt+B). */
   detachInstance(): boolean {
+    if (this.doc.board?.locked) return false;
     if (!isLinkedInstance(this.doc, activeLayer(this.doc))) return false;
     this.edit((d) => detachInstance(activeLayer(d)));
     return true;
@@ -3731,6 +3814,7 @@ export class Editor {
    * the active layer.
    */
   addInstanceAt(masterId: string, p: Point): boolean {
+    if (this.doc.board?.locked) return false;
     const master = masterOf(this.doc, masterId)?.layer;
     if (!master?.component) return false;
     const { w, h } = master.component;
@@ -3894,6 +3978,7 @@ export class Editor {
    * frames change when it's applied, in the same undo step.
    */
   beginAdjust(allLayers: boolean, allFrames = false): void {
+    if (this.doc.board?.locked) return;
     this.cancelStroke();
     this.cancelAdjust();
     const doc = this.doc;
@@ -4051,6 +4136,7 @@ export class Editor {
 
   /** Commits any change of the adjusted pixels as one undo step, like `applyMap`. */
   applyChange(change: PixelChange, palette: PaletteChange | null = null, background?: Color): void {
+    if (this.doc.board?.locked) return;
     if (!this.adjusting) return;
     const base = this.adjusting.basePalette ?? this.palette;
     this.palette = base;
@@ -4388,6 +4474,7 @@ export class Editor {
   }
 
   nudge(dx: number, dy: number): void {
+    if (this.doc.board?.locked) return;
     const r = this.doc.reference;
     if (this.state.referenceSelected && r) {
       if (!r.locked) this.updateReference({ x: r.x + dx, y: r.y + dy });
@@ -4456,6 +4543,7 @@ export class Editor {
 
   /** Pastes whole layers above the active one (see `pasteFragment`); they become the selection. */
   pasteLayers(fragment: LayerFragment | null = this.layerClip): boolean {
+    if (this.doc.board?.locked) return false;
     if (!fragment?.layers.length) return false;
     this.edit((doc) => {
       const { ids, group } = pasteFragment(doc, fragment);
@@ -4494,6 +4582,7 @@ export class Editor {
 
   /** Pastes the clipboard (or a given block) on a new layer, selected, with the move tool active. */
   paste(block: PixelBlock | null = this.clipboard, name = this.labels.pasted): void {
+    if (this.doc.board?.locked) return;
     if (!block && this.layerClip) {
       this.pasteLayers();
       return;
@@ -4509,6 +4598,7 @@ export class Editor {
    * layers. The copy is what the Move tool then moves, flips or turns.
    */
   duplicate(): void {
+    if (this.doc.board?.locked) return;
     const { width, height } = this.doc;
     const sel = this.active.selection ? clipSelection(this.active.selection, width, height) : null;
     if (this.active.selection && !sel) return;
@@ -4678,6 +4768,7 @@ export class Editor {
     pressure?: { value: number; active: boolean },
   ): boolean {
     this.cancelStroke();
+    if (this.boardLocked()) return false;
     // Working on the pixels lets go of the boards selected as boards.
     this.boardSelection = [];
     if (this.adjusting || isEmptyBoard(this.doc)) return false;

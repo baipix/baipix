@@ -9,6 +9,8 @@ const message = (n: Notice): string => {
       return t('toast.layerHidden');
     case 'layerLocked':
       return t('toast.layerLocked');
+    case 'boardLocked':
+      return t('toast.boardLocked');
     case 'colorInPalette':
       return t('toast.colorInPalette');
     case 'colorNotInPalette':

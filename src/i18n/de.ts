@@ -916,6 +916,7 @@ export const de: Record<MessageKey, string> = {
   'toast.cut': 'Ausgeschnitten.',
   'toast.layerHidden': 'Diese Ebene ist ausgeblendet. Blende sie ein, um auf ihr zu zeichnen.',
   'toast.layerLocked': 'Diese Ebene ist gesperrt. Entsperre sie, um auf ihr zu zeichnen.',
+  'toast.boardLocked': 'Dieses Board ist gesperrt. Entsperre es, um es zu bearbeiten.',
   'toast.colorInPalette': 'Diese Farbe ist bereits in der Palette.',
   'toast.colorNotInPalette': 'Die Primärfarbe ist nicht in der Palette.',
   'toast.emptyDrawing': 'Die Zeichnung ist leer: keine Farben zu extrahieren.',

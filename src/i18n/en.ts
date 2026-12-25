@@ -925,6 +925,7 @@ export const en = {
   'toast.cut': 'Cut.',
   'toast.layerHidden': 'This layer is hidden. Show it to draw on it.',
   'toast.layerLocked': 'This layer is locked. Unlock it to draw on it.',
+  'toast.boardLocked': 'This board is locked. Unlock it to edit it.',
   'toast.colorInPalette': 'This color is already in the palette.',
   'toast.colorNotInPalette': 'The primary color is not in the palette.',
   'toast.emptyDrawing': 'The drawing is empty: no colors to extract.',

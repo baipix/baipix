@@ -41,7 +41,7 @@ export const isShown = (doc: PixelDoc, layer: Layer): boolean =>
 
 /** Locked by itself or by a group it's in. */
 export const isLocked = (doc: PixelDoc, layer: Layer): boolean =>
-  layer.locked || groupChain(doc, layer.group).some((g) => g.locked);
+  !!doc.board?.locked || layer.locked || groupChain(doc, layer.group).some((g) => g.locked);
 
 /** The tree of `doc.layers`, bottom to top. Relies on the layers of a group being contiguous. */
 export function layerTree(doc: PixelDoc): LayerNode[] {
