@@ -2771,9 +2771,7 @@ export class Editor {
       detachInstance(doc.layers[i - 1]);
       bakeEffectsOnEveryFrame(doc, doc.layers[i - 1]);
       const palette = doc.palette && doc.palette.key !== 'drawing' ? doc.palette.colors : undefined;
-      eachFrame(doc, () =>
-        mergeLayerInto(doc.layers[i], doc.layers[i - 1], doc.width, doc.height, palette),
-      );
+      eachFrame(doc, () => mergeLayerInto(doc.layers[i], doc.layers[i - 1], doc.width, doc.height, palette));
       doc.layers.splice(i, 1);
       doc.activeLayer = i - 1;
     });
