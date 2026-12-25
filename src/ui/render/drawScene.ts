@@ -81,6 +81,8 @@ export interface BrushPreview {
 export interface SceneReference {
   image: CanvasImageSource;
   rect: Rect;
+  /** Clockwise rotation around the center, in degrees. */
+  rotation?: number;
   opacity: number;
   /** Selected (like a layer): shown whole, with an outline and corner handles to resize it. */
   selected: boolean;
@@ -236,25 +238,49 @@ function drawFrame(
   theme: Theme,
   label?: string,
   sides = false,
+  rotation = 0,
 ): void {
   const lw = Math.max(1, Math.round(dpr));
-  ctx.strokeStyle = theme.highlight;
-  ctx.lineWidth = lw;
-  ctx.strokeRect(rx - lw / 2, ry - lw / 2, rw + lw, rh + lw);
   const hs = Math.round(8 * dpr);
-  for (const [cx, cy] of handlePoints(rx, ry, rw, rh, hs, sides)) {
-    const hx = Math.round(cx - hs / 2);
-    const hy = Math.round(cy - hs / 2);
-    ctx.fillStyle = theme.handle;
-    ctx.fillRect(hx, hy, hs, hs);
-    ctx.strokeRect(hx + lw / 2, hy + lw / 2, hs - lw, hs - lw);
+  const rad = (rotation * Math.PI) / 180;
+  const cx = rx + rw / 2;
+  const cy = ry + rh / 2;
+  ctx.save();
+  if (rotation) {
+    ctx.translate(cx, cy);
+    ctx.rotate(rad);
+    ctx.strokeStyle = theme.highlight;
+    ctx.lineWidth = lw;
+    ctx.strokeRect(-rw / 2 - lw / 2, -rh / 2 - lw / 2, rw + lw, rh + lw);
+    for (const [px, py] of handlePoints(-rw / 2, -rh / 2, rw, rh, hs, sides)) {
+      const hx = Math.round(px - hs / 2);
+      const hy = Math.round(py - hs / 2);
+      ctx.fillStyle = theme.handle;
+      ctx.fillRect(hx, hy, hs, hs);
+      ctx.strokeRect(hx + lw / 2, hy + lw / 2, hs - lw, hs - lw);
+    }
+  } else {
+    ctx.strokeStyle = theme.highlight;
+    ctx.lineWidth = lw;
+    ctx.strokeRect(rx - lw / 2, ry - lw / 2, rw + lw, rh + lw);
+    for (const [px, py] of handlePoints(rx, ry, rw, rh, hs, sides)) {
+      const hx = Math.round(px - hs / 2);
+      const hy = Math.round(py - hs / 2);
+      ctx.fillStyle = theme.handle;
+      ctx.fillRect(hx, hy, hs, hs);
+      ctx.strokeRect(hx + lw / 2, hy + lw / 2, hs - lw, hs - lw);
+    }
   }
+  ctx.restore();
   if (!label) return;
   ctx.font = `600 ${Math.round(11 * dpr)}px ${FONT}`;
   const pw = Math.round(ctx.measureText(label).width + 10 * dpr);
   const ph = Math.round(18 * dpr);
-  const bx = Math.round(rx + rw / 2 - pw / 2);
-  const by = Math.round(ry + rh + 10 * dpr);
+  const bottom = rotation
+    ? cy + (Math.abs(rw * Math.sin(rad)) + Math.abs(rh * Math.cos(rad))) / 2
+    : ry + rh;
+  const bx = Math.round(cx - pw / 2);
+  const by = Math.round(bottom + 10 * dpr);
   ctx.fillStyle = theme.highlightFill;
   ctx.fillRect(bx, by, pw, ph);
   ctx.fillStyle = theme.highlightInk;
@@ -465,7 +491,15 @@ export function drawScene(
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = ref.opacity;
-    ctx.drawImage(ref.image, X + r.x * s, Y + r.y * s, r.w * s, r.h * s);
+    if (ref.rotation) {
+      const rw = r.w * s;
+      const rh = r.h * s;
+      ctx.translate(X + (r.x + r.w / 2) * s, Y + (r.y + r.h / 2) * s);
+      ctx.rotate((ref.rotation * Math.PI) / 180);
+      ctx.drawImage(ref.image, -rw / 2, -rh / 2, rw, rh);
+    } else {
+      ctx.drawImage(ref.image, X + r.x * s, Y + r.y * s, r.w * s, r.h * s);
+    }
     ctx.restore();
   }
   if (scene.onionUnder) ctx.drawImage(scene.onionUnder, X, Y, cw, ch);
@@ -661,6 +695,7 @@ export function drawScene(
   if (ref?.selected) {
     // The same frame as a layer's: handles on the corners and the sides, its size under it.
     const r = ref.rect;
+    const note = scene.sizeNote ? ` · ${scene.sizeNote}` : ref.rotation ? ` · ${Math.round(ref.rotation)}°` : '';
     drawFrame(
       ctx,
       Math.round(X + r.x * s),
@@ -669,8 +704,9 @@ export function drawScene(
       Math.round(r.h * s),
       dpr,
       theme,
-      `${Math.round(r.w)} × ${Math.round(r.h)}`,
+      `${Math.round(r.w)} × ${Math.round(r.h)}${note}`,
       true,
+      ref.rotation ?? 0,
     );
   } else if (scene.layerBox) {
     const r = scene.layerBox;
