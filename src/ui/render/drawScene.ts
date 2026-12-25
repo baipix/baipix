@@ -276,9 +276,7 @@ function drawFrame(
   ctx.font = `600 ${Math.round(11 * dpr)}px ${FONT}`;
   const pw = Math.round(ctx.measureText(label).width + 10 * dpr);
   const ph = Math.round(18 * dpr);
-  const bottom = rotation
-    ? cy + (Math.abs(rw * Math.sin(rad)) + Math.abs(rh * Math.cos(rad))) / 2
-    : ry + rh;
+  const bottom = rotation ? cy + (Math.abs(rw * Math.sin(rad)) + Math.abs(rh * Math.cos(rad))) / 2 : ry + rh;
   const bx = Math.round(cx - pw / 2);
   const by = Math.round(bottom + 10 * dpr);
   ctx.fillStyle = theme.highlightFill;
@@ -695,7 +693,11 @@ export function drawScene(
   if (ref?.selected) {
     // The same frame as a layer's: handles on the corners and the sides, its size under it.
     const r = ref.rect;
-    const note = scene.sizeNote ? ` · ${scene.sizeNote}` : ref.rotation ? ` · ${Math.round(ref.rotation)}°` : '';
+    const note = scene.sizeNote
+      ? ` · ${scene.sizeNote}`
+      : ref.rotation
+        ? ` · ${Math.round(ref.rotation)}°`
+        : '';
     drawFrame(
       ctx,
       Math.round(X + r.x * s),

@@ -178,7 +178,7 @@ export function CanvasView() {
       const dy = p.y - center.y;
       return { x: center.x + dx * c - dy * s, y: center.y + dx * s + dy * c };
     };
-    const normalizeAngle = (deg: number): number => {
+    const wrapAngle = (deg: number): number => {
       const d = ((((deg + 180) % 360) + 360) % 360) - 180;
       return d === -180 ? 180 : d;
     };
@@ -261,7 +261,7 @@ export function CanvasView() {
       }
       if (refDrag.mode === 'rotate') {
         const raw = rotation + ((pointerAngle(anchor, l) - refDrag.startAngle) * 180) / Math.PI;
-        const deg = normalizeAngle(shift ? Math.round(raw / 15) * 15 : Math.round(raw));
+        const deg = wrapAngle(shift ? Math.round(raw / 15) * 15 : Math.round(raw));
         scaleNote = `${deg}°`;
         editor.updateReference({ rotation: deg }, final);
         return;
