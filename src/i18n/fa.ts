@@ -254,6 +254,12 @@ export const fa: Record<MessageKey, string> = {
   'file.shareLink': 'اشتراک‌گذاری پیوند',
   'file.shareEmbedLink': 'کپی پیوند جاسازی',
   'file.shareEmbedCode': 'کپی کد جاسازی',
+  'file.sendToGallery': 'ارسال به گالری',
+  'gallery.title': 'ارسال به گالری',
+  'gallery.downloaded': 'طرح «{name}» ({size}) به‌صورت فایل .baipix بارگیری شد. آن را در پایین پیوست کنید.',
+  'gallery.downloadAgain': 'بارگیری دوباره .baipix',
+  'gallery.openInTab': 'باز کردن فرم در زبانه جدید',
+  'gallery.notConfigured': 'فرم ارسال به گالری هنوز پیکربندی نشده است. می‌توانید درخواست ادغام (PR) بفرستید:',
   'file.rename': 'تغییر نام',
 
   'group.create': 'گروه کردن انتخاب',
