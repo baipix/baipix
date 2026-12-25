@@ -463,10 +463,20 @@ export function createActions(editor: Editor) {
   }
 
   async function report(filename: string, result: Promise<string>) {
-    const r = await result;
-    if (r === 'saved') toast(t('toast.saved', { name: filename }));
-    else if (r === 'cancelled') toast(t('toast.downloadCancelled'));
-    else toast(t('toast.downloadBusy'));
+    const status = await result;
+
+    switch (status) {
+      case 'saved':
+        toast(t('toast.saved', { name: filename }));
+        break;
+      case 'cancelled':
+        toast(t('toast.downloadCancelled'));
+        break;
+      default:
+        toast(t('toast.downloadBusy'));
+    }
+
+    return status;
   }
 
   /** Adds a new document from a pixel block and shows a toast (with "Use as reference" if from an imported file). */
