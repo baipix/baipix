@@ -693,11 +693,12 @@ export function drawScene(
   if (ref?.selected) {
     // The same frame as a layer's: handles on the corners and the sides, its size under it.
     const r = ref.rect;
-    const note = scene.sizeNote
-      ? ` · ${scene.sizeNote}`
-      : ref.rotation
-        ? ` · ${Math.round(ref.rotation)}°`
-        : '';
+    let note = '';
+    if (scene.sizeNote) {
+      note = ` · ${scene.sizeNote}`;
+    } else if (ref.rotation) {
+      note = ` · ${Math.round(ref.rotation)}°`;
+    }
     drawFrame(
       ctx,
       Math.round(X + r.x * s),
