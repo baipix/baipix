@@ -91,6 +91,7 @@ export const it: Record<MessageKey, string> = {
   'effects.outline': 'Contorno',
   'effects.shadow': 'Ombra esterna',
   'effects.glow': 'Bagliore',
+  'effects.shading': 'Ombreggiatura di volume',
   'effects.hide': 'Nascondi l’effetto',
   'effects.show': 'Mostra l’effetto',
   'effects.remove': 'Rimuovi l’effetto',

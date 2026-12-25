@@ -151,9 +151,10 @@ export function setCels(doc: PixelDoc, layer: Layer, pixels: Uint32Array[]): voi
 export function bakeEffectsOnEveryFrame(doc: PixelDoc, layer: Layer): void {
   const effects = layer.effects;
   if (!effects) return;
+  const palette = doc.palette && doc.palette.key !== 'drawing' ? doc.palette.colors : undefined;
   eachFrame(doc, () => {
     layer.effects = effects;
-    bakeEffects(layer, doc.width, doc.height);
+    bakeEffects(layer, doc.width, doc.height, palette);
   });
 }
 

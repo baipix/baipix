@@ -91,6 +91,7 @@ export const fr: Record<MessageKey, string> = {
   'effects.outline': 'Contour',
   'effects.shadow': 'Ombre portée',
   'effects.glow': 'Lueur',
+  'effects.shading': 'Ombrage de volume',
   'effects.hide': 'Masquer l’effet',
   'effects.show': 'Afficher l’effet',
   'effects.remove': 'Retirer l’effet',

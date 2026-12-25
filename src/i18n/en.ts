@@ -90,6 +90,7 @@ export const en = {
   'effects.outline': 'Outline',
   'effects.shadow': 'Drop shadow',
   'effects.glow': 'Glow',
+  'effects.shading': 'Volume shading',
   'effects.hide': 'Hide the effect',
   'effects.show': 'Show the effect',
   'effects.remove': 'Remove the effect',

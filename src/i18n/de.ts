@@ -87,6 +87,7 @@ export const de: Record<MessageKey, string> = {
   'effects.outline': 'Umriss',
   'effects.shadow': 'Schlagschatten',
   'effects.glow': 'Leuchten',
+  'effects.shading': 'Volumenschattierung',
   'effects.hide': 'Effekt ausblenden',
   'effects.show': 'Effekt einblenden',
   'effects.remove': 'Effekt entfernen',

@@ -159,20 +159,25 @@ export interface ViewSettings {
 type ViewToggle = 'grid' | 'tile' | 'mirrorX' | 'mirrorY' | 'rulers';
 
 /**
- * Sets the drop shadows that follow the light, on every layer of `doc`, where its light casts them.
- * Without a light they stay where they were. True when one moved.
+ * Sets the drop shadows and volume shading that follow the light, on every layer of `doc`, where
+ * its light casts them. Without a light they stay where they were. True when one moved.
  */
 function followLight(doc: PixelDoc): boolean {
   if (!doc.light) return false;
   const { x, y } = shadowOffset(doc.light);
+  const { angle } = doc.light;
   let moved = false;
   for (const layer of doc.layers)
-    for (const e of layer.effects ?? [])
+    for (const e of layer.effects ?? []) {
       if (e.type === 'shadow' && e.followLight && (e.x !== x || e.y !== y)) {
         e.x = x;
         e.y = y;
         moved = true;
+      } else if (e.type === 'shading' && e.followLight && e.angle !== angle) {
+        e.angle = angle;
+        moved = true;
       }
+    }
   return moved;
 }
 
@@ -2765,7 +2770,8 @@ export class Editor {
       // Merged into an instance, it becomes plain pixels: they're no longer its master's.
       detachInstance(doc.layers[i - 1]);
       bakeEffectsOnEveryFrame(doc, doc.layers[i - 1]);
-      eachFrame(doc, () => mergeLayerInto(doc.layers[i], doc.layers[i - 1], doc.width, doc.height));
+      const palette = doc.palette && doc.palette.key !== 'drawing' ? doc.palette.colors : undefined;
+      eachFrame(doc, () => mergeLayerInto(doc.layers[i], doc.layers[i - 1], doc.width, doc.height, palette));
       doc.layers.splice(i, 1);
       doc.activeLayer = i - 1;
     });
@@ -2820,8 +2826,9 @@ export class Editor {
       const [bottom, ...rest] = layers;
       detachInstance(bottom);
       bakeEffectsOnEveryFrame(doc, bottom);
+      const palette = doc.palette && doc.palette.key !== 'drawing' ? doc.palette.colors : undefined;
       eachFrame(doc, () => {
-        for (const layer of rest) mergeLayerInto(layer, bottom, doc.width, doc.height);
+        for (const layer of rest) mergeLayerInto(layer, bottom, doc.width, doc.height, palette);
       });
       doc.layers = doc.layers.filter((l) => !rest.includes(l));
       doc.activeLayer = doc.layers.indexOf(bottom);
@@ -2986,7 +2993,10 @@ export class Editor {
     const color = type === 'glow' ? this.primary : (darkest ?? 0xff000000);
     this.edit((doc) => {
       const layer = activeLayer(doc);
-      layer.effects = [{ ...newEffect(type, color), ...patch } as LayerEffect, ...(layer.effects ?? [])];
+      const base = newEffect(type, color);
+      const lightDefault =
+        type === 'shading' && doc.light && !(patch && 'followLight' in patch) ? { followLight: true } : {};
+      layer.effects = [{ ...base, ...lightDefault, ...patch } as LayerEffect, ...(layer.effects ?? [])];
       followLight(doc);
     });
   }
