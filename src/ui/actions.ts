@@ -970,6 +970,15 @@ export function createActions(editor: Editor) {
       await report(filename, saveFile(filename, fileToJson(editor.fileBoards()), 'application/json'));
     },
 
+    async sendToGallery() {
+      const current = doc();
+      const name = fileNameOf(current);
+      const size = `${current.width}×${current.height}`;
+      const filename = `${safeFileName(name)}${FILE_EXTENSION}`;
+      await report(filename, saveFile(filename, fileToJson(editor.fileBoards()), 'application/json'));
+      openDialog({ type: 'sendToGallery', name, size });
+    },
+
     async shareLink() {
       // The whole file, all its boards and frames.
       const baseUrl = `${location.origin}${location.pathname}`;

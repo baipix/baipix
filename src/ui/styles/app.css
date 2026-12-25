@@ -4976,3 +4976,24 @@ body.is-dragging-swatch * {
   background: var(--selected);
   box-shadow: inset 0 0 0 2px var(--glow-line);
 }
+.gallery-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+.gallery-dialog-note {
+  display: grid;
+  gap: 8px;
+}
+.gallery-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.gallery-dialog-frame {
+  width: 100%;
+  min-height: 460px;
+  height: min(62vh, 560px);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+}
