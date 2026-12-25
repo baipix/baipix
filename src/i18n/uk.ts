@@ -251,6 +251,12 @@ export const uk: Record<MessageKey, string> = {
   'file.duplicate': 'Створити копію',
   'file.download': 'Завантажити як .baipix',
   'file.shareLink': 'Поділитися посиланням',
+  'file.sendToGallery': 'Надіслати в галерею',
+  'gallery.title': 'Надіслати в галерею',
+  'gallery.downloaded': 'Ваш малюнок «{name}» ({size}) завантажено як файл .baipix. Прикріпіть його нижче.',
+  'gallery.downloadAgain': 'Завантажити .baipix ще раз',
+  'gallery.openInTab': 'Відкрити форму в новій вкладці',
+  'gallery.notConfigured': 'Форму надсилання до галереї ще не налаштовано. Ви можете відкрити pull request:',
   'file.rename': 'Перейменувати',
 
   'group.create': 'Згрупувати виділення',
