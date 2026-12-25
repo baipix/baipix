@@ -246,10 +246,12 @@ export const de: Record<MessageKey, string> = {
   'file.shareLink': 'Link teilen',
   'file.sendToGallery': 'An die Galerie senden',
   'gallery.title': 'An die Galerie senden',
-  'gallery.downloaded': 'Deine Zeichnung „{name}“ ({size}) wurde als .baipix-Datei heruntergeladen. Hänge sie unten an.',
+  'gallery.downloaded':
+    'Deine Zeichnung „{name}“ ({size}) wurde als .baipix-Datei heruntergeladen. Hänge sie unten an.',
   'gallery.downloadAgain': '.baipix erneut herunterladen',
   'gallery.openInTab': 'Formular in neuem Tab öffnen',
-  'gallery.notConfigured': 'Das Galerie-Formular ist noch nicht eingerichtet. Du kannst stattdessen einen Pull Request erstellen:',
+  'gallery.notConfigured':
+    'Das Galerie-Formular ist noch nicht eingerichtet. Du kannst stattdessen einen Pull Request erstellen:',
   'file.rename': 'Umbenennen',
   'group.create': 'Auswahl gruppieren',
   'group.ungroup': 'Gruppierung aufheben',

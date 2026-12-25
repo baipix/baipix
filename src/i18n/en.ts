@@ -255,7 +255,8 @@ export const en = {
   'gallery.downloaded': 'Your drawing “{name}” ({size}) was downloaded as a .baipix file. Attach it below.',
   'gallery.downloadAgain': 'Download .baipix again',
   'gallery.openInTab': 'Open form in a new tab',
-  'gallery.notConfigured': 'The gallery submission form is not configured yet. You can submit a pull request instead:',
+  'gallery.notConfigured':
+    'The gallery submission form is not configured yet. You can submit a pull request instead:',
   'file.rename': 'Rename',
 
   'group.create': 'Group selection',

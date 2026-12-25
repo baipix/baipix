@@ -257,7 +257,8 @@ export const pt: Record<MessageKey, string> = {
   'gallery.downloaded': 'Seu desenho “{name}” ({size}) foi baixado como arquivo .baipix. Anexe-o abaixo.',
   'gallery.downloadAgain': 'Baixar .baipix novamente',
   'gallery.openInTab': 'Abrir formulário em nova aba',
-  'gallery.notConfigured': 'O formulário da galeria ainda não foi configurado. Você pode abrir um pull request:',
+  'gallery.notConfigured':
+    'O formulário da galeria ainda não foi configurado. Você pode abrir um pull request:',
   'file.rename': 'Renomear',
 
   'group.create': 'Agrupar seleção',

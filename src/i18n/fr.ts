@@ -253,10 +253,12 @@ export const fr: Record<MessageKey, string> = {
   'file.shareLink': 'Partager le lien',
   'file.sendToGallery': 'Envoyer à la galerie',
   'gallery.title': 'Envoyer à la galerie',
-  'gallery.downloaded': 'Votre dessin « {name} » ({size}) a été téléchargé en .baipix. Joignez-le ci-dessous.',
+  'gallery.downloaded':
+    'Votre dessin « {name} » ({size}) a été téléchargé en .baipix. Joignez-le ci-dessous.',
   'gallery.downloadAgain': 'Télécharger le .baipix',
   'gallery.openInTab': 'Ouvrir le formulaire dans un nouvel onglet',
-  'gallery.notConfigured': 'Le formulaire de soumission à la galerie n’est pas encore configuré. Vous pouvez ouvrir une pull request :',
+  'gallery.notConfigured':
+    'Le formulaire de soumission à la galerie n’est pas encore configuré. Vous pouvez ouvrir une pull request :',
   'file.rename': 'Renommer',
 
   'group.create': 'Grouper la sélection',
