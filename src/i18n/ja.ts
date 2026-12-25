@@ -255,10 +255,12 @@ export const ja: Record<MessageKey, string> = {
   'file.shareEmbedCode': '埋め込みコードをコピー',
   'file.sendToGallery': 'ギャラリーに送信',
   'gallery.title': 'ギャラリーに送信',
-  'gallery.downloaded': '「{name}」（{size}）を .baipix ファイルとしてダウンロードしました。下に添付してください。',
+  'gallery.downloaded':
+    '「{name}」（{size}）を .baipix ファイルとしてダウンロードしました。下に添付してください。',
   'gallery.downloadAgain': '.baipix を再ダウンロード',
   'gallery.openInTab': '新しいタブでフォームを開く',
-  'gallery.notConfigured': 'ギャラリー投稿フォームはまだ設定されていません。代わりにプルリクエストを送れます:',
+  'gallery.notConfigured':
+    'ギャラリー投稿フォームはまだ設定されていません。代わりにプルリクエストを送れます:',
   'file.rename': '名前を変更',
 
   'group.create': '選択をグループ化',

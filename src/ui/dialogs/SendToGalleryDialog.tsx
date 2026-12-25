@@ -21,12 +21,7 @@ export function SendToGalleryDialog({ name, size }: SendToGalleryDialogProps) {
   const pageUrl = galleryFormPageUrl({ name, size });
 
   return (
-    <Dialog
-      title={t('gallery.title')}
-      className="gallery-dialog"
-      onClose={closeDialog}
-      focusField={false}
-    >
+    <Dialog title={t('gallery.title')} className="gallery-dialog" onClose={closeDialog} focusField={false}>
       <div className="gallery-dialog-note">
         <p className="muted">{t('gallery.downloaded', { name, size })}</p>
         <div className="gallery-dialog-actions">

@@ -255,10 +255,12 @@ export const it: Record<MessageKey, string> = {
   'file.shareEmbedCode': 'Copia codice da incorporare',
   'file.sendToGallery': 'Invia alla galleria',
   'gallery.title': 'Invia alla galleria',
-  'gallery.downloaded': 'Il disegno «{name}» ({size}) è stato scaricato come file .baipix. Allegalo qui sotto.',
+  'gallery.downloaded':
+    'Il disegno «{name}» ({size}) è stato scaricato come file .baipix. Allegalo qui sotto.',
   'gallery.downloadAgain': 'Scarica di nuovo .baipix',
   'gallery.openInTab': 'Apri il modulo in una nuova scheda',
-  'gallery.notConfigured': 'Il modulo della galleria non è ancora configurato. Puoi inviare una pull request:',
+  'gallery.notConfigured':
+    'Il modulo della galleria non è ancora configurato. Puoi inviare una pull request:',
   'file.rename': 'Rinomina',
 
   'group.create': 'Raggruppa la selezione',
