@@ -188,6 +188,7 @@ export const MENU_BAR: MenuBarMenu[] = [
         },
         { label: t('file.download'), onSelect: () => void actions.saveDocument() },
         { label: t('file.shareLink'), onSelect: () => void actions.shareLink() },
+        { label: t('file.sendToGallery'), onSelect: () => void actions.sendToGallery() },
         '-',
         {
           label: t('menu.export'),

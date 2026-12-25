@@ -247,6 +247,12 @@ export const zh: Record<MessageKey, string> = {
   'file.duplicate': '复制一份',
   'file.download': '下载为 .baipix',
   'file.shareLink': '分享链接',
+  'file.sendToGallery': '发送到画廊',
+  'gallery.title': '发送到画廊',
+  'gallery.downloaded': '你的作品“{name}”（{size}）已下载为 .baipix 文件，请在下方附加。',
+  'gallery.downloadAgain': '重新下载 .baipix',
+  'gallery.openInTab': '在新标签页中打开表单',
+  'gallery.notConfigured': '画廊提交表单尚未配置。你可以改为提交拉取请求：',
 
   'file.rename': '重命名',
   'group.create': '组合选区',

@@ -280,6 +280,13 @@ export const ko: Record<MessageKey, string> = {
   'file.duplicate': '복제',
   'file.download': '.baipix로 다운로드',
   'file.shareLink': '링크 공유',
+  'file.sendToGallery': '갤러리에 보내기',
+  'gallery.title': '갤러리에 보내기',
+  'gallery.downloaded': '"{name}" ({size}) 그림을 .baipix 파일로 다운로드했습니다. 아래에 첨부해 주세요.',
+  'gallery.downloadAgain': '.baipix 다시 다운로드',
+  'gallery.openInTab': '새 탭에서 양식 열기',
+  'gallery.notConfigured':
+    '갤러리 제출 양식이 아직 설정되지 않았습니다. 대신 풀 리퀘스트를 보낼 수 있습니다:',
   'file.rename': '이름 바꾸기',
 
   'group.create': '선택 항목 그룹화',
