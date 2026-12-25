@@ -95,3 +95,21 @@ describe('a shadow that follows the light', () => {
     expect(back.layers[0].effects?.[0]).toMatchObject({ followLight: true });
   });
 });
+
+describe('volume shading that follows the light', () => {
+  it('defaults to following when added on a lit board and tracks angle changes', () => {
+    const e = new Editor();
+    e.setLight({ ...DEFAULT_LIGHT, angle: 180, height: 45 });
+    e.addEffect('shading');
+    expect(e.getState().doc.layers[0].effects?.[0]).toMatchObject({
+      type: 'shading',
+      angle: 180,
+      followLight: true,
+    });
+    e.setLight({ ...DEFAULT_LIGHT, angle: 90, height: 45 });
+    expect(e.getState().doc.layers[0].effects?.[0]).toMatchObject({ angle: 90, followLight: true });
+    e.setEffect(0, { angle: 45, followLight: false });
+    e.setLight({ ...DEFAULT_LIGHT, angle: 0, height: 45 });
+    expect(e.getState().doc.layers[0].effects?.[0]).toMatchObject({ angle: 45, followLight: false });
+  });
+});
