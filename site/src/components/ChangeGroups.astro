@@ -125,6 +125,10 @@ const people = [...Map.groupBy(release.thanks, (t) => t.login)].map(([login, don
     margin-left: 4px;
     color: var(--muted);
     font: 12px var(--mono);
+  }
+  /* A long list of pull requests wraps between its links, never inside one. */
+  .items :global(.prs a),
+  .thanks :global(.prs a) {
     white-space: nowrap;
   }
   .items :global(.prs a:hover),

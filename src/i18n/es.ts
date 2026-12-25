@@ -250,6 +250,7 @@ export const es: Record<MessageKey, string> = {
   'file.actions': 'Acciones del archivo',
   'file.duplicate': 'Duplicar',
   'file.download': 'Descargar como .baipix',
+  'file.shareLink': 'Compartir enlace',
   'file.rename': 'Renombrar',
 
   'group.create': 'Agrupar la selección',
@@ -399,6 +400,7 @@ export const es: Record<MessageKey, string> = {
   'stamp.grayStones': 'Piedras grises',
   'stamp.darkPebbles': 'Guijarros oscuros',
   'stamp.grassyRocks': 'Rocas en la hierba',
+  'stamp.paletteColors': 'Colores de la paleta',
   'stamp.densityHint': 'Una densidad mayor coloca los sellos más cerca.',
   'options.stabilizer': 'Estabilizador',
   'options.stabilizerHint':
@@ -885,6 +887,11 @@ export const es: Record<MessageKey, string> = {
     'El archivo contiene {count} fotogramas. Baipix admite hasta {max}. Elimina algunos fotogramas en Aseprite.',
   'toast.asepriteCelTooLarge': 'El cel de Aseprite supera el área máxima de importación de {max} píxeles.',
   'toast.notBaipix': 'Este no es un archivo .baipix válido.',
+  'toast.shareCopied': 'Enlace copiado al portapapeles.',
+  'toast.shareTooLarge': 'Este dibujo es demasiado grande para un enlace. Descárgalo como archivo .baipix.',
+  'toast.shareTooLargeAction': 'Descargar .baipix',
+  'toast.shareClipboardFailed': 'No se pudo copiar el enlace al portapapeles.',
+  'toast.shareInvalid': 'Este enlace compartido no es válido o está dañado.',
   'toast.notImage': 'Este archivo no es una imagen. Utiliza un archivo PNG, GIF, JPEG o WebP.',
   'toast.unreadableImage': 'No se puede leer esta imagen.',
   'toast.imageAsLayer': 'Imagen añadida a una capa nueva.',

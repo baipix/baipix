@@ -250,6 +250,7 @@ export const uk: Record<MessageKey, string> = {
   'file.actions': 'Дії з файлом',
   'file.duplicate': 'Створити копію',
   'file.download': 'Завантажити як .baipix',
+  'file.shareLink': 'Поділитися посиланням',
   'file.rename': 'Перейменувати',
 
   'group.create': 'Згрупувати виділення',
@@ -399,6 +400,7 @@ export const uk: Record<MessageKey, string> = {
   'stamp.grayStones': 'Сірі камені',
   'stamp.darkPebbles': 'Темна галька',
   'stamp.grassyRocks': 'Скелі в траві',
+  'stamp.paletteColors': 'Кольори палітри',
   'stamp.densityHint': 'Вища щільність розміщує штампи ближче один до одного.',
   'options.stabilizer': 'Стабілізатор',
   'options.stabilizerHint':
@@ -877,6 +879,11 @@ export const uk: Record<MessageKey, string> = {
     'Файл містить {count} кадрів. Baipix підтримує не більше {max} кадрів. Видаліть зайві кадри в Aseprite.',
   'toast.asepriteCelTooLarge': 'Cel Aseprite перевищує максимальну площу імпорту — {max} пікселів.',
   'toast.notBaipix': 'Це не коректний файл .baipix.',
+  'toast.shareCopied': 'Посилання скопійовано в буфер обміну.',
+  'toast.shareTooLarge': 'Малюнок завеликий для посилання. Завантажте його як файл .baipix.',
+  'toast.shareTooLargeAction': 'Завантажити .baipix',
+  'toast.shareClipboardFailed': 'Не вдалося скопіювати посилання в буфер обміну.',
+  'toast.shareInvalid': 'Це посилання недійсне або пошкоджене.',
   'toast.notImage': 'Цей файл не є зображенням. Використайте PNG, GIF, JPEG або WebP.',
   'toast.unreadableImage': 'Не вдалося прочитати це зображення.',
   'toast.imageAsLayer': 'Зображення додано на новий шар.',

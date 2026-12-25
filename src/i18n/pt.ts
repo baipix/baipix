@@ -251,6 +251,7 @@ export const pt: Record<MessageKey, string> = {
   'file.actions': 'Ações do arquivo',
   'file.duplicate': 'Duplicar',
   'file.download': 'Baixar como .baipix',
+  'file.shareLink': 'Compartilhar link',
   'file.rename': 'Renomear',
 
   'group.create': 'Agrupar seleção',
@@ -400,6 +401,7 @@ export const pt: Record<MessageKey, string> = {
   'stamp.grayStones': 'Pedras cinzentas',
   'stamp.darkPebbles': 'Seixos escuros',
   'stamp.grassyRocks': 'Rochas na grama',
+  'stamp.paletteColors': 'Cores da paleta',
   'stamp.densityHint': 'Uma densidade maior aproxima os carimbos.',
   'options.stabilizer': 'Estabilizador',
   'options.stabilizerHint':
@@ -878,6 +880,11 @@ export const pt: Record<MessageKey, string> = {
     'O arquivo contém {count} quadros. O Baipix suporta até {max} quadros. Remova alguns quadros no Aseprite.',
   'toast.asepriteCelTooLarge': 'Um cel do Aseprite excede a área máxima de importação de {max} pixels.',
   'toast.notBaipix': 'Este não é um arquivo .baipix válido.',
+  'toast.shareCopied': 'Link de compartilhamento copiado para a área de transferência.',
+  'toast.shareTooLarge': 'Este desenho é grande demais para um link. Baixe-o como arquivo .baipix.',
+  'toast.shareTooLargeAction': 'Baixar .baipix',
+  'toast.shareClipboardFailed': 'Não foi possível copiar o link para a área de transferência.',
+  'toast.shareInvalid': 'Este link de compartilhamento é inválido ou está corrompido.',
   'toast.notImage': 'Este arquivo não é uma imagem. Use um PNG, GIF, JPEG ou WebP.',
   'toast.unreadableImage': 'Não foi possível ler esta imagem.',
   'toast.imageAsLayer': 'Imagem adicionada em uma nova camada.',

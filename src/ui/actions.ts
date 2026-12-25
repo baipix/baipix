@@ -30,6 +30,7 @@ import {
 import { CODE_EXTENSIONS, codeOf, type CodeLanguage } from '../engine/export/code';
 import { MAX_EXPORT_SIZE, renderGeometry, toLayeredSvg, toSvg } from '../engine/export/svg';
 import { frameSpriteSheet } from '../engine/export/frames';
+import { lottieOf } from '../engine/export/lottie';
 import { cutTiles, tiledMap, tiledTileset } from '../engine/export/tileset';
 import { exportableLayers, layerSpriteSheet, spriteSheetJson } from '../engine/export/layers';
 import { spriteSheetGrid, spriteSheetOutputSize } from '../engine/export/spriteSheet';
@@ -39,6 +40,7 @@ import { copyHtmlAndPng, copyPng, copyText } from '../io/clipboard';
 import { saveFile, safeFileName } from '../io/download';
 import { imageToBlock, loadImage, readPixels } from '../io/image';
 import { pickFile, pickFiles } from '../io/pickFile';
+import { encodeShareUrl } from '../io/shareLink';
 import { parseSheetJson, sliceSheetFrames } from '../engine/import/sheetJson';
 import { referenceFromFile } from '../io/reference';
 import { zip } from '../io/zip';
@@ -54,6 +56,7 @@ import { openDialog, toast, uiStore } from './uiStore';
 export const EXPORT_FORMATS = [
   'png',
   'gif',
+  'lottie',
   'sequence',
   'frames',
   'svg',
@@ -213,6 +216,28 @@ export function createActions(editor: Editor) {
       }
     }
     return { geometry, frames: frames() };
+  }
+
+  /** Renders the board's frames as standard Lottie JSON. */
+  function lottieTextOf(d: PixelDoc, onlyActiveLayer: boolean, quiet = false): string {
+    const geometry = renderGeometry(d.width, d.height, d.render.pixelSize, d.render.gap);
+    const pixelSizeChanged = geometry.pixelSize !== d.render.pixelSize;
+
+    if (!quiet && pixelSizeChanged) {
+      toast(t('toast.exportShrunk', { size: geometry.pixelSize }));
+    }
+
+    const exportBackground = uiStore.get().exportBackground;
+    const withBackground = !onlyActiveLayer && exportBackground && hasBackground(d);
+
+    const onlyLayer = onlyActiveLayer ? d.layers[d.activeLayer] : undefined;
+
+    const exportOptions = {
+      includeBackground: withBackground,
+      ...(onlyLayer && { onlyLayer }),
+    };
+
+    return lottieOf(d, exportOptions);
   }
 
   /** Renders the board's frames and encodes them as an animated GIF. */
@@ -580,7 +605,7 @@ export function createActions(editor: Editor) {
       if (format === 'layers') return actions.exportLayers();
       if (format === 'frames') return actions.exportFrames(onlyActiveLayer);
 
-      const filename = `${baseName()}.${format}`;
+      const filename = `${baseName()}.${format === 'lottie' ? 'json' : format}`;
 
       // A PNG per frame, in a .zip.
       if (format === 'sequence') {
@@ -609,6 +634,11 @@ export function createActions(editor: Editor) {
         return;
       }
 
+      if (format === 'lottie') {
+        await report(filename, saveFile(filename, lottieTextOf(doc(), onlyActiveLayer), 'application/json'));
+        return;
+      }
+
       if (format === 'svg') {
         await report(filename, saveFile(filename, svgOf(onlyActiveLayer), 'image/svg+xml'));
         return;
@@ -631,10 +661,11 @@ export function createActions(editor: Editor) {
       const usedFrameNames = new Set<string>();
       const nameOf = (d: PixelDoc) => {
         const base = safeFileName(d.name) || 'board';
+        const extension = format === 'lottie' ? 'json' : format;
         let name = base;
         for (let n = 2; used.has(name); n++) name = `${base} ${n}`;
         used.add(name);
-        return `${name}.${format}`;
+        return `${name}.${extension}`;
       };
       const withBackground = (d: PixelDoc) => uiStore.get().exportBackground && hasBackground(d);
       const files = [];
@@ -663,6 +694,11 @@ export function createActions(editor: Editor) {
           const name = nameOf(d).slice(0, -'.sequence'.length);
           for (const file of await pngSequenceOf(d, name, false, true))
             files.push({ name: `${name}/${file.name}`, data: file.data });
+          continue;
+        }
+        if (format === 'lottie') {
+          const name = nameOf(d);
+          files.push({ name, data: new TextEncoder().encode(lottieTextOf(d, false, true)) });
           continue;
         }
         const geometry = renderGeometry(d.width, d.height, d.render.pixelSize, d.render.gap);
@@ -932,6 +968,35 @@ export function createActions(editor: Editor) {
       // The whole file, all its boards.
       const filename = `${safeFileName(fileNameOf(doc()))}${FILE_EXTENSION}`;
       await report(filename, saveFile(filename, fileToJson(editor.fileBoards()), 'application/json'));
+    },
+
+    async shareLink() {
+      // The whole file, all its boards and frames.
+      const baseUrl = `${location.origin}${location.pathname}`;
+      const fileJson = fileToJson(editor.fileBoards());
+      const result = await encodeShareUrl(fileJson, baseUrl);
+
+      if (result.ok) {
+        const copied = await copyText(result.url);
+
+        if (copied) {
+          toast(t('toast.shareCopied'));
+          return;
+        }
+
+        toast(t('toast.shareClipboardFailed'));
+        return;
+      }
+
+      toast(t('toast.shareTooLarge'), {
+        label: t('toast.shareTooLargeAction'),
+        run: () => {
+          const filename = `${safeFileName(fileNameOf(doc()))}${FILE_EXTENSION}`;
+          const fileJson = fileToJson(editor.fileBoards());
+
+          void report(filename, saveFile(filename, fileJson, 'application/json'));
+        },
+      });
     },
 
     /** Each of the given files as its own .baipix, in one .zip: a copy of the drawings kept in the browser. */

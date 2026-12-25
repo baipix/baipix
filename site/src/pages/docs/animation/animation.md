@@ -1,7 +1,7 @@
 ---
 layout: ../../../layouts/DocsLayout.astro
 title: Animation
-description: 'Animate pixel art in Baipix: a timeline of frames under the canvas, a duration for each, onion skin, playback, and export as GIF, PNG sequence, sprite sheet or Aseprite.'
+description: 'Animate pixel art in Baipix: a timeline of frames under the canvas, a duration for each, onion skin, playback, and export as GIF, Lottie, PNG sequence, sprite sheet or Aseprite.'
 ---
 
 <figure class="shot">
@@ -71,6 +71,10 @@ The onion skin never ends up in an export: it's only there to draw by.
 In the Export dialog, pick **GIF**: an animated image that loops forever, every frame with its duration rounded to 10 ms, at the pixel size picked. It keeps the drawing's exact colors up to 255 of them. Fully transparent pixels stay transparent, or the background fills them if you include it. See [Export](../../export/export/).
 
 With **All boards**, each board's animation is a GIF of its own, in a .zip.
+
+## Export as Lottie
+
+Pick **Lottie** to export the animation as a vector `.json` file. Each frame becomes a shape layer, with its duration rounded to the nearest 10 ms. The export uses the selected pixel size and gap, with or without the background. See [Export](../../export/export/).
 
 ## Keep working in Aseprite
 
