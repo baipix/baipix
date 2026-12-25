@@ -159,15 +159,29 @@ export function CanvasView() {
     let guideDrag: { axis: 'x' | 'y'; index: number | null; at: number } | null = null;
     let sprayTimer = 0;
     let activeStrokePointerId: number | null = null;
-    // Adjusting the reference image: moving it, or resizing it from a corner (the opposite one stays) or a side.
+    // Adjusting the reference image: moving it, resizing it from a corner (the opposite one stays) or a side, or rotating it.
     let refDrag: {
-      mode: 'move' | 'resize';
+      mode: 'move' | 'resize' | 'rotate';
       start: Point;
       rect: { x: number; y: number; w: number; h: number };
+      rotation: number;
       anchor: Point;
+      startAngle: number;
       /** The handle being dragged, as `handleAt` numbers them (0 to 3 corners, 4 to 7 sides). */
       handle?: number;
     } | null = null;
+    const rectCenter = (r: Rect): Point => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+    const rotateAround = (p: Point, center: Point, rad: number): Point => {
+      const c = Math.cos(rad);
+      const s = Math.sin(rad);
+      const dx = p.x - center.x;
+      const dy = p.y - center.y;
+      return { x: center.x + dx * c - dy * s, y: center.y + dx * s + dy * c };
+    };
+    const normalizeAngle = (deg: number): number => {
+      const d = ((((deg + 180) % 360) + 360) % 360) - 180;
+      return d === -180 ? 180 : d;
+    };
     const refImages = new Map<string, HTMLImageElement>();
     const refImage = (src: string): HTMLImageElement | null => {
       let img = refImages.get(src);
@@ -190,11 +204,14 @@ export function CanvasView() {
       const r = st.doc.reference;
       return st.tool === 'move' && !st.selection && r?.visible && !r.locked ? r : null;
     };
-    const insideReference = (r: Rect, p: Point) =>
-      p.x >= r.x && p.y >= r.y && p.x <= r.x + r.w && p.y <= r.y + r.h;
+    const insideReference = (r: Rect & { rotation?: number }, p: Point) => {
+      const q = r.rotation ? rotateAround(p, rectCenter(r), (-r.rotation * Math.PI) / 180) : p;
+      return q.x >= r.x && q.y >= r.y && q.x <= r.x + r.w && q.y <= r.y + r.h;
+    };
     /**
-     * Move tool on the reference: a corner of the selected reference resizes it, and the reference
-     * itself is taken where no layer has a pixel (or anywhere with Cmd/Ctrl once it's selected).
+     * Move tool on the reference: a corner/side of the selected reference resizes it, outside a
+     * corner rotates it, and the reference itself is taken where no layer has a pixel (or anywhere
+     * with Cmd/Ctrl once it's selected).
      */
     const beginRefDrag = (l: { x: number; y: number }, keep: boolean): boolean => {
       const r = movableReference();
@@ -202,24 +219,39 @@ export function CanvasView() {
       const selected = editor.getState().referenceSelected;
       const p = artPoint(l);
       const rect = { x: r.x, y: r.y, w: r.w, h: r.h };
+      const rotation = r.rotation ?? 0;
       // Selected: its handles resize it, the corners and the sides, like a layer's.
       const handle = selected ? handleAt(l) : null;
       if (handle) {
         const corners = cornersOf(rect);
         const anchor = handle.corner < 4 ? corners[3 - handle.corner] : p;
-        refDrag = { mode: 'resize', start: p, rect, anchor, handle: handle.corner };
+        refDrag = { mode: 'resize', start: p, rect, rotation, anchor, startAngle: 0, handle: handle.corner };
+        return true;
+      }
+      if (selected && rotateZoneAt(l)) {
+        const center = rectCenter(rect);
+        refDrag = {
+          mode: 'rotate',
+          start: p,
+          rect,
+          rotation,
+          anchor: center,
+          startAngle: pointerAngle(center, l),
+        };
+        scaleNote = `${Math.round(rotation)}°`;
+        request();
         return true;
       }
       if (!insideReference(r, p)) return false;
       if (keep ? !selected : editor.layerAt(viewport.toPixel(l.x, l.y)) >= 0) return false;
       editor.selectReference();
-      refDrag = { mode: 'move', start: p, rect, anchor: p };
+      refDrag = { mode: 'move', start: p, rect, rotation, anchor: p, startAngle: 0 };
       return true;
     };
-    const dragRef = (l: { x: number; y: number }, final: boolean) => {
+    const dragRef = (l: { x: number; y: number }, final: boolean, shift = false) => {
       if (!refDrag) return;
       const p = artPoint(l);
-      const { rect, anchor } = refDrag;
+      const { rect, anchor, rotation } = refDrag;
       if (refDrag.mode === 'move') {
         editor.updateReference(
           { x: rect.x + p.x - refDrag.start.x, y: rect.y + p.y - refDrag.start.y },
@@ -227,30 +259,53 @@ export function CanvasView() {
         );
         return;
       }
+      if (refDrag.mode === 'rotate') {
+        const raw = rotation + ((pointerAngle(anchor, l) - refDrag.startAngle) * 180) / Math.PI;
+        const deg = normalizeAngle(shift ? Math.round(raw / 15) * 15 : Math.round(raw));
+        scaleNote = `${deg}°`;
+        editor.updateReference({ rotation: deg }, final);
+        return;
+      }
+      const origCenter = rectCenter(rect);
+      const rad = (rotation * Math.PI) / 180;
+      const q = rotation ? rotateAround(p, origCenter, -rad) : p;
+      const finish = (next: { x: number; y: number; w: number; h: number }) => {
+        if (!rotation) {
+          editor.updateReference(next, final);
+          return;
+        }
+        const nextCenter = rotateAround(rectCenter(next), origCenter, rad);
+        editor.updateReference(
+          { x: nextCenter.x - next.w / 2, y: nextCenter.y - next.h / 2, w: next.w, h: next.h },
+          final,
+        );
+      };
       // A side stretches it one way, from the opposite side.
       const side = refDrag.handle ?? 0;
       if (side >= 4) {
         const right = rect.x + rect.w;
         const bottom = rect.y + rect.h;
-        const patch =
+        const next =
           side === 4
-            ? { y: Math.min(p.y, bottom - 1), h: Math.max(1, bottom - p.y) }
+            ? { ...rect, y: Math.min(q.y, bottom - 1), h: Math.max(1, bottom - q.y) }
             : side === 6
-              ? { h: Math.max(1, p.y - rect.y) }
+              ? { ...rect, h: Math.max(1, q.y - rect.y) }
               : side === 5
-                ? { w: Math.max(1, p.x - rect.x) }
-                : { x: Math.min(p.x, right - 1), w: Math.max(1, right - p.x) };
-        editor.updateReference(patch, final);
+                ? { ...rect, w: Math.max(1, q.x - rect.x) }
+                : { ...rect, x: Math.min(q.x, right - 1), w: Math.max(1, right - q.x) };
+        finish(next);
         return;
       }
       // A corner keeps the proportions: the larger of the two drag distances wins.
       const ratio = rect.w / rect.h;
-      const w = Math.max(1, Math.abs(p.x - anchor.x), Math.abs(p.y - anchor.y) * ratio);
+      const w = Math.max(1, Math.abs(q.x - anchor.x), Math.abs(q.y - anchor.y) * ratio);
       const h = w / ratio;
-      editor.updateReference(
-        { x: p.x < anchor.x ? anchor.x - w : anchor.x, y: p.y < anchor.y ? anchor.y - h : anchor.y, w, h },
-        final,
-      );
+      finish({
+        x: q.x < anchor.x ? anchor.x - w : anchor.x,
+        y: q.y < anchor.y ? anchor.y - h : anchor.y,
+        w,
+        h,
+      });
     };
 
     /** The board's light, when its sun is shown and under the pointer. */
@@ -523,7 +578,13 @@ export function CanvasView() {
       if (!r?.visible) return null;
       const image = refImage(r.src);
       if (!image) return null;
-      return { image, rect: r, opacity: r.opacity, selected: editor.getState().referenceSelected };
+      return {
+        image,
+        rect: r,
+        rotation: r.rotation,
+        opacity: r.opacity,
+        selected: editor.getState().referenceSelected,
+      };
     };
 
     const draw = (now = performance.now()) => {
@@ -985,7 +1046,8 @@ export function CanvasView() {
       if (state.referenceSelected && !ref) return null;
       const rect = ref ? { x: ref.x, y: ref.y, w: ref.w, h: ref.h } : (state.selection ?? activeLayerBox());
       if (!rect) return null;
-      const p = artPoint(l);
+      let p = artPoint(l);
+      if (ref?.rotation) p = rotateAround(p, rectCenter(rect), (-ref.rotation * Math.PI) / 180);
       const reach = (7 * viewport.dpr) / viewport.scale;
       const corner = cornersOf(rect).findIndex(
         (c) => Math.abs(c.x - p.x) <= reach && Math.abs(c.y - p.y) <= reach,
@@ -1004,10 +1066,13 @@ export function CanvasView() {
     /** Just outside a corner of the frame (beyond its handle): where dragging rotates. */
     const rotateZoneAt = (l: { x: number; y: number }): Rect | null => {
       const state = editor.getState();
-      if (state.tool !== 'move' || state.referenceSelected || editor.isStroking) return null;
-      const rect = state.selection ?? activeLayerBox();
+      if (state.tool !== 'move' || editor.isStroking) return null;
+      const ref = state.referenceSelected ? movableReference() : null;
+      if (state.referenceSelected && !ref) return null;
+      const rect = ref ? { x: ref.x, y: ref.y, w: ref.w, h: ref.h } : (state.selection ?? activeLayerBox());
       if (!rect || handleAt(l)) return null;
-      const p = artPoint(l);
+      let p = artPoint(l);
+      if (ref?.rotation) p = rotateAround(p, rectCenter(rect), (-ref.rotation * Math.PI) / 180);
       const inside = p.x >= rect.x && p.y >= rect.y && p.x <= rect.x + rect.w && p.y <= rect.y + rect.h;
       const reach = (22 * viewport.dpr) / viewport.scale;
       const near = cornersOf(rect).some((c) => Math.hypot(c.x - p.x, c.y - p.y) <= reach);
@@ -1484,7 +1549,7 @@ export function CanvasView() {
         return;
       }
       if (refDrag) {
-        dragRef(local(e), false);
+        dragRef(local(e), false, e.shiftKey);
         return;
       }
       if (rotateDrag) {
@@ -1675,8 +1740,10 @@ export function CanvasView() {
         return;
       }
       if (refDrag) {
-        dragRef(local(e), true);
+        dragRef(local(e), true, e.shiftKey);
         refDrag = null;
+        scaleNote = null;
+        request();
         return;
       }
       if (scaleDrag || rotateDrag || skewDrag) {
@@ -1736,7 +1803,7 @@ export function CanvasView() {
       boardDraft = null;
       boardResize = null;
       guideDrag = null;
-      if (refDrag) editor.updateReference(refDrag.rect);
+      if (refDrag) editor.updateReference({ ...refDrag.rect, rotation: refDrag.rotation });
       refDrag = null;
       if (scaleDrag || rotateDrag || skewDrag) editor.cancelScale();
       scaleDrag = null;
