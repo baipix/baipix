@@ -238,11 +238,13 @@ describe('Editor', () => {
     const ref = { src: 'data:image/png;base64,', width: 2, height: 1, x: 0, y: 0, w: 32, h: 16 };
     e.setReference({ ...ref, opacity: 0.5, visible: true });
     drag(e, [[1, 1]]);
-    e.updateReference({ x: 4, opacity: 2 });
+    e.updateReference({ x: 4, opacity: 2, rotation: 45 });
     expect(e.getState().doc.reference?.opacity).toBe(1);
+    expect(e.getState().doc.reference?.rotation).toBe(45);
     e.undo();
     expect(painted(e)).toBe(0);
     expect(e.getState().doc.reference?.x).toBe(4);
+    expect(e.getState().doc.reference?.rotation).toBe(45);
     e.resize(34, 32);
     expect(e.getState().doc.reference?.x).toBe(5);
     e.setReference(null);

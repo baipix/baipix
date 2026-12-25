@@ -160,6 +160,9 @@ function readReference(r: unknown): ReferenceImage | undefined {
     y: x.y!,
     w: x.w!,
     h: x.h!,
+    ...(typeof x.rotation === 'number' && Number.isFinite(x.rotation) && x.rotation !== 0
+      ? { rotation: x.rotation }
+      : {}),
     opacity: Math.min(1, Math.max(0, x.opacity!)),
     visible: x.visible !== false,
     locked: x.locked === true,

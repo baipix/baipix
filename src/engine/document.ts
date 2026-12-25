@@ -83,6 +83,8 @@ export interface ReferenceImage {
   y: number;
   w: number;
   h: number;
+  /** Clockwise rotation around the center, in degrees (-180 to 180). */
+  rotation?: number;
   /** 0 to 1. */
   opacity: number;
   visible: boolean;
