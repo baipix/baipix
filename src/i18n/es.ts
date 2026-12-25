@@ -91,6 +91,7 @@ export const es: Record<MessageKey, string> = {
   'effects.outline': 'Contorno',
   'effects.shadow': 'Sombra paralela',
   'effects.glow': 'Resplandor',
+  'effects.shading': 'Sombreado de volumen',
   'effects.hide': 'Ocultar el efecto',
   'effects.show': 'Mostrar el efecto',
   'effects.remove': 'Eliminar el efecto',

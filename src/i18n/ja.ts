@@ -91,6 +91,7 @@ export const ja: Record<MessageKey, string> = {
   'effects.outline': '縁取り',
   'effects.shadow': 'ドロップシャドウ',
   'effects.glow': 'グロー',
+  'effects.shading': '立体シェーディング',
   'effects.hide': 'エフェクトを非表示',
   'effects.show': 'エフェクトを表示',
   'effects.remove': 'エフェクトを削除',

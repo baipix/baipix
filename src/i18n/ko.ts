@@ -97,6 +97,7 @@ export const ko: Record<MessageKey, string> = {
   'effects.outline': '외곽선',
   'effects.shadow': '그림자',
   'effects.glow': '네온 광선',
+  'effects.shading': '볼륨 음영',
   'effects.hide': '효과 숨기기',
   'effects.show': '효과 표시',
   'effects.remove': '효과 삭제',
