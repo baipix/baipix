@@ -2997,7 +2997,7 @@ export class Editor {
       const layer = activeLayer(doc);
       const base = newEffect(type, color);
       const lightDefault =
-        type === 'shading' && doc.light && patch?.followLight === undefined ? { followLight: true } : {};
+        type === 'shading' && doc.light && !(patch && 'followLight' in patch) ? { followLight: true } : {};
       layer.effects = [{ ...base, ...lightDefault, ...patch } as LayerEffect, ...(layer.effects ?? [])];
       followLight(doc);
     });
