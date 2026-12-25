@@ -102,6 +102,17 @@ describe('effects', () => {
     const free = withEffects(block(), W, W, [{ type: 'shading', visible: true, size: 1, angle: 180 }]);
     expect(at(free, 2, 3)).toBe(LIGHT);
     expect(at(free, 4, 3)).toBe(shiftLightness(LIGHT, -1, 1, true));
+
+    // A full-canvas layer isn't shaded along the canvas edge.
+    const full = new Uint32Array(W * W).fill(LIGHT);
+    const shadedFull = withEffects(
+      full,
+      W,
+      W,
+      [{ type: 'shading', visible: true, size: 2, angle: 135 }],
+      palette,
+    );
+    expect(shadedFull.every((c) => c === LIGHT)).toBe(true);
   });
 
   it('reads effects back safely from a file', () => {

@@ -187,7 +187,8 @@ export function withEffects(
       for (let k = 1; k <= size; k++) {
         const nx = Math.round(x + sx * k);
         const ny = Math.round(y + sy * k);
-        if (nx < 0 || ny < 0 || nx >= w || ny >= h || !mask[ny * w + nx]) {
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) break;
+        if (!mask[ny * w + nx]) {
           out[i] = darker(out[i]);
           break;
         }
