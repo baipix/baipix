@@ -3468,6 +3468,7 @@ body.is-dragging-swatch * {
   margin: 0;
   border-radius: 3px;
 }
+
 .home-td-info {
   display: flex;
   align-items: center;
@@ -3499,7 +3500,7 @@ body.is-dragging-swatch * {
 }
 
 /* Adapt the List view to the space .home-files actually has (with or without the sidebar).
-   Columns fold into the subtitle under the name as space shrinks: 3- Format, 2- Palette, 1- Date. */
+   Columns fold into the subtitle under the name as space shrinks: 3- Format, 2- Palette, 1- Last modified. */
 @container (max-width: 920px) {
   .home-table {
     table-layout: fixed;
@@ -3651,6 +3652,7 @@ body.is-dragging-swatch * {
     display: inline-flex;
   }
 }
+
 /* Delete: like the others until the pointer is on it, then red, the one action that takes something away. */
 .icon-btn.is-danger:hover {
   color: var(--danger);
@@ -4041,25 +4043,6 @@ body.is-dragging-swatch * {
   .home-top .btn.is-compact .btn-label {
     display: none;
   }
-  .home-body {
-    flex-direction: column;
-  }
-  .home-nav {
-    position: static;
-    width: auto;
-    height: auto;
-    flex-direction: row;
-    padding: 8px 12px;
-    border-right: 0;
-    border-bottom: 1px solid var(--menubar-line);
-  }
-  .home-nav-bottom {
-    display: none;
-  }
-  .home-main {
-    padding: 0 16px calc(40px + env(safe-area-inset-bottom, 0px));
-  }
-
   .home-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
@@ -4080,6 +4063,31 @@ body.is-dragging-swatch * {
   .home-table.is-selecting tbody tr .home-td-select > .checkbox.is-selection {
     opacity: 1;
     pointer-events: auto;
+  }
+}
+
+/* Keep the Home sidebar as top tabs until there is room for both it and the List view columns. */
+@media (max-width: 920px) {
+  .home-body {
+    flex-direction: column;
+  }
+
+  .home-nav {
+    position: static;
+    width: auto;
+    height: auto;
+    flex-direction: row;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--menubar-line);
+  }
+
+  .home-nav-bottom {
+    display: none;
+  }
+
+  .home-main {
+    padding: 0 16px calc(40px + env(safe-area-inset-bottom, 0px));
   }
 }
 
