@@ -344,8 +344,12 @@ export function buildPiskelDocument(parsed: ParsedPiskel, decodedChunks: PixelBl
 /** Parses a `.piskel` JSON string and decodes its chunk PNGs using the provided decoder. */
 export async function fromPiskel(text: string, decodeDataUrl: DecodeDataUrl): Promise<PixelDoc> {
   const parsed = parsePiskel(text);
-  const decodedChunks = await Promise.all(
-    parsed.layers.map((layer) => Promise.all(layer.chunks.map((chunk) => decodeDataUrl(chunk.base64PNG)))),
-  );
+
+  const decodeLayer = ({ chunks }: ParsedPiskelLayer) =>
+    Promise.all(chunks.map((chunk) => decodeDataUrl(chunk.base64PNG)));
+
+  // All layers and their chunks are decoded in parallel
+  const decodedChunks = await Promise.all(parsed.layers.map(decodeLayer));
+
   return buildPiskelDocument(parsed, decodedChunks);
 }
