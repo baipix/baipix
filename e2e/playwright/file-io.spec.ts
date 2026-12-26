@@ -159,6 +159,75 @@ test('opens an Aseprite file from Import an image too', async ({ page }) => {
   await expect.poll(() => getLayerNames(page)).toHaveLength(4);
 });
 
+test('opens a .piskel file from File menu with its layers and frame durations', async ({ page }) => {
+  await createNewFile(page);
+
+  // Build a minimal valid modelVersion 2 .piskel file directly in the browser.
+  const piskelJson = await page.evaluate(() => {
+    const makeSheet = (first: string, second: string): string => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 4;
+      canvas.height = 2;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Could not create canvas context.');
+      ctx.fillStyle = first;
+      ctx.fillRect(0, 0, 2, 2);
+      ctx.fillStyle = second;
+      ctx.fillRect(2, 0, 2, 2);
+      return canvas.toDataURL('image/png');
+    };
+
+    return JSON.stringify({
+      modelVersion: 2,
+      piskel: {
+        name: 'Slime Walk',
+        description: '',
+        fps: 8,
+        width: 2,
+        height: 2,
+        layers: [
+          JSON.stringify({
+            name: 'Shadow',
+            opacity: 0.5,
+            frameCount: 2,
+            chunks: [{ layout: [[0], [1]], base64PNG: makeSheet('#ff0000', '#00ff00') }],
+          }),
+          JSON.stringify({
+            name: 'Body',
+            opacity: 1,
+            frameCount: 2,
+            chunks: [{ layout: [[0], [1]], base64PNG: makeSheet('#0000ff', '#ffff00') }],
+          }),
+        ],
+        hiddenFrames: [],
+      },
+    });
+  });
+
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await clickMenuItem(page, 'File', 'Open a .baipix file…');
+  const fileChooser = await fileChooserPromise;
+  await fileChooser.setFiles({
+    name: 'slime.piskel',
+    mimeType: 'application/json',
+    buffer: Buffer.from(piskelJson),
+  });
+
+  await expect(page.locator('.menubar-file input')).toHaveValue('Slime Walk');
+  await expect(page.locator('canvas.canvas')).toBeVisible();
+  await expect.poll(() => getLayerNames(page)).toEqual(['Body', 'Shadow']);
+
+  await page.locator('.animate-button').click();
+  await expect(page.locator('.timeline-frame')).toHaveCount(2);
+  await expect(page.locator('.timeline-count')).toHaveText('1 / 2');
+
+  const saved = await page.evaluate(() =>
+    (window as unknown as { baipix: { save(): string } }).baipix.save(),
+  );
+  const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((m) => Number(m[1]));
+  expect(durations).toEqual([125, 125]);
+});
+
 test('imports a sprite sheet as animation frames from File menu', async ({ page }) => {
   await createNewFile(page);
 
