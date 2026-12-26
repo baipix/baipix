@@ -290,41 +290,50 @@ function extractChunkFrames(
 
 /** Builds a Baipix `PixelDoc` from a parsed `.piskel` and its decoded chunk images. */
 export function buildPiskelDocument(parsed: ParsedPiskel, decodedChunks: PixelBlock[][]): PixelDoc {
-  const doc = createDocument(parsed.name, parsed.width, parsed.height);
-  const pixelCount = parsed.width * parsed.height;
+  const { name, width, height, frameCount, frameDuration } = parsed;
+  const doc = createDocument(name, width, height);
+  const pixelCount = width * height;
+  const isAnimated = frameCount > 1;
 
   const layers: Layer[] = parsed.layers.map((parsedLayer, layerIndex) => {
+    const { chunks, opacity } = parsedLayer;
     const sheets = decodedChunks[layerIndex];
-    if (!sheets || sheets.length !== parsedLayer.chunks.length) {
+
+    if (!sheets || sheets.length !== chunks.length) {
       throw new PiskelError('unreadable', 'Decoded chunk count does not match layer definition.');
     }
 
-    const framePixels: Uint32Array[] = Array.from(
-      { length: parsed.frameCount },
-      () => new Uint32Array(pixelCount),
-    );
+    // Collect every frame of this layer from its sprite sheets
+    const framePixels: Uint32Array[] = Array.from({ length: frameCount }, () => new Uint32Array(pixelCount));
 
-    for (let i = 0; i < parsedLayer.chunks.length; i++) {
-      extractChunkFrames(parsedLayer.chunks[i], sheets[i], parsed.width, parsed.height, framePixels);
+    for (let i = 0; i < chunks.length; i++) {
+      extractChunkFrames(chunks[i], sheets[i], width, height, framePixels);
     }
+
+    // The first frame lives in `pixels`, so its cel is null
+    const cels = isAnimated
+      ? framePixels.map((pixels, frame) => (frame === 0 ? null : { pixels }))
+      : undefined;
 
     return {
       id: newId('layer'),
       name: parsedLayer.name,
       visible: true,
       locked: false,
-      opacity: parsedLayer.opacity,
+      opacity,
       pixels: framePixels[0],
-      cels: parsed.frameCount > 1 ? framePixels.map((pixels, f) => (f === 0 ? null : { pixels })) : undefined,
+      cels,
     };
   });
 
+  // Layers
   doc.layers = layers;
   doc.activeLayer = layers.length - 1;
   doc.layerCounter = layers.length;
 
-  if (parsed.frameCount > 1) {
-    doc.frames = Array.from({ length: parsed.frameCount }, () => createFrame(parsed.frameDuration));
+  // Animation
+  if (isAnimated) {
+    doc.frames = Array.from({ length: frameCount }, () => createFrame(frameDuration));
     doc.activeFrame = 0;
     normalizeFrames(doc);
   }
