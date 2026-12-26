@@ -188,7 +188,9 @@ function parseLayer(rawEntry: unknown, index: number): ParsedPiskelLayer {
 
 /** Parses and validates a `.piskel` JSON string without touching the DOM. */
 export function parsePiskel(text: string): ParsedPiskel {
+  // File structure
   const root = parseJson(text);
+
   if (!isRecord(root)) {
     throw new PiskelError('unreadable', 'Piskel file root must be an object.');
   }
@@ -197,13 +199,15 @@ export function parsePiskel(text: string): ParsedPiskel {
     throw new PiskelError('unreadable', 'Unsupported Piskel model version.');
   }
 
-  const piskel = root.piskel;
+  const { piskel } = root;
+
   if (!isRecord(piskel)) {
     throw new PiskelError('unreadable', 'Piskel file is missing the piskel object.');
   }
 
-  const width = piskel.width;
-  const height = piskel.height;
+  // Canvas size
+  const { width, height } = piskel;
+
   if (!isPositiveInteger(width) || !isPositiveInteger(height)) {
     throw new PiskelError('unreadable', 'Piskel dimensions are invalid.');
   }
@@ -216,12 +220,14 @@ export function parsePiskel(text: string): ParsedPiskel {
     });
   }
 
+  // Layers and frames
   if (!Array.isArray(piskel.layers) || piskel.layers.length === 0) {
     throw new PiskelError('unreadable', 'Piskel file contains no layers.');
   }
 
   const layers = piskel.layers.map((entry, index) => parseLayer(entry, index));
   const frameCount = Math.max(...layers.map((layer) => layer.frameCount));
+
   if (frameCount > MAX_FRAMES) {
     throw new PiskelError('tooManyFrames', 'Piskel file contains too many frames.', {
       count: frameCount,
@@ -229,18 +235,13 @@ export function parsePiskel(text: string): ParsedPiskel {
     });
   }
 
-  const fps = typeof piskel.fps === 'number' ? piskel.fps : DEFAULT_FPS;
+  // Metadata
   const rawName = typeof piskel.name === 'string' ? piskel.name.trim() : '';
+  const name = rawName || 'Untitled';
+  const fps = typeof piskel.fps === 'number' ? piskel.fps : DEFAULT_FPS;
+  const frameDuration = fpsToDuration(fps);
 
-  return {
-    name: rawName || 'Untitled',
-    width,
-    height,
-    fps,
-    frameDuration: fpsToDuration(fps),
-    frameCount,
-    layers,
-  };
+  return { name, width, height, fps, frameDuration, frameCount, layers };
 }
 
 function sliceCell(
