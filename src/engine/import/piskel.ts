@@ -132,14 +132,17 @@ function parseLayerChunks(raw: Record<string, unknown>): PiskelChunk[] {
   // Legacy layers store all frames side-by-side in a single base64PNG without chunks.
   if (typeof raw.base64PNG === 'string' && raw.base64PNG.startsWith(PNG_DATA_URL_PREFIX)) {
     const count = raw.frameCount;
+
     if (!isPositiveInteger(count)) {
       throw new PiskelError('unreadable', 'Piskel legacy layer is missing frameCount.');
     }
 
     const layout: number[][] = [];
+
     for (let i = 0; i < count; i++) {
       layout.push([i]);
     }
+
     return [{ base64PNG: raw.base64PNG, layout }];
   }
 
