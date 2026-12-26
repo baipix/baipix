@@ -245,22 +245,33 @@ test('opens a .piskel file from File menu with its layers and frame durations', 
 test('imports a sprite sheet as animation frames from File menu', async ({ page }) => {
   await createNewFile(page);
 
-  // Generate an 8×4 PNG buffer with two 4×4 cells side by side.
+  // Arrange: generate an 8×4 PNG with two 4×4 frames side by side
   const pngBytes = await page.evaluate(async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 8;
     canvas.height = 4;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Could not create canvas context.');
-    ctx.fillStyle = '#ff0000';
-    ctx.fillRect(0, 0, 4, 4);
-    ctx.fillStyle = '#0000ff';
-    ctx.fillRect(4, 0, 4, 4);
+
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Could not create canvas context.');
+
+    // Frame 1: red
+    context.fillStyle = '#ff0000';
+    context.fillRect(0, 0, 4, 4);
+
+    // Frame 2: blue
+    context.fillStyle = '#0000ff';
+    context.fillRect(4, 0, 4, 4);
+
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Failed to encode PNG.');
-    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+
+    // Return plain numbers so the bytes can be passed from the browser to the test
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+
+    return Array.from(bytes);
   });
 
+  // Act: choose the file through the menu (start waiting before the click)
   const fileChooserPromise = page.waitForEvent('filechooser');
   await clickMenuItem(page, 'File', 'Import a sprite sheet…');
   const fileChooser = await fileChooserPromise;
@@ -271,17 +282,15 @@ test('imports a sprite sheet as animation frames from File menu', async ({ page 
     buffer: Buffer.from(pngBytes),
   });
 
+  // Act: split the sheet into 2 columns (cell width becomes 4 automatically)
   const dialog = page.locator('dialog.sprite-sheet-dialog');
   await expect(dialog).toBeVisible();
 
-  // Enter 2 columns (which automatically recalculates cell width to 4).
-  const colsInput = dialog.getByLabel('Columns');
-  await colsInput.fill('2');
-
+  await dialog.getByLabel('Columns').fill('2');
   await dialog.getByRole('button', { name: 'Import 2 frames' }).click();
   await expect(dialog).toBeHidden();
 
-  // Open the timeline to verify the imported frames.
+  // Assert: the timeline contains both imported frames
   await page.locator('.animate-button').click();
   await expect(page.locator('.timeline-frame')).toHaveCount(2);
   await expect(page.locator('.timeline-count')).toHaveText('1 / 2');
