@@ -1921,6 +1921,8 @@ export function CanvasView() {
         if (file) {
           if (/\.(?:ase|aseprite)$/i.test(file.name)) {
             void actions.openAsepriteDocument(file);
+          } else if (/\.piskel$/i.test(file.name)) {
+            void actions.openPiskelDocument(file);
           } else {
             void actions.importImage(file);
           }
