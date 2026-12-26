@@ -954,12 +954,12 @@ export function HomeScreen() {
                     >
                       <thead>
                         <tr>
-                          <th />
+                          <th className="home-td-select" />
                           <th>{t('home.colName')}</th>
-                          <th>{t('home.colFormat')}</th>
-                          <th>{t('home.colPalette')}</th>
-                          <th>{t('home.colDeleted')}</th>
-                          <th />
+                          <th className="home-td-format">{t('home.colFormat')}</th>
+                          <th className="home-td-palette">{t('home.colPalette')}</th>
+                          <th className="home-td-date">{t('home.colDeleted')}</th>
+                          <th className="home-td-actions-cell" />
                         </tr>
                       </thead>
                       <tbody>
@@ -981,13 +981,28 @@ export function HomeScreen() {
                             <td className="home-td-name">
                               <span>
                                 <HomeThumb doc={f.boards[0]} />
-                                <span className="truncate">{f.name}</span>
+                                <span className="home-td-info">
+                                  <span className="home-td-title">
+                                    <span className="truncate">{f.name}</span>
+                                  </span>
+                                  <span className="home-td-meta muted truncate">
+                                    <span className="home-td-meta-format">
+                                      {format({ ...f.boards[0], boards: f.boards.length })}
+                                    </span>
+                                    <span className="home-td-meta-palette">{paletteName(f.boards[0])}</span>
+                                    <span className="home-td-meta-date">
+                                      {formatUpdated(f.deletedAt, t('home.justNow'))}
+                                    </span>
+                                  </span>
+                                </span>
                               </span>
                             </td>
-                            <td>{format({ ...f.boards[0], boards: f.boards.length })}</td>
-                            <td>{paletteName(f.boards[0])}</td>
-                            <td>{formatUpdated(f.deletedAt, t('home.justNow'))}</td>
-                            <td>
+                            <td className="home-td-format">
+                              {format({ ...f.boards[0], boards: f.boards.length })}
+                            </td>
+                            <td className="home-td-palette">{paletteName(f.boards[0])}</td>
+                            <td className="home-td-date">{formatUpdated(f.deletedAt, t('home.justNow'))}</td>
+                            <td className="home-td-actions-cell">
                               <span className="home-td-actions">
                                 <button
                                   type="button"
@@ -1003,6 +1018,25 @@ export function HomeScreen() {
                                   onClick={() => void discardSelected([f.id])}
                                 />
                               </span>
+                              <IconButton
+                                icon="more"
+                                className="icon-btn home-td-more"
+                                label={t('file.actions')}
+                                aria-haspopup="menu"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openMenu(e.currentTarget, [
+                                    {
+                                      label: t('file.restore'),
+                                      onSelect: () => void restore(f.id, f.name),
+                                    },
+                                    {
+                                      label: t('file.deleteForGood'),
+                                      onSelect: () => void discardSelected([f.id]),
+                                    },
+                                  ]);
+                                }}
+                              />
                             </td>
                           </tr>
                         ))}
@@ -1067,12 +1101,12 @@ export function HomeScreen() {
                   >
                     <thead>
                       <tr>
-                        <th />
+                        <th className="home-td-select" />
                         <th>{t('home.colName')}</th>
-                        <th>{t('home.colFormat')}</th>
-                        <th>{t('home.colPalette')}</th>
-                        <th>{t('home.sortModified')}</th>
-                        <th />
+                        <th className="home-td-format">{t('home.colFormat')}</th>
+                        <th className="home-td-palette">{t('home.colPalette')}</th>
+                        <th className="home-td-date">{t('home.sortModified')}</th>
+                        <th className="home-td-actions-cell" />
                       </tr>
                     </thead>
                     <tbody>
@@ -1105,18 +1139,29 @@ export function HomeScreen() {
                             <td className="home-td-name">
                               <span>
                                 <HomeThumb doc={doc} />
-                                {fileName(f)}
-                                {animated(f.id) && (
-                                  <span className="home-animated-inline" data-tip={t('home.animated')}>
-                                    <Icon name="timeline" size={14} />
+                                <span className="home-td-info">
+                                  <span className="home-td-title">
+                                    {fileName(f)}
+                                    {animated(f.id) && (
+                                      <span className="home-animated-inline" data-tip={t('home.animated')}>
+                                        <Icon name="timeline" size={14} />
+                                      </span>
+                                    )}
                                   </span>
-                                )}
+                                  <span className="home-td-meta muted truncate">
+                                    <span className="home-td-meta-format">{format(f)}</span>
+                                    <span className="home-td-meta-palette">{paletteName(doc)}</span>
+                                    <span className="home-td-meta-date">
+                                      {formatUpdated(f.updatedAt, t('home.justNow'))}
+                                    </span>
+                                  </span>
+                                </span>
                               </span>
                             </td>
-                            <td>{format(f)}</td>
-                            <td>{paletteName(doc)}</td>
-                            <td>{formatUpdated(f.updatedAt, t('home.justNow'))}</td>
-                            <td>
+                            <td className="home-td-format">{format(f)}</td>
+                            <td className="home-td-palette">{paletteName(doc)}</td>
+                            <td className="home-td-date">{formatUpdated(f.updatedAt, t('home.justNow'))}</td>
+                            <td className="home-td-actions-cell">
                               <span className="home-td-actions" onClick={(e) => e.stopPropagation()}>
                                 <IconButton
                                   icon="duplicate"
@@ -1135,6 +1180,19 @@ export function HomeScreen() {
                                   onClick={() => deleteSingle(f.id, f.name)}
                                 />
                               </span>
+                              <IconButton
+                                icon="more"
+                                className="icon-btn home-td-more"
+                                label={t('file.actions')}
+                                aria-haspopup="menu"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openMenu(
+                                    e.currentTarget,
+                                    fileMenu(editor, actions, f, () => setRenamingId(f.id), clearSelection),
+                                  );
+                                }}
+                              />
                             </td>
                           </tr>
                         );

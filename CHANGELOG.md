@@ -4,6 +4,10 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- On narrow screens, the Home screen's List view now adapts to its container width without horizontal overflow: columns fold progressively into a subtitle under the drawing's name (`Format`, then `Palette`, then date), row actions collapse into a `⋯` menu when tight, and selection mode hides per-row actions while showing the checkbox column.
+
 ## [0.9.0] - 2026-12-23
 
 Baipix gets ready for tablets and pens: stylus mode, pressure, a top bar and tools sized for a finger, and a phone layout of its own. It also gets a Stamp tool with Nature stamps, Mix, outline as you paint, skew, polygons, grayscale, a tile count, guide layers, Lottie export, drawings shared as a link, scripting, and speaks Simplified Chinese, German and Persian.
