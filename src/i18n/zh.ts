@@ -848,8 +848,7 @@ export const zh: Record<MessageKey, string> = {
   'toast.unreadablePiskel': '无法读取此 Piskel 文件。',
   'toast.piskelCanvasTooLarge':
     '画布尺寸 {width} × {height} 超过了 Baipix 的上限（{max} × {max}）。请在 Piskel 中调整画布大小。',
-  'toast.piskelTooManyFrames':
-    '文件包含 {count} 帧。Baipix 最多支持 {max} 帧。请在 Piskel 中移除一些帧。',
+  'toast.piskelTooManyFrames': '文件包含 {count} 帧。Baipix 最多支持 {max} 帧。请在 Piskel 中移除一些帧。',
   'toast.notBaipix': '这不是有效的 .baipix 文件。',
   'toast.shareCopied': '分享链接已复制到剪贴板。',
   'toast.shareTooLarge': '此画作太大，无法生成链接。请改为下载 .baipix 文件。',

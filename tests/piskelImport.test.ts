@@ -107,9 +107,7 @@ describe('parsePiskel', () => {
     const parsed = parsePiskel(json);
 
     expect(parsed.frameCount).toBe(3);
-    expect(parsed.layers[0].chunks).toEqual([
-      { base64PNG: `${PNG_PREFIX}legacy`, layout: [[0], [1], [2]] },
-    ]);
+    expect(parsed.layers[0].chunks).toEqual([{ base64PNG: `${PNG_PREFIX}legacy`, layout: [[0], [1], [2]] }]);
   });
 
   it('clamps opacity and assigns fallback names', () => {
@@ -145,12 +143,8 @@ describe('parsePiskel', () => {
 
   it('rejects invalid JSON, unsupported modelVersion, and empty layers', () => {
     expect(() => parsePiskel('{')).toThrow(PiskelError);
-    expect(() =>
-      parsePiskel(makePiskelJson({ width: 2, height: 2, layers: [] })),
-    ).toThrow(PiskelError);
-    expect(() =>
-      parsePiskel(makePiskelJson({ width: 2, height: 2, layers: [] }, 3)),
-    ).toThrow(PiskelError);
+    expect(() => parsePiskel(makePiskelJson({ width: 2, height: 2, layers: [] }))).toThrow(PiskelError);
+    expect(() => parsePiskel(makePiskelJson({ width: 2, height: 2, layers: [] }, 3))).toThrow(PiskelError);
   });
 
   it('reports canvasTooLarge and tooManyFrames limits', () => {
