@@ -956,8 +956,8 @@ export function HomeScreen() {
                         <tr>
                           <th />
                           <th>{t('home.colName')}</th>
-                          <th>{t('home.colFormat')}</th>
-                          <th>{t('home.colPalette')}</th>
+                          <th className="home-td-format">{t('home.colFormat')}</th>
+                          <th className="home-td-palette">{t('home.colPalette')}</th>
                           <th>{t('home.colDeleted')}</th>
                           <th />
                         </tr>
@@ -984,8 +984,10 @@ export function HomeScreen() {
                                 <span className="truncate">{f.name}</span>
                               </span>
                             </td>
-                            <td>{format({ ...f.boards[0], boards: f.boards.length })}</td>
-                            <td>{paletteName(f.boards[0])}</td>
+                            <td className="home-td-format">
+                              {format({ ...f.boards[0], boards: f.boards.length })}
+                            </td>
+                            <td className="home-td-palette">{paletteName(f.boards[0])}</td>
                             <td>{formatUpdated(f.deletedAt, t('home.justNow'))}</td>
                             <td>
                               <span className="home-td-actions">
@@ -1069,8 +1071,8 @@ export function HomeScreen() {
                       <tr>
                         <th />
                         <th>{t('home.colName')}</th>
-                        <th>{t('home.colFormat')}</th>
-                        <th>{t('home.colPalette')}</th>
+                        <th className="home-td-format">{t('home.colFormat')}</th>
+                        <th className="home-td-palette">{t('home.colPalette')}</th>
                         <th>{t('home.sortModified')}</th>
                         <th />
                       </tr>
@@ -1113,8 +1115,8 @@ export function HomeScreen() {
                                 )}
                               </span>
                             </td>
-                            <td>{format(f)}</td>
-                            <td>{paletteName(doc)}</td>
+                            <td className="home-td-format">{format(f)}</td>
+                            <td className="home-td-palette">{paletteName(doc)}</td>
                             <td>{formatUpdated(f.updatedAt, t('home.justNow'))}</td>
                             <td>
                               <span className="home-td-actions" onClick={(e) => e.stopPropagation()}>

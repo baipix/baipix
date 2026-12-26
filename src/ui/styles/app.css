@@ -3876,9 +3876,70 @@ body.is-dragging-swatch * {
   .home-nav-bottom {
     display: none;
   }
-  .home-main {
-    padding: 0 16px calc(40px + env(safe-area-inset-bottom, 0px));
+  /* Narrow List view: keep the name and row actions within the viewport. */
+  .home-table {
+    table-layout: fixed;
+    max-width: 100%;
   }
+
+  .home-table th.home-td-format,
+  .home-table td.home-td-format,
+  .home-table th.home-td-palette,
+  .home-table td.home-td-palette {
+    display: none;
+  }
+
+  .home-table th,
+  .home-table td {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  .home-table th:first-child,
+  .home-table td:first-child {
+    width: 32px;
+    padding-left: 8px;
+  }
+
+  .home-table th:nth-last-child(2),
+  .home-table td:nth-last-child(2) {
+    width: 68px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .home-table th:last-child,
+  .home-table td:last-child {
+    width: 104px;
+  }
+
+  .home-td-name {
+    width: auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .home-td-name > span {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .home-td-name .truncate {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .home-td-actions {
+    opacity: 1;
+  }
+
+  .home-td-actions .btn {
+    padding-right: 8px;
+    padding-left: 8px;
+  }
+
   .home-grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   }
