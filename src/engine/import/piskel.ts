@@ -166,6 +166,7 @@ function countFramesInChunks(chunks: PiskelChunk[]): number {
 
 function parseLayer(rawEntry: unknown, index: number): ParsedPiskelLayer {
   const raw = typeof rawEntry === 'string' ? parseJson(rawEntry) : rawEntry;
+
   if (!isRecord(raw)) {
     throw new PiskelError('unreadable', 'Piskel layer entry is invalid.');
   }
@@ -173,19 +174,16 @@ function parseLayer(rawEntry: unknown, index: number): ParsedPiskelLayer {
   const chunks = parseLayerChunks(raw);
   const declaredCount = isPositiveInteger(raw.frameCount) ? raw.frameCount : 0;
   const frameCount = Math.max(declaredCount, countFramesInChunks(chunks));
+
   if (frameCount === 0) {
     throw new PiskelError('unreadable', 'Piskel layer contains no frames.');
   }
 
   const rawName = typeof raw.name === 'string' ? raw.name.trim() : '';
   const name = rawName || `Layer ${index + 1}`;
+  const opacity = clampOpacity(raw.opacity);
 
-  return {
-    name,
-    opacity: clampOpacity(raw.opacity),
-    frameCount,
-    chunks,
-  };
+  return { name, opacity, frameCount, chunks };
 }
 
 /** Parses and validates a `.piskel` JSON string without touching the DOM. */
