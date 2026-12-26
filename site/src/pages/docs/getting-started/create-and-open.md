@@ -72,6 +72,15 @@ What Baipix doesn't have yet is left out: tags, slices, tilemaps and tilesets, a
 
 The drawing has to fit in Baipix: 512 × 512 pixels at most, and up to 999 frames.
 
+## Open a Piskel file
+
+Baipix also opens .piskel files: with **File › Open a .baipix file…** (<kbd>Ctrl</kbd>+<kbd>O</kbd>), with Import on the files screen, or by dropping the file on the canvas. It opens as a new file, keeping:
+
+- the layers, with their names and opacity;
+- every frame, each with the duration from Piskel’s FPS.
+
+The drawing has to fit in Baipix: 512 × 512 pixels at most, and up to 999 frames.
+
 ## Several boards in one file
 
 A file can hold several boards side by side, like frames in a design tool: a sprite and its variants, a scene in four seasons. **File › New board** adds one beside the active board, and **File › Duplicate board** copies it with its layers. The Board tool (<kbd>A</kbd>) draws one wherever you want.
