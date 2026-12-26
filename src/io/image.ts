@@ -50,3 +50,25 @@ export function readPixels(img: HTMLImageElement, maxSide = 4096): PixelBlock | 
     pixels: new Uint32Array(ctx.getImageData(0, 0, width, height).data.buffer.slice(0)),
   };
 }
+
+/** Decodes a PNG (or other image) data URL into a packed `PixelBlock`. */
+export function decodeDataUrl(dataUrl: string, maxSide = 16_384): Promise<PixelBlock> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+
+    img.onload = () => {
+      const block = readPixels(img, maxSide);
+      if (!block) {
+        reject(new Error('Image exceeds maximum supported dimensions'));
+        return;
+      }
+      resolve(block);
+    };
+
+    img.onerror = () => {
+      reject(new Error('Unreadable image data URL'));
+    };
+
+    img.src = dataUrl;
+  });
+}
