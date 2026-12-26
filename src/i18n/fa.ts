@@ -872,6 +872,11 @@ export const fa: Record<MessageKey, string> = {
   'toast.asepriteTooManyFrames':
     'این فایل {count} فریم دارد. Baipix حداکثر {max} فریم را پشتیبانی می‌کند. تعدادی فریم را در Aseprite حذف کنید.',
   'toast.asepriteCelTooLarge': 'سل Aseprite از بیشینه مساحت واردسازی ({max} پیکسل) فراتر می‌رود.',
+  'toast.unreadablePiskel': 'خواندن این فایل Piskel ممکن نیست.',
+  'toast.piskelCanvasTooLarge':
+    'اندازه بوم {width} × {height} از بیشینه مجاز Baipix ({max} × {max}) بیشتر است. اندازه بوم را در Piskel تغییر دهید.',
+  'toast.piskelTooManyFrames':
+    'فایل شامل {count} فریم است. Baipix تا {max} فریم را پشتیبانی می‌کند. چند فریم را در Piskel حذف کنید.',
   'toast.notBaipix': 'این فایل .baipix معتبر نیست.',
   'toast.shareCopied': 'پیوند اشتراک‌گذاری در کلیپ‌بورد کپی شد.',
   'toast.shareTooLarge': 'این طرح برای پیوند بسیار بزرگ است. به‌جای آن به‌صورت فایل .baipix بارگیری کنید.',
@@ -945,7 +950,7 @@ export const fa: Record<MessageKey, string> = {
   'home.animated': 'پویانمایی',
   'home.title': 'به Baipix خوش آمدید',
   'home.tagline': 'اولین پیکسلتان را رها کنید.',
-  'home.formats': 'فایل‌های .baipix، .ase، .aseprite، PNG، JPG، GIF و WebP را باز می‌کند',
+  'home.formats': 'فایل‌های .baipix، .ase، .aseprite، .piskel، PNG، JPG، GIF و WebP را باز می‌کند',
   'home.import': 'وارد کردن',
   'home.downloadAll': 'بارگیری همه',
   'home.downloadAllTip': 'همه نقاشی‌ها به‌صورت فایل .baipix، در یک .zip',

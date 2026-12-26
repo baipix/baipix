@@ -874,6 +874,11 @@ export const ja: Record<MessageKey, string> = {
   'toast.asepriteTooManyFrames':
     'このファイルには{count}フレームあります。Baipixの上限は{max}フレームです。Asepriteでフレームを削除してください。',
   'toast.asepriteCelTooLarge': 'Asepriteのcelがインポート可能な最大面積{max}ピクセルを超えています。',
+  'toast.unreadablePiskel': 'このPiskelファイルを読み込めません。',
+  'toast.piskelCanvasTooLarge':
+    'キャンバスサイズ {width} × {height} がBaipixの上限 {max} × {max} を超えています。Piskelでサイズを変更してください。',
+  'toast.piskelTooManyFrames':
+    'ファイルに{count}フレームあります。Baipixの上限は{max}フレームです。Piskelでフレームを減らしてください。',
   'toast.notBaipix': '有効な.baipixファイルではありません。',
   'toast.shareCopied': '共有リンクをクリップボードにコピーしました。',
   'toast.shareTooLarge':
@@ -951,7 +956,7 @@ export const ja: Record<MessageKey, string> = {
   'home.animated': 'アニメーション',
   'home.title': 'Baipixへようこそ',
   'home.tagline': 'さあ、最初の1ピクセルを置こう。',
-  'home.formats': '.baipix、.ase、.aseprite、PNG、JPG、GIF、WebPファイルを開けます',
+  'home.formats': '.baipix、.ase、.aseprite、.piskel、PNG、JPG、GIF、WebPファイルを開けます',
   'home.import': '読み込み',
   'home.downloadAll': 'すべてダウンロード',
   'home.downloadAllTip': 'すべての作品を .baipix ファイルにして、1つの .zip に',
