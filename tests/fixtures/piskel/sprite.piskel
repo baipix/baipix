@@ -1,0 +1,15 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "Sample Sprite",
+    "description": "",
+    "fps": 8,
+    "height": 2,
+    "width": 2,
+    "layers": [
+      "{\"name\":\"Background\",\"opacity\":0.5,\"frameCount\":2,\"chunks\":[{\"layout\":[[0],[1]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAEklEQVR4nGP4z8DwH4SRIKoAAAslD/HAvA0nAAAAAElFTkSuQmCC\"}]}",
+      "{\"name\":\"Foreground\",\"opacity\":1,\"frameCount\":2,\"chunks\":[{\"layout\":[[0],[1]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAYAAAB/qH1jAAAAFklEQVR4nGNgYPj/H4T//2cAYwZ0AQA88xPtJfllBAAAAABJRU5ErkJggg==\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}
