@@ -299,45 +299,63 @@ test('imports a sprite sheet as animation frames from File menu', async ({ page 
 test('imports a sprite sheet with its JSON, each frame keeping its duration', async ({ page }) => {
   await createNewFile(page);
 
+  // Arrange: generate an 8×4 PNG with two 4×4 frames side by side
   const pngBytes = await page.evaluate(async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 8;
     canvas.height = 4;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Could not create canvas context.');
-    ctx.fillStyle = '#ff0000';
-    ctx.fillRect(0, 0, 4, 4);
-    ctx.fillStyle = '#0000ff';
-    ctx.fillRect(4, 0, 4, 4);
+
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Could not create canvas context.');
+
+    // Frame 1: red
+    context.fillStyle = '#ff0000';
+    context.fillRect(0, 0, 4, 4);
+
+    // Frame 2: blue
+    context.fillStyle = '#0000ff';
+    context.fillRect(4, 0, 4, 4);
+
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Failed to encode PNG.');
-    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+
+    // Return plain numbers so the bytes can be passed from the browser to the test
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+
+    return Array.from(bytes);
   });
-  const json = JSON.stringify({
+
+  // Arrange: describe each frame's position and duration (ms)
+  const sheetData = {
     frames: {
       'walk 0': { frame: { x: 0, y: 0, w: 4, h: 4 }, duration: 80 },
       'walk 1': { frame: { x: 4, y: 0, w: 4, h: 4 }, duration: 280 },
     },
-  });
+  };
 
+  // Act: choose both files through the menu (start waiting before the click)
   const fileChooserPromise = page.waitForEvent('filechooser');
   await clickMenuItem(page, 'File', 'Import a sprite sheet…');
   const fileChooser = await fileChooserPromise;
+
   await fileChooser.setFiles([
     { name: 'walk.png', mimeType: 'image/png', buffer: Buffer.from(pngBytes) },
-    { name: 'walk.json', mimeType: 'application/json', buffer: Buffer.from(json) },
+    { name: 'walk.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sheetData)) },
   ]);
 
+  // Act: confirm the import
   const dialog = page.locator('dialog.sprite-sheet-dialog');
   await expect(dialog).toContainText('2 frames from walk.json');
+
   await dialog.getByRole('button', { name: 'Import 2 frames' }).click();
   await expect(dialog).toBeHidden();
 
-  // The file as saved: its frames' durations.
+  // Assert: the saved file keeps each frame's duration
   const saved = await page.evaluate(() =>
     (window as unknown as { baipix: { save(): string } }).baipix.save(),
   );
-  const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((m) => Number(m[1]));
+  const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((match) => Number(match[1]));
+
   expect(durations).toEqual([80, 280]);
 });
 
