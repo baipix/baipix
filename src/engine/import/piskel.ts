@@ -150,14 +150,17 @@ function parseLayerChunks(raw: Record<string, unknown>): PiskelChunk[] {
 }
 
 function countFramesInChunks(chunks: PiskelChunk[]): number {
+  // -1 gives a count of 0 when there are no indices
   let maxIndex = -1;
+
   for (const chunk of chunks) {
-    for (const col of chunk.layout) {
-      for (const index of col) {
-        if (index > maxIndex) maxIndex = index;
+    for (const column of chunk.layout) {
+      for (const frameIndex of column) {
+        maxIndex = Math.max(maxIndex, frameIndex);
       }
     }
   }
+  // Frame indices are zero-based
   return maxIndex + 1;
 }
 
