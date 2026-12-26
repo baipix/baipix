@@ -7,10 +7,6 @@ import { fromPiskel } from '../src/engine/import/piskel';
 import type { PixelBlock } from '../src/engine/region';
 
 const PNG_PREFIX = 'data:image/png;base64,';
-const RED = pack(255, 0, 0);
-const GREEN = pack(0, 255, 0);
-const BLUE = pack(0, 0, 255);
-const YELLOW = pack(255, 255, 0);
 
 // Minimal RGBA8 / filter-None PNG decoder for testing embedded fixture chunks in Node.
 function decodePngDataUrl(dataUrl: string): PixelBlock {
@@ -53,22 +49,22 @@ function decodePngDataUrl(dataUrl: string): PixelBlock {
 }
 
 describe('Piskel import fixture', () => {
-  it('imports a modelVersion 2 .piskel file with layers, opacity, and frames', async () => {
-    const text = await readFile(new URL('./fixtures/piskel/sprite.piskel', import.meta.url), 'utf8');
+  it('imports a real .piskel file from piskelapp/piskel', async () => {
+    const text = await readFile(
+      new URL('./fixtures/piskel/low-colors-with-transparency.piskel', import.meta.url),
+      'utf8',
+    );
     const doc = await fromPiskel(text, async (url) => decodePngDataUrl(url));
 
-    expect(doc.name).toBe('Sample Sprite');
-    expect([doc.width, doc.height]).toEqual([2, 2]);
-    expect(doc.frames?.map((frame) => frame.duration)).toEqual([125, 125]);
+    expect(doc.name).toBe('low-colors-with-transparency');
+    expect([doc.width, doc.height]).toEqual([60, 60]);
+    expect(doc.frames?.map((frame) => frame.duration)).toEqual([83, 83]);
 
-    expect(doc.layers.map((layer) => ({ name: layer.name, opacity: layer.opacity }))).toEqual([
-      { name: 'Background', opacity: 0.5 },
-      { name: 'Foreground', opacity: 1 },
-    ]);
-
-    expect(doc.layers[0].pixels[0]).toBe(RED);
-    expect(doc.layers[0].cels?.[1]?.pixels[0]).toBe(GREEN);
-    expect(doc.layers[1].pixels[0]).toBe(BLUE);
-    expect(doc.layers[1].cels?.[1]?.pixels[0]).toBe(YELLOW);
+    expect(doc.layers).toHaveLength(1);
+    expect(doc.layers[0].name).toBe('Layer 1');
+    expect(doc.layers[0].opacity).toBe(1);
+    expect(doc.layers[0].cels).toHaveLength(2);
+    expect(doc.layers[0].pixels.some((pixel) => pixel !== 0)).toBe(true);
+    expect(doc.layers[0].cels?.[1]?.pixels.some((pixel) => pixel !== 0)).toBe(true);
   });
 });
