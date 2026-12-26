@@ -162,22 +162,41 @@ test('opens an Aseprite file from Import an image too', async ({ page }) => {
 test('opens a .piskel file from File menu with its layers and frame durations', async ({ page }) => {
   await createNewFile(page);
 
-  // Build a minimal valid modelVersion 2 .piskel file directly in the browser.
+  // Arrange: build a minimal valid modelVersion 2 .piskel file in the browser
   const piskelJson = await page.evaluate(() => {
+    // 4×2 sprite sheet with two 2×2 frames side by side
     const makeSheet = (first: string, second: string): string => {
       const canvas = document.createElement('canvas');
       canvas.width = 4;
       canvas.height = 2;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Could not create canvas context.');
-      ctx.fillStyle = first;
-      ctx.fillRect(0, 0, 2, 2);
-      ctx.fillStyle = second;
-      ctx.fillRect(2, 0, 2, 2);
+
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Could not create canvas context.');
+
+      context.fillStyle = first;
+      context.fillRect(0, 0, 2, 2);
+      context.fillStyle = second;
+      context.fillRect(2, 0, 2, 2);
+
       return canvas.toDataURL('image/png');
     };
 
-    return JSON.stringify({
+    // Piskel stores each layer as a nested JSON string
+    const makeLayer = (name: string, opacity: number, base64PNG: string): string =>
+      JSON.stringify({
+        name,
+        opacity,
+        frameCount: 2,
+        chunks: [{ layout: [[0], [1]], base64PNG }],
+      });
+
+    // Layers are listed from bottom to top
+    const layers = [
+      makeLayer('Shadow', 0.5, makeSheet('#ff0000', '#00ff00')),
+      makeLayer('Body', 1, makeSheet('#0000ff', '#ffff00')),
+    ];
+
+    const piskelFile = {
       modelVersion: 2,
       piskel: {
         name: 'Slime Walk',
@@ -185,46 +204,41 @@ test('opens a .piskel file from File menu with its layers and frame durations', 
         fps: 8,
         width: 2,
         height: 2,
-        layers: [
-          JSON.stringify({
-            name: 'Shadow',
-            opacity: 0.5,
-            frameCount: 2,
-            chunks: [{ layout: [[0], [1]], base64PNG: makeSheet('#ff0000', '#00ff00') }],
-          }),
-          JSON.stringify({
-            name: 'Body',
-            opacity: 1,
-            frameCount: 2,
-            chunks: [{ layout: [[0], [1]], base64PNG: makeSheet('#0000ff', '#ffff00') }],
-          }),
-        ],
+        layers,
         hiddenFrames: [],
       },
-    });
+    };
+
+    return JSON.stringify(piskelFile);
   });
 
+  // Act: open the file through the menu (start waiting before the click)
   const fileChooserPromise = page.waitForEvent('filechooser');
   await clickMenuItem(page, 'File', 'Open a .baipix file…');
   const fileChooser = await fileChooserPromise;
+
   await fileChooser.setFiles({
     name: 'slime.piskel',
     mimeType: 'application/json',
     buffer: Buffer.from(piskelJson),
   });
 
+  // Assert: document name, canvas and layers (top layer first)
   await expect(page.locator('.menubar-file input')).toHaveValue('Slime Walk');
   await expect(page.locator('canvas.canvas')).toBeVisible();
   await expect.poll(() => getLayerNames(page)).toEqual(['Body', 'Shadow']);
 
+  // Assert: timeline frames
   await page.locator('.animate-button').click();
   await expect(page.locator('.timeline-frame')).toHaveCount(2);
   await expect(page.locator('.timeline-count')).toHaveText('1 / 2');
 
+  // Assert: frame durations (8 fps = 125 ms per frame)
   const saved = await page.evaluate(() =>
     (window as unknown as { baipix: { save(): string } }).baipix.save(),
   );
-  const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((m) => Number(m[1]));
+  const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((match) => Number(match[1]));
+
   expect(durations).toEqual([125, 125]);
 });
 
