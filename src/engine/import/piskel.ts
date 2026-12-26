@@ -79,25 +79,31 @@ function parseLayout(raw: unknown): number[][] {
     throw new PiskelError('unreadable', 'Piskel chunk layout is missing or empty.');
   }
 
+  // The first column defines the expected height
   const rowCount = Array.isArray(raw[0]) ? raw[0].length : 0;
+
   if (rowCount === 0) {
     throw new PiskelError('unreadable', 'Piskel chunk layout has no rows.');
   }
 
   const layout: number[][] = [];
-  for (const col of raw) {
-    if (!Array.isArray(col) || col.length !== rowCount) {
+
+  for (const column of raw) {
+    if (!Array.isArray(column) || column.length !== rowCount) {
       throw new PiskelError('unreadable', 'Piskel chunk layout is not rectangular.');
     }
 
-    const parsedCol: number[] = [];
-    for (const entry of col) {
+    const frameIndices: number[] = [];
+
+    for (const entry of column) {
       if (typeof entry !== 'number' || !Number.isInteger(entry) || entry < 0) {
         throw new PiskelError('unreadable', 'Piskel chunk layout contains an invalid frame index.');
       }
-      parsedCol.push(entry);
+
+      frameIndices.push(entry);
     }
-    layout.push(parsedCol);
+
+    layout.push(frameIndices);
   }
 
   return layout;
