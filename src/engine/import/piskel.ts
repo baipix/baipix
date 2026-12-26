@@ -115,14 +115,13 @@ function parseChunk(raw: unknown): PiskelChunk {
   }
 
   const base64PNG = raw.base64PNG;
+
   if (typeof base64PNG !== 'string' || !base64PNG.startsWith(PNG_DATA_URL_PREFIX)) {
     throw new PiskelError('unreadable', 'Piskel chunk is missing a PNG data URL.');
   }
+  const layout = parseLayout(raw.layout);
 
-  return {
-    base64PNG,
-    layout: parseLayout(raw.layout),
-  };
+  return { base64PNG, layout };
 }
 
 function parseLayerChunks(raw: Record<string, unknown>): PiskelChunk[] {
