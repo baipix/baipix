@@ -885,6 +885,11 @@ export const fr: Record<MessageKey, string> = {
   'toast.asepriteTooManyFrames':
     'Ce fichier a {count} images, Baipix va jusqu’à {max}. Supprime des images dans Aseprite.',
   'toast.asepriteCelTooLarge': 'Le cel Aseprite dépasse la limite d’importation de {max} pixels.',
+  'toast.unreadablePiskel': 'Impossible de lire ce fichier Piskel.',
+  'toast.piskelCanvasTooLarge':
+    'La taille du canevas ({width} × {height}) dépasse la limite de Baipix ({max} × {max}). Redimensionnez le canevas dans Piskel.',
+  'toast.piskelTooManyFrames':
+    'Le fichier contient {count} images. Baipix en accepte jusqu’à {max}. Supprimez quelques images dans Piskel.',
   'toast.notBaipix': "Ce n'est pas un fichier .baipix valide.",
   'toast.shareCopied': 'Lien de partage copié dans le presse-papiers.',
   'toast.shareTooLarge':
@@ -959,7 +964,7 @@ export const fr: Record<MessageKey, string> = {
   'home.animated': 'Animation',
   'home.title': 'Bienvenue dans Baipix',
   'home.tagline': 'Pose ton premier pixel.',
-  'home.formats': 'Ouvre les fichiers .baipix, .ase, .aseprite, PNG, JPG, GIF et WebP',
+  'home.formats': 'Ouvre les fichiers .baipix, .ase, .aseprite, .piskel, PNG, JPG, GIF et WebP',
   'home.import': 'Importer',
   'home.downloadAll': 'Tout télécharger',
   'home.downloadAllTip': 'Chaque dessin en fichier .baipix, dans un seul .zip',

@@ -845,6 +845,10 @@ export const zh: Record<MessageKey, string> = {
   'toast.asepriteTooManyFrames':
     '文件包含 {count} 帧。Baipix 最多支持 {max} 帧。请在 Aseprite 中删除一些帧。',
   'toast.asepriteCelTooLarge': 'Aseprite 帧画面超过了 {max} 像素的最大导入面积。',
+  'toast.unreadablePiskel': '无法读取此 Piskel 文件。',
+  'toast.piskelCanvasTooLarge':
+    '画布尺寸 {width} × {height} 超过了 Baipix 的上限（{max} × {max}）。请在 Piskel 中调整画布大小。',
+  'toast.piskelTooManyFrames': '文件包含 {count} 帧。Baipix 最多支持 {max} 帧。请在 Piskel 中移除一些帧。',
   'toast.notBaipix': '这不是有效的 .baipix 文件。',
   'toast.shareCopied': '分享链接已复制到剪贴板。',
   'toast.shareTooLarge': '此画作太大，无法生成链接。请改为下载 .baipix 文件。',
@@ -917,7 +921,7 @@ export const zh: Record<MessageKey, string> = {
   'home.animated': '动画',
   'home.title': '欢迎使用 Baipix',
   'home.tagline': '投入硬币，落下你的第一颗像素。',
-  'home.formats': '可打开 .baipix、.ase、.aseprite、PNG、JPG、GIF 和 WebP 文件',
+  'home.formats': '可打开 .baipix、.ase、.aseprite、.piskel、PNG、JPG、GIF 和 WebP 文件',
   'home.import': '导入',
   'home.downloadAll': '全部下载',
   'home.downloadAllTip': '每幅画作各存为一个 .baipix 文件，打包成一个 .zip',

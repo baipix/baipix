@@ -159,25 +159,119 @@ test('opens an Aseprite file from Import an image too', async ({ page }) => {
   await expect.poll(() => getLayerNames(page)).toHaveLength(4);
 });
 
+test('opens a .piskel file from File menu with its layers and frame durations', async ({ page }) => {
+  await createNewFile(page);
+
+  // Arrange: build a minimal valid modelVersion 2 .piskel file in the browser
+  const piskelJson = await page.evaluate(() => {
+    // 4×2 sprite sheet with two 2×2 frames side by side
+    const makeSheet = (first: string, second: string): string => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 4;
+      canvas.height = 2;
+
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Could not create canvas context.');
+
+      context.fillStyle = first;
+      context.fillRect(0, 0, 2, 2);
+      context.fillStyle = second;
+      context.fillRect(2, 0, 2, 2);
+
+      return canvas.toDataURL('image/png');
+    };
+
+    // Piskel stores each layer as a nested JSON string
+    const makeLayer = (name: string, opacity: number, base64PNG: string): string =>
+      JSON.stringify({
+        name,
+        opacity,
+        frameCount: 2,
+        chunks: [{ layout: [[0], [1]], base64PNG }],
+      });
+
+    // Layers are listed from bottom to top
+    const layers = [
+      makeLayer('Shadow', 0.5, makeSheet('#ff0000', '#00ff00')),
+      makeLayer('Body', 1, makeSheet('#0000ff', '#ffff00')),
+    ];
+
+    const piskelFile = {
+      modelVersion: 2,
+      piskel: {
+        name: 'Slime Walk',
+        description: '',
+        fps: 8,
+        width: 2,
+        height: 2,
+        layers,
+        hiddenFrames: [],
+      },
+    };
+
+    return JSON.stringify(piskelFile);
+  });
+
+  // Act: open the file through the menu (start waiting before the click)
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await clickMenuItem(page, 'File', 'Open a .baipix file…');
+  const fileChooser = await fileChooserPromise;
+
+  await fileChooser.setFiles({
+    name: 'slime.piskel',
+    mimeType: 'application/json',
+    buffer: Buffer.from(piskelJson),
+  });
+
+  // Assert: document name, canvas and layers (top layer first)
+  await expect(page.locator('.menubar-file input')).toHaveValue('Slime Walk');
+  await expect(page.locator('canvas.canvas')).toBeVisible();
+  await expect.poll(() => getLayerNames(page)).toEqual(['Body', 'Shadow']);
+
+  // Assert: timeline frames
+  await page.locator('.animate-button').click();
+  await expect(page.locator('.timeline-frame')).toHaveCount(2);
+  await expect(page.locator('.timeline-count')).toHaveText('1 / 2');
+
+  // Assert: frame durations (8 fps = 125 ms per frame)
+  const saved = await page.evaluate(() =>
+    (window as unknown as { baipix: { save(): string } }).baipix.save(),
+  );
+  const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((match) => Number(match[1]));
+
+  expect(durations).toEqual([125, 125]);
+});
+
 test('imports a sprite sheet as animation frames from File menu', async ({ page }) => {
   await createNewFile(page);
 
-  // Generate an 8×4 PNG buffer with two 4×4 cells side by side.
+  // Arrange: generate an 8×4 PNG with two 4×4 frames side by side
   const pngBytes = await page.evaluate(async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 8;
     canvas.height = 4;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Could not create canvas context.');
-    ctx.fillStyle = '#ff0000';
-    ctx.fillRect(0, 0, 4, 4);
-    ctx.fillStyle = '#0000ff';
-    ctx.fillRect(4, 0, 4, 4);
+
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Could not create canvas context.');
+
+    // Frame 1: red
+    context.fillStyle = '#ff0000';
+    context.fillRect(0, 0, 4, 4);
+
+    // Frame 2: blue
+    context.fillStyle = '#0000ff';
+    context.fillRect(4, 0, 4, 4);
+
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Failed to encode PNG.');
-    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+
+    // Return plain numbers so the bytes can be passed from the browser to the test
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+
+    return Array.from(bytes);
   });
 
+  // Act: choose the file through the menu (start waiting before the click)
   const fileChooserPromise = page.waitForEvent('filechooser');
   await clickMenuItem(page, 'File', 'Import a sprite sheet…');
   const fileChooser = await fileChooserPromise;
@@ -188,17 +282,15 @@ test('imports a sprite sheet as animation frames from File menu', async ({ page 
     buffer: Buffer.from(pngBytes),
   });
 
+  // Act: split the sheet into 2 columns (cell width becomes 4 automatically)
   const dialog = page.locator('dialog.sprite-sheet-dialog');
   await expect(dialog).toBeVisible();
 
-  // Enter 2 columns (which automatically recalculates cell width to 4).
-  const colsInput = dialog.getByLabel('Columns');
-  await colsInput.fill('2');
-
+  await dialog.getByLabel('Columns').fill('2');
   await dialog.getByRole('button', { name: 'Import 2 frames' }).click();
   await expect(dialog).toBeHidden();
 
-  // Open the timeline to verify the imported frames.
+  // Assert: the timeline contains both imported frames
   await page.locator('.animate-button').click();
   await expect(page.locator('.timeline-frame')).toHaveCount(2);
   await expect(page.locator('.timeline-count')).toHaveText('1 / 2');
@@ -207,45 +299,63 @@ test('imports a sprite sheet as animation frames from File menu', async ({ page 
 test('imports a sprite sheet with its JSON, each frame keeping its duration', async ({ page }) => {
   await createNewFile(page);
 
+  // Arrange: generate an 8×4 PNG with two 4×4 frames side by side
   const pngBytes = await page.evaluate(async () => {
     const canvas = document.createElement('canvas');
     canvas.width = 8;
     canvas.height = 4;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Could not create canvas context.');
-    ctx.fillStyle = '#ff0000';
-    ctx.fillRect(0, 0, 4, 4);
-    ctx.fillStyle = '#0000ff';
-    ctx.fillRect(4, 0, 4, 4);
+
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Could not create canvas context.');
+
+    // Frame 1: red
+    context.fillStyle = '#ff0000';
+    context.fillRect(0, 0, 4, 4);
+
+    // Frame 2: blue
+    context.fillStyle = '#0000ff';
+    context.fillRect(4, 0, 4, 4);
+
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Failed to encode PNG.');
-    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+
+    // Return plain numbers so the bytes can be passed from the browser to the test
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+
+    return Array.from(bytes);
   });
-  const json = JSON.stringify({
+
+  // Arrange: describe each frame's position and duration (ms)
+  const sheetData = {
     frames: {
       'walk 0': { frame: { x: 0, y: 0, w: 4, h: 4 }, duration: 80 },
       'walk 1': { frame: { x: 4, y: 0, w: 4, h: 4 }, duration: 280 },
     },
-  });
+  };
 
+  // Act: choose both files through the menu (start waiting before the click)
   const fileChooserPromise = page.waitForEvent('filechooser');
   await clickMenuItem(page, 'File', 'Import a sprite sheet…');
   const fileChooser = await fileChooserPromise;
+
   await fileChooser.setFiles([
     { name: 'walk.png', mimeType: 'image/png', buffer: Buffer.from(pngBytes) },
-    { name: 'walk.json', mimeType: 'application/json', buffer: Buffer.from(json) },
+    { name: 'walk.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sheetData)) },
   ]);
 
+  // Act: confirm the import
   const dialog = page.locator('dialog.sprite-sheet-dialog');
   await expect(dialog).toContainText('2 frames from walk.json');
+
   await dialog.getByRole('button', { name: 'Import 2 frames' }).click();
   await expect(dialog).toBeHidden();
 
-  // The file as saved: its frames' durations.
+  // Assert: the saved file keeps each frame's duration
   const saved = await page.evaluate(() =>
     (window as unknown as { baipix: { save(): string } }).baipix.save(),
   );
-  const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((m) => Number(m[1]));
+  const durations = [...saved.matchAll(/"duration":\s*(\d+)/g)].map((match) => Number(match[1]));
+
   expect(durations).toEqual([80, 280]);
 });
 

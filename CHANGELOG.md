@@ -4,6 +4,10 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Open `.piskel` files from the home screen, File › Open, or dropped on the canvas, keeping layers (with their names and opacity) and every frame with the duration from Piskel's FPS. ([#888](https://github.com/baipix/baipix/issues/888))
+
 ## [0.9.0] - 2026-12-23
 
 Baipix gets ready for tablets and pens: stylus mode, pressure, a top bar and tools sized for a finger, and a phone layout of its own. It also gets a Stamp tool with Nature stamps, Mix, outline as you paint, skew, polygons, grayscale, a tile count, guide layers, Lottie export, drawings shared as a link, scripting, and speaks Simplified Chinese, German and Persian.

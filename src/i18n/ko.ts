@@ -956,6 +956,11 @@ export const ko: Record<MessageKey, string> = {
   'toast.asepriteTooManyFrames':
     '파일에 {count}개 프레임이 포함되어 있습니다. Baipix는 최대 {max}개 프레임까지 지원합니다. Aseprite에서 일부 프레임을 삭제하세요.',
   'toast.asepriteCelTooLarge': 'Aseprite 셀이 최대 가져오기 영역인 {max}픽셀을 초과합니다.',
+  'toast.unreadablePiskel': '이 Piskel 파일을 읽을 수 없습니다.',
+  'toast.piskelCanvasTooLarge':
+    '캔버스 크기 {width} × {height}이(가) Baipix의 최대 크기({max} × {max})를 초과합니다. Piskel에서 크기를 조정하세요.',
+  'toast.piskelTooManyFrames':
+    '파일에 {count}개의 프레임이 있습니다. Baipix는 최대 {max}개까지 지원합니다. Piskel에서 일부 프레임을 제거하세요.',
   'toast.notBaipix': '올바른 .baipix 파일이 아닙니다.',
   'toast.shareCopied': '공유 링크를 클립보드에 복사했습니다.',
   'toast.shareTooLarge': '이 그림은 링크로 공유하기에는 너무 큽니다. 대신 .baipix 파일로 다운로드하세요.',
@@ -1030,7 +1035,7 @@ export const ko: Record<MessageKey, string> = {
   'home.animated': '애니메이션',
   'home.title': 'Baipix에 오신 것을 환영합니다',
   'home.tagline': '첫 번째 픽셀을 찍어보세요.',
-  'home.formats': '.baipix, .ase, .aseprite, PNG, JPG, GIF, WebP 파일을 열 수 있습니다',
+  'home.formats': '.baipix, .ase, .aseprite, .piskel, PNG, JPG, GIF, WebP 파일을 열 수 있습니다',
   'home.import': '가져오기',
   'home.downloadAll': '모두 다운로드',
   'home.downloadAllTip': '모든 그림을 .baipix 파일로 하나의 .zip에 압축하여 다운로드',

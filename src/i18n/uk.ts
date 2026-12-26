@@ -878,6 +878,11 @@ export const uk: Record<MessageKey, string> = {
   'toast.asepriteTooManyFrames':
     'Файл містить {count} кадрів. Baipix підтримує не більше {max} кадрів. Видаліть зайві кадри в Aseprite.',
   'toast.asepriteCelTooLarge': 'Cel Aseprite перевищує максимальну площу імпорту — {max} пікселів.',
+  'toast.unreadablePiskel': 'Не вдалося прочитати цей файл Piskel.',
+  'toast.piskelCanvasTooLarge':
+    'Розмір полотна {width} × {height} перевищує максимум Baipix ({max} × {max}). Змініть розмір полотна в Piskel.',
+  'toast.piskelTooManyFrames':
+    'Файл містить {count} кадрів. Baipix підтримує до {max} кадрів. Видаліть кілька кадрів у Piskel.',
   'toast.notBaipix': 'Це не коректний файл .baipix.',
   'toast.shareCopied': 'Посилання скопійовано в буфер обміну.',
   'toast.shareTooLarge': 'Малюнок завеликий для посилання. Завантажте його як файл .baipix.',
@@ -953,7 +958,7 @@ export const uk: Record<MessageKey, string> = {
   'home.animated': 'Анімація',
   'home.title': 'Вітаємо в Baipix',
   'home.tagline': 'Створіть свій перший піксель.',
-  'home.formats': 'Відкриває файли .baipix, .ase, .aseprite, PNG, JPG, GIF і WebP',
+  'home.formats': 'Відкриває файли .baipix, .ase, .aseprite, .piskel, PNG, JPG, GIF і WebP',
   'home.import': 'Імпортувати',
   'home.downloadAll': 'Завантажити все',
   'home.downloadAllTip': 'Кожен малюнок як файл .baipix, в одному .zip',

@@ -870,6 +870,11 @@ export const en = {
   'toast.asepriteTooManyFrames':
     'The file contains {count} frames. Baipix supports up to {max} frames. Remove some frames in Aseprite.',
   'toast.asepriteCelTooLarge': 'Aseprite cel exceeds the maximum import area of {max} pixels.',
+  'toast.unreadablePiskel': 'Unable to read this Piskel file.',
+  'toast.piskelCanvasTooLarge':
+    'Canvas size {width} × {height} exceeds Baipix’s maximum of {max} × {max}. Resize the canvas in Piskel.',
+  'toast.piskelTooManyFrames':
+    'The file contains {count} frames. Baipix supports up to {max} frames. Remove some frames in Piskel.',
   'toast.notBaipix': 'This is not a valid .baipix file.',
   'toast.shareCopied': 'Share link copied to clipboard.',
   'toast.shareTooLarge': 'This drawing is too large for a link. Download it as a .baipix file instead.',
@@ -943,7 +948,7 @@ export const en = {
   'home.animated': 'Animation',
   'home.title': 'Welcome to Baipix',
   'home.tagline': 'Drop your first pixel.',
-  'home.formats': 'Opens .baipix, .ase, .aseprite, PNG, JPG, GIF and WebP files',
+  'home.formats': 'Opens .baipix, .ase, .aseprite, .piskel, PNG, JPG, GIF and WebP files',
   'home.import': 'Import',
   'home.downloadAll': 'Download all',
   'home.downloadAllTip': 'Every drawing as a .baipix file, in one .zip',

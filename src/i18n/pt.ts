@@ -879,6 +879,11 @@ export const pt: Record<MessageKey, string> = {
   'toast.asepriteTooManyFrames':
     'O arquivo contém {count} quadros. O Baipix suporta até {max} quadros. Remova alguns quadros no Aseprite.',
   'toast.asepriteCelTooLarge': 'Um cel do Aseprite excede a área máxima de importação de {max} pixels.',
+  'toast.unreadablePiskel': 'Não foi possível ler este arquivo do Piskel.',
+  'toast.piskelCanvasTooLarge':
+    'O tamanho da tela {width} × {height} excede o máximo do Baipix ({max} × {max}). Redimensione a tela no Piskel.',
+  'toast.piskelTooManyFrames':
+    'O arquivo contém {count} quadros. O Baipix suporta até {max} quadros. Remova alguns quadros no Piskel.',
   'toast.notBaipix': 'Este não é um arquivo .baipix válido.',
   'toast.shareCopied': 'Link de compartilhamento copiado para a área de transferência.',
   'toast.shareTooLarge': 'Este desenho é grande demais para um link. Baixe-o como arquivo .baipix.',
@@ -953,7 +958,7 @@ export const pt: Record<MessageKey, string> = {
   'home.animated': 'Animação',
   'home.title': 'Bem-vindo ao Baipix',
   'home.tagline': 'Solte seu primeiro pixel.',
-  'home.formats': 'Abre arquivos .baipix, .ase, .aseprite, PNG, JPG, GIF e WebP',
+  'home.formats': 'Abre arquivos .baipix, .ase, .aseprite, .piskel, PNG, JPG, GIF e WebP',
   'home.import': 'Importar',
   'home.downloadAll': 'Baixar tudo',
   'home.downloadAllTip': 'Todos os desenhos como arquivos .baipix, em um único .zip',
