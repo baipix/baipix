@@ -548,12 +548,7 @@ describe('boards', () => {
       return { e, icons, small, third };
     }
 
-    function marquee(
-      e: Editor,
-      from: { x: number; y: number },
-      to: { x: number; y: number },
-      add = false,
-    ) {
+    function marquee(e: Editor, from: { x: number; y: number }, to: { x: number; y: number }, add = false) {
       e.beginStroke(from, false, { shift: add, add });
       e.moveStroke(to, { shift: add, add });
       e.endStroke();
@@ -628,19 +623,34 @@ describe('boards', () => {
       expect(e.getState().selectedBoards).toEqual([icons.id, small.id]);
 
       e.align('top');
-      expect(e.getState().boards.slice(0, 2).map((b) => b.y)).toEqual([0, 0]);
+      expect(
+        e
+          .getState()
+          .boards.slice(0, 2)
+          .map((b) => b.y),
+      ).toEqual([0, 0]);
 
       e.beginBoardMove();
       e.moveBoard(icons.id, 5, 5);
       e.moveBoard(small.id, 29, 5);
       e.endBoardMove();
-      expect(e.getState().boards.slice(0, 2).map((b) => [b.x, b.y])).toEqual([
+      expect(
+        e
+          .getState()
+          .boards.slice(0, 2)
+          .map((b) => [b.x, b.y]),
+      ).toEqual([
         [5, 5],
         [29, 5],
       ]);
 
       e.undo();
-      expect(e.getState().boards.slice(0, 2).map((b) => [b.x, b.y])).toEqual([
+      expect(
+        e
+          .getState()
+          .boards.slice(0, 2)
+          .map((b) => [b.x, b.y]),
+      ).toEqual([
         [0, 0],
         [24, 0],
       ]);
