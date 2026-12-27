@@ -4,6 +4,10 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Select several boards with a marquee: dragging with the Move tool from outside every board selects the boards it touches (and any free layers touched when the free zone is active), and Shift adds to the boards already selected. Dragging one of the selected boards moves them all together. ([#1002](https://github.com/baipix/baipix/issues/1002))
+
 ## [0.9.0] - 2026-12-23
 
 Baipix gets ready for tablets and pens: stylus mode, pressure, a top bar and tools sized for a finger, and a phone layout of its own. It also gets a Stamp tool with Nature stamps, Mix, outline as you paint, skew, polygons, grayscale, a tile count, guide layers, Lottie export, drawings shared as a link, scripting, and speaks Simplified Chinese, German and Persian.
