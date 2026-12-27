@@ -39,7 +39,8 @@ export function Timeline() {
   const t = useT();
   const editor = useEditor();
   const doc = useEditorState((s) => s.doc);
-  const revision = useEditorState((s) => s.revision);
+  useEditorState((s) => s.revision);
+  const pixelRevision = useEditorState((s) => s.pixelRevision);
   const playing = playbackStore.use((s) => s.playing);
   const onion = uiStore.use((s) => s.onion);
   const ref = useRef<HTMLDivElement>(null);
@@ -98,9 +99,9 @@ export function Timeline() {
       doc.layers.map((layer) =>
         Array.from({ length: count }, (_, f) => celOf(doc, layer, f).pixels.some((c) => alpha(c) > 0)),
       ),
-    // The document changes in place: its revision says when.
+    // The document changes in place: its pixelRevision says when pixels change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [doc, count, revision],
+    [doc, count, pixelRevision],
   );
 
   // The toolbar and the tool options move up to stay above it.
@@ -197,9 +198,9 @@ export function Timeline() {
   // The thumbnails: each frame as it looks, all its layers.
   const pictures = useMemo(
     () => (touch ? Array.from({ length: count }, (_, f) => flattenFrame(doc, f)) : []),
-    // The document changes in place: its revision says when.
+    // The document changes in place: its pixelRevision says when pixels change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [touch, doc, count, revision],
+    [touch, doc, count, pixelRevision],
   );
   const strip = useRef<HTMLDivElement>(null);
   // The shown frame stays in view as it changes, playing included.
@@ -265,7 +266,7 @@ export function Timeline() {
                 pixels={() => pixels}
                 width={doc.width}
                 height={doc.height}
-                version={revision}
+                version={pixelRevision}
                 size={36}
               />
               <span className="timeline-thumb-number">{f + 1}</span>

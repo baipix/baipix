@@ -7,6 +7,15 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 ### Added
 
 - Lock a board from its row in Layers or its menu to keep its position, size and artwork safe from edits. A lock appears beside its name on the canvas, clicks pass through it, and the lock stays when the file is saved and reopened. ([#1004](https://github.com/baipix/baipix/pull/1004))
+- Rotate the reference image with the mouse: with the Move tool and the reference selected, drag just outside a corner of its frame to turn it around its center. Shift snaps to 15°. ([#1022](https://github.com/baipix/baipix/pull/1022))
+
+### Fixed
+
+- Picking tools and opening the New dialog no longer trigger unnecessary work across the editor on large drawings. ([#1027](https://github.com/baipix/baipix/pull/1027))
+
+### Thanks
+
+- [@mykola-lp](https://github.com/mykola-lp) for rotating the reference image with the mouse, for picking a tool faster, and for a clearer way of opening a file from a link. ([#1022](https://github.com/baipix/baipix/pull/1022), [#1027](https://github.com/baipix/baipix/pull/1027), [#1025](https://github.com/baipix/baipix/pull/1025))
 
 ## [0.9.0] - 2026-12-23
 
