@@ -4772,32 +4772,45 @@ export class Editor {
     pressure?: { value: number; active: boolean },
   ): boolean {
     this.cancelStroke();
+
     if (this.adjusting || isEmptyBoard(this.doc)) {
       this.boardSelection = [];
       return false;
     }
 
     const id = toolOverride ?? this.tool;
+
     // Outside the boards, layers are only moved: the tools draw on a board.
     if (isFreeZone(this.doc) && id !== 'move') {
       this.boardSelection = [];
       return false;
     }
 
-    if (id === 'move' && !this.active.selection && !mods.keepLayer && this.isOutsideBoards(p)) {
-      const hitFree = isFreeZone(this.doc) && this.pickLayerAt(p, mods.add);
-      if (!hitFree) {
-        const keptBoards = mods.add ? [...this.state.selectedBoards] : [];
-        if (!mods.add) {
-          this.boardSelection = [];
-          this.deselectLayers();
-        }
-        const keptLayers = mods.add && isFreeZone(this.doc) ? [...this.state.selectedLayers] : [];
-        this.marquee = { start: p, end: p, kept: keptLayers, boards: keptBoards };
-        this.select();
-        return true;
+    const canStartMarquee =
+      id === 'move' && !this.active.selection && !mods.keepLayer && this.isOutsideBoards(p);
+
+    // In the free zone, a click on a layer picks it instead of starting a marquee
+    const hitFree = canStartMarquee && isFreeZone(this.doc) && this.pickLayerAt(p, mods.add);
+
+    if (hitFree) this.active.unframed = false;
+
+    if (canStartMarquee && !hitFree) {
+      const keptBoards = mods.add ? [...this.state.selectedBoards] : [];
+
+      // Without Shift, start a new selection
+      if (!mods.add) {
+        this.boardSelection = [];
+        this.deselectLayers();
       }
-      this.active.unframed = false;
+
+      // Shift keeps the selected layers, but only in the free zone
+      const shouldKeepLayers = mods.add && isFreeZone(this.doc);
+      const keptLayers = shouldKeepLayers ? [...this.state.selectedLayers] : [];
+
+      this.marquee = { start: p, end: p, kept: keptLayers, boards: keptBoards };
+      this.select();
+
+      return true;
     }
 
     // Working on the pixels lets go of the boards selected as boards.
