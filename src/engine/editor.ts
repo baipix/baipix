@@ -602,9 +602,10 @@ export class Editor {
   private unpick: { ids: string[]; start: Point; moved: boolean } | null = null;
   /**
    * The Move tool dragged from beside every layer: a rectangle that selects the layers it touches,
-   * like in a design tool. `kept`: the layers selected before, with Shift.
+   * like in a design tool. `kept`: the layers selected before, with Shift. When the drag starts
+   * outside every board, `boards` holds the boards selected before, with Shift.
    */
-  private marquee: { start: Point; end: Point; kept: string[] } | null = null;
+  private marquee: { start: Point; end: Point; kept: string[]; boards?: string[] } | null = null;
   /**
    * Layers moved across boards, by the id their two steps share: where from and to, whether the
    * free layers they went to were made for them (`created`), and where a board taken away by an
@@ -4572,25 +4573,77 @@ export class Editor {
     return { x, y, w: Math.abs(m.end.x - m.start.x) + 1, h: Math.abs(m.end.y - m.start.y) + 1 };
   }
 
+  /** Whether two axis-aligned rectangles overlap by at least one pixel. */
+  private rectsOverlap(a: Rect, b: Rect): boolean {
+    return a.x < b.x + b.w && a.y < b.y + b.h && a.x + a.w > b.x && a.y + a.h > b.y;
+  }
+
+  /** Whether pixel `p` of the active document lies outside every board of the file. */
+  private isOutsideBoards(p: Point): boolean {
+    const boards = this.boardsOf(fileIdOf(this.doc)).filter((s) => isBoard(s.doc));
+    if (!boards.length) return false;
+
+    const fx = p.x + (this.doc.board?.x ?? 0);
+    const fy = p.y + (this.doc.board?.y ?? 0);
+    return !boards.some(({ doc }) => {
+      const bx = doc.board?.x ?? 0;
+      const by = doc.board?.y ?? 0;
+      return fx >= bx && fx < bx + doc.width && fy >= by && fy < by + doc.height;
+    });
+  }
+
   /**
-   * Selects the layers the marquee touches, with the ones kept: a layer in a group takes its whole
-   * group, as a click would.
+   * Updates the selected boards from a marquee started outside every board. Kept boards stay
+   * selected (Shift adds rather than toggles).
    */
-  private applyMarquee(): void {
-    const m = this.marquee!;
-    const r = this.marqueeRect()!;
+  private applyBoardMarquee(r: Rect, keptBoards: string[]): boolean {
+    const ox = this.doc.board?.x ?? 0;
+    const oy = this.doc.board?.y ?? 0;
+    const fileRect: Rect = { x: r.x + ox, y: r.y + oy, w: r.w, h: r.h };
+    const touched = this.boardsOf(fileIdOf(this.doc))
+      .filter((s) => {
+        if (!isBoard(s.doc)) return false;
+
+        const boardRect: Rect = {
+          x: s.doc.board?.x ?? 0,
+          y: s.doc.board?.y ?? 0,
+          w: s.doc.width,
+          h: s.doc.height,
+        };
+        return this.rectsOverlap(boardRect, fileRect);
+      })
+      .map((s) => s.doc.id);
+
+    const next = [...keptBoards, ...touched.filter((id) => !keptBoards.includes(id))];
+    if (next.join() === this.boardSelection.join()) return false;
+
+    this.boardSelection = next;
+    return true;
+  }
+
+  /**
+   * Updates the active document's selected layers from the marquee rectangle. A layer in a group
+   * takes its whole group, as a click would.
+   */
+  private applyLayerMarquee(r: Rect, kept: string[]): boolean {
     const { width, height, layers } = this.doc;
-    const taken = new Set(m.kept);
+    const taken = new Set(kept);
     layers.forEach((l, k) => {
       if (!isShown(this.doc, l) || isLocked(this.doc, l)) return;
+
       const b = pixelBounds(l.pixels, width, height);
-      if (!b || b.x >= r.x + r.w || b.y >= r.y + r.h || b.x + b.w <= r.x || b.y + b.h <= r.y) return;
+      if (!b || !this.rectsOverlap(b, r)) return;
+
       const { group } = this.moveTarget(k);
-      for (const id of group ? groupLayers(this.doc, group).map((g) => g.id) : [l.id]) taken.add(id);
+      for (const id of group ? groupLayers(this.doc, group).map((g) => g.id) : [l.id]) {
+        taken.add(id);
+      }
     });
+
     const s = this.active;
     const picked = layers.filter((l) => taken.has(l.id)).map((l) => l.id);
-    if (picked.join() === this.state.selectedLayers.join() && s.unframed === !picked.length) return;
+    if (picked.join() === this.state.selectedLayers.join() && s.unframed === !picked.length) return false;
+
     delete s.pickedGroup;
     s.referencePicked = false;
     if (picked.length) {
@@ -4602,7 +4655,24 @@ export class Editor {
       s.picked = [activeLayer(this.doc).id];
       s.unframed = true;
     }
-    this.select();
+    return true;
+  }
+
+  /**
+   * Selects the boards and/or layers the marquee touches, with the ones kept before a Shift-drag.
+   */
+  private applyMarquee(): void {
+    const m = this.marquee!;
+    const r = this.marqueeRect()!;
+
+    if (m.boards !== undefined) {
+      const boardsChanged = this.applyBoardMarquee(r, m.boards);
+      const layersChanged = isFreeZone(this.doc) ? this.applyLayerMarquee(r, m.kept) : false;
+      if (boardsChanged || layersChanged) this.select();
+      return;
+    }
+
+    if (this.applyLayerMarquee(r, m.kept)) this.select();
   }
 
   /**
@@ -4678,19 +4748,43 @@ export class Editor {
     pressure?: { value: number; active: boolean },
   ): boolean {
     this.cancelStroke();
+    if (this.adjusting || isEmptyBoard(this.doc)) {
+      this.boardSelection = [];
+      return false;
+    }
+
+    const id = toolOverride ?? this.tool;
+    // Outside the boards, layers are only moved: the tools draw on a board.
+    if (isFreeZone(this.doc) && id !== 'move') {
+      this.boardSelection = [];
+      return false;
+    }
+
+    if (id === 'move' && !this.active.selection && !mods.keepLayer && this.isOutsideBoards(p)) {
+      const hitFree = isFreeZone(this.doc) && this.pickLayerAt(p, mods.add);
+      if (!hitFree) {
+        const keptBoards = mods.add ? [...this.state.selectedBoards] : [];
+        if (!mods.add) {
+          this.boardSelection = [];
+          this.deselectLayers();
+        }
+        const keptLayers = mods.add && isFreeZone(this.doc) ? [...this.state.selectedLayers] : [];
+        this.marquee = { start: p, end: p, kept: keptLayers, boards: keptBoards };
+        this.select();
+        return true;
+      }
+      this.active.unframed = false;
+    }
+
     // Working on the pixels lets go of the boards selected as boards.
     this.boardSelection = [];
-    if (this.adjusting || isEmptyBoard(this.doc)) return false;
-    // Outside the boards, layers are only moved: the tools draw on a board.
-    if (isFreeZone(this.doc) && (toolOverride ?? this.tool) !== 'move') return false;
-    const id = toolOverride ?? this.tool;
     const tool = TOOLS[id];
     // Drawing, or moving pixels, goes back to the active layer.
     if (tool.editsPixels && this.active.referencePicked) {
       this.active.referencePicked = false;
       this.select();
     }
-    if (id === 'move' && !this.active.selection) {
+    if (id === 'move' && !this.active.selection && !this.marquee) {
       // Beside every layer (and outside the active one's frame), a click lets go of the layers
       // selected, like a click on the empty canvas in a design tool: the active one stays, unframed.
       if (!mods.keepLayer && !this.pickLayerAt(p, mods.add)) {
