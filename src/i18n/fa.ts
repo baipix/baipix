@@ -927,6 +927,7 @@ export const fa: Record<MessageKey, string> = {
   'toast.cut': 'بریده شد.',
   'toast.layerHidden': 'این لایه پنهان است. برای رسم رویش، نمایشش دهید.',
   'toast.layerLocked': 'این لایه قفل شده است. برای رسم روی آن، قفلش را باز کنید.',
+  'toast.boardLocked': 'این بوم قفل شده است. برای ویرایش آن، قفلش را باز کنید.',
   'toast.colorInPalette': 'این رنگ از قبل در پالت است.',
   'toast.colorNotInPalette': 'رنگ اصلی در پالت نیست.',
   'toast.emptyDrawing': 'نقاشی خالی است: رنگی برای استخراج نیست.',

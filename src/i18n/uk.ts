@@ -935,6 +935,7 @@ export const uk: Record<MessageKey, string> = {
   'toast.cut': 'Вирізано.',
   'toast.layerHidden': 'Цей шар приховано. Покажіть його, щоб малювати на ньому.',
   'toast.layerLocked': 'Цей шар заблоковано. Розблокуйте його, щоб малювати на ньому.',
+  'toast.boardLocked': 'Цей артборд заблоковано. Розблокуйте його, щоб редагувати.',
   'toast.colorInPalette': 'Цей колір уже є в палітрі.',
   'toast.colorNotInPalette': 'Основного кольору немає в палітрі.',
   'toast.emptyDrawing': 'Малюнок порожній: немає кольорів для вилучення.',
