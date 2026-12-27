@@ -4610,27 +4610,38 @@ export class Editor {
    * selected (Shift adds rather than toggles).
    */
   private applyBoardMarquee(r: Rect, keptBoards: string[]): boolean {
-    const ox = this.doc.board?.x ?? 0;
-    const oy = this.doc.board?.y ?? 0;
-    const fileRect: Rect = { x: r.x + ox, y: r.y + oy, w: r.w, h: r.h };
-    const touched = this.boardsOf(fileIdOf(this.doc))
-      .filter((s) => {
-        if (!isBoard(s.doc)) return false;
+    // Marquee in file coordinates
+    const offsetX = this.doc.board?.x ?? 0;
+    const offsetY = this.doc.board?.y ?? 0;
+    const marquee: Rect = { x: r.x + offsetX, y: r.y + offsetY, w: r.w, h: r.h };
 
-        const boardRect: Rect = {
-          x: s.doc.board?.x ?? 0,
-          y: s.doc.board?.y ?? 0,
-          w: s.doc.width,
-          h: s.doc.height,
-        };
-        return this.rectsOverlap(boardRect, fileRect);
-      })
-      .map((s) => s.doc.id);
+    const fileId = fileIdOf(this.doc);
+    const fileDocs = this.boardsOf(fileId);
 
-    const next = [...keptBoards, ...touched.filter((id) => !keptBoards.includes(id))];
-    if (next.join() === this.boardSelection.join()) return false;
+    // Kept boards go first, then newly touched ones
+    const selection = [...keptBoards];
 
-    this.boardSelection = next;
+    for (const { doc } of fileDocs) {
+      if (!isBoard(doc)) continue;
+
+      const boardRect: Rect = {
+        x: doc.board?.x ?? 0,
+        y: doc.board?.y ?? 0,
+        w: doc.width,
+        h: doc.height,
+      };
+
+      const isTouched = this.rectsOverlap(boardRect, marquee);
+      const isKept = keptBoards.includes(doc.id);
+
+      if (isTouched && !isKept) selection.push(doc.id);
+    }
+
+    const previousIds = this.boardSelection.join();
+    const nextIds = selection.join();
+    if (nextIds === previousIds) return false;
+
+    this.boardSelection = selection;
     return true;
   }
 
