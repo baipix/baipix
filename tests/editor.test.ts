@@ -55,6 +55,15 @@ const expectDitherTile = (e: Editor, rows: readonly string[], x0 = 0, y0 = 0) =>
 };
 
 describe('Editor', () => {
+  it('does not bump pixelRevision when selecting a tool', () => {
+    const e = new Editor();
+    const revision = e.getState().pixelRevision;
+
+    e.setTool('eraser');
+
+    expect(e.getState().pixelRevision).toBe(revision);
+  });
+
   it('draws with the pencil and undoes/redoes', () => {
     const e = new Editor();
     e.setColor('primary', RED);

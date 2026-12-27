@@ -243,7 +243,11 @@ export function App({ editor, storage }: { editor: Editor; storage: StorageAdapt
   const { ready, pwaReady } = useRestore(editor, storage);
   const isPhone = useMediaQuery(PHONE_QUERY);
   const isTablet = useMediaQuery(TABLET_QUERY);
-  const { uiHidden, sheet, panelWidths, home, timeline } = uiStore.use((s) => s);
+  const uiHidden = uiStore.use((s) => s.uiHidden);
+  const sheet = uiStore.use((s) => s.sheet);
+  const panelWidths = uiStore.use((s) => s.panelWidths);
+  const home = uiStore.use((s) => s.home);
+  const timeline = uiStore.use((s) => s.timeline);
   // A file with no board: no size, coordinates or preview to show.
   const noBoard = useSyncExternalStore(editor.subscribe, () => !isBoard(editor.getState().doc));
   useKeyboardShortcuts(editor, actions);

@@ -281,6 +281,8 @@ export interface EditorState {
    * outside the canvas, like the layers' thumbnails, only needs to look again then.
    */
   contentRevision: number;
+  /** Bumped whenever pixels change (including unsaved previews), not by selecting or picking a tool. */
+  pixelRevision: number;
 }
 
 /** Names the engine needs, injected by the UI so they can be translated. */
@@ -801,6 +803,7 @@ export class Editor {
       canRedo: s.history.canRedo || this.fileRedos.length > 0,
       revision: this.revision,
       contentRevision: this.contentRevision,
+      pixelRevision: this.pixelRevision,
     };
   }
 
