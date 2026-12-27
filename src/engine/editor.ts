@@ -4580,16 +4580,29 @@ export class Editor {
 
   /** Whether pixel `p` of the active document lies outside every board of the file. */
   private isOutsideBoards(p: Point): boolean {
-    const boards = this.boardsOf(fileIdOf(this.doc)).filter((s) => isBoard(s.doc));
+    const fileId = fileIdOf(this.doc);
+    const fileDocs = this.boardsOf(fileId);
+
+    const boards = fileDocs.filter(({ doc }) => isBoard(doc));
     if (!boards.length) return false;
 
-    const fx = p.x + (this.doc.board?.x ?? 0);
-    const fy = p.y + (this.doc.board?.y ?? 0);
-    return !boards.some(({ doc }) => {
-      const bx = doc.board?.x ?? 0;
-      const by = doc.board?.y ?? 0;
-      return fx >= bx && fx < bx + doc.width && fy >= by && fy < by + doc.height;
-    });
+    // Pixel position in file coordinates
+    const fileX = p.x + (this.doc.board?.x ?? 0);
+    const fileY = p.y + (this.doc.board?.y ?? 0);
+
+    for (const { doc } of boards) {
+      const left = doc.board?.x ?? 0;
+      const top = doc.board?.y ?? 0;
+      const right = left + doc.width;
+      const bottom = top + doc.height;
+
+      const isInsideX = fileX >= left && fileX < right;
+      const isInsideY = fileY >= top && fileY < bottom;
+
+      if (isInsideX && isInsideY) return false;
+    }
+
+    return true;
   }
 
   /**
