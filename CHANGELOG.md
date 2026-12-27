@@ -6,7 +6,11 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
-- Rotate the reference image with the mouse: with the Move tool and the reference selected, drag just outside a corner of its frame to turn it around its center. Shift snaps to 15°.
+- Rotate the reference image with the mouse: with the Move tool and the reference selected, drag just outside a corner of its frame to turn it around its center. Shift snaps to 15°. ([#1022](https://github.com/baipix/baipix/pull/1022))
+
+### Fixed
+
+- Picking tools and opening the New dialog no longer trigger unnecessary work across the editor on large drawings. ([#1027](https://github.com/baipix/baipix/pull/1027))
 
 ## [0.9.0] - 2026-12-23
 
