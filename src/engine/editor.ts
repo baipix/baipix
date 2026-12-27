@@ -4824,7 +4824,8 @@ export class Editor {
     if (id === 'move' && !this.active.selection && !this.marquee) {
       // Beside every layer (and outside the active one's frame), a click lets go of the layers
       // selected, like a click on the empty canvas in a design tool: the active one stays, unframed.
-      if (!mods.keepLayer && !this.pickLayerAt(p, mods.add)) {
+      // Reuse hitFree so pickLayerAt isn't called twice (a second call would mark a Shift-added layer to unpick).
+      if (!mods.keepLayer && !hitFree && !this.pickLayerAt(p, mods.add)) {
         if (!mods.add) this.deselectLayers();
         this.marquee = { start: p, end: p, kept: mods.add ? [...this.state.selectedLayers] : [] };
         return true;
