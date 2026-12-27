@@ -85,7 +85,8 @@ export async function openFromUrl(editor: Editor): Promise<boolean> {
     const docs = fileFromJson(text);
     editor.addDocuments(docs);
 
-    const fileName = docs[0].board?.fileName ?? docs[0].name;
+    const { board, name } = docs[0];
+    const fileName = board?.fileName ?? name;
     toast(t('toast.opened', { name: fileName }));
 
     return true;
