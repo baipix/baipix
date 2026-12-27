@@ -601,14 +601,22 @@ describe('boards', () => {
 
     it('keeps selecting the active board layers when started inside a board', () => {
       const { e, icons, small } = threeBoards();
+      const firstLayer = e.getState().doc.layers[0];
+      e.addLayer();
+      const secondLayer = e.getState().doc.layers[1];
+      secondLayer.pixels[6 * 16 + 6] = RED;
+      e.setActiveLayer(0);
+
       e.selectBoards([icons.id, small.id]);
       e.switchBoard(icons.id);
 
-      // Inside Icons (16×16), away from the pixel at (0, 0).
-      marquee(e, { x: 10, y: 10 }, { x: 0, y: 0 });
+      // Inside Icons (16×16): covers secondLayer at (6, 6), misses firstLayer at (0, 0).
+      marquee(e, { x: 10, y: 10 }, { x: 4, y: 4 });
 
       expect(e.getState().selectedBoards).toEqual([]);
-      expect(e.getState().selectedLayers).toEqual([e.getState().doc.layers[0].id]);
+      expect(e.getState().selectedLayers).toEqual([secondLayer.id]);
+      expect(e.getState().selectedLayers).not.toContain(firstLayer.id);
+      expect(e.getState().layerFramed).toBe(true);
     });
 
     it('selects both boards and free layers when dragging outside boards from the free zone', () => {
