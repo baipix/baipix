@@ -62,7 +62,10 @@ export async function openFromUrl(editor: Editor): Promise<boolean> {
     return false;
   }
 
-  if (url.origin !== location.origin || !url.pathname.endsWith(FILE_EXTENSION)) return false;
+  const isSameOrigin = url.origin === location.origin;
+  const isBaipixFile = url.pathname.endsWith(FILE_EXTENSION);
+
+  if (!isSameOrigin || !isBaipixFile) return false;
 
   // Download
   let text: string;
