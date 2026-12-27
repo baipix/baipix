@@ -168,4 +168,32 @@ describe('layers outside the boards', () => {
     e.deleteLayers();
     expect(e.getState().doc.board?.empty).toBe(true);
   });
+
+  it('adds an unselected free layer on Shift-click without unpicking it on release', () => {
+    const e = board();
+    const icons = e.getState().doc.id;
+    // Move the first 2×2 square out to (24, 4).
+    drag(e, { x: 14, y: 4 }, 10, 0);
+    const firstId = e.getState().doc.layers[0].id;
+    expect(e.moveLayerOut(firstId)).toBe(true);
+
+    // Put a second layer on Icons, move it out to (24, 8), and keep it in the free zone.
+    e.switchBoard(icons);
+    e.addLayer();
+    const secondLayer = e.getState().doc.layers[1];
+    secondLayer.pixels[8 * 16 + 14] = RED;
+    drag(e, { x: 14, y: 8 }, 10, 0);
+    const secondId = secondLayer.id;
+    expect(e.moveLayerOut(secondId)).toBe(true);
+
+    // Free zone fits both layers: (24, 4) to (26, 9), so first is at (0, 0) and second is at (0, 4).
+    e.setTool('move');
+    e.beginStroke({ x: 0, y: 0 }, false, { shift: false });
+    e.endStroke();
+    expect(e.getState().selectedLayers).toEqual([firstId]);
+
+    e.beginStroke({ x: 0, y: 4 }, false, { shift: true, add: true });
+    e.endStroke();
+    expect(e.getState().selectedLayers).toEqual([firstId, secondId]);
+  });
 });
