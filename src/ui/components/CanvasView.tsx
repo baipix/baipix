@@ -150,12 +150,17 @@ export function CanvasView() {
     /** Prepares a board drag, bringing along every selected board when dragging one of them. */
     const startBoardDrag = (target: { id: string; x: number; y: number }, start: Point, copy: boolean) => {
       const { boards, selectedBoards } = editor.getState();
-      const group = !copy && selectedBoards.length > 1 && selectedBoards.includes(target.id);
-      const items = group
-        ? boards
-            .filter((b) => selectedBoards.includes(b.id))
-            .map((b) => ({ id: b.id, from: { x: b.x, y: b.y } }))
-        : [{ id: target.id, from: { x: target.x, y: target.y } }];
+
+      // A copy drag always takes only the target board
+      const hasMultipleSelected = selectedBoards.length > 1;
+      const isTargetSelected = selectedBoards.includes(target.id);
+      const isGroupDrag = !copy && hasMultipleSelected && isTargetSelected;
+
+      const draggedBoards = isGroupDrag ? boards.filter(({ id }) => selectedBoards.includes(id)) : [target];
+
+      // Remember where each board was before the drag
+      const items = draggedBoards.map(({ id, x, y }) => ({ id, from: { x, y } }));
+
       boardDrag = { id: target.id, items, start, moved: false, copy };
     };
     /** A board being drawn with the board tool, corner to corner in file pixels. */
