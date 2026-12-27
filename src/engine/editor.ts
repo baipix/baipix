@@ -5011,8 +5011,13 @@ export class Editor {
     this.unpick = null;
     if (unpick && !unpick.moved) this.togglePicked(unpick.ids, true, activeLayer(this.doc));
     if (this.marquee) {
+      const wasBoardMarquee = this.marquee.boards !== undefined;
       this.marquee = null;
-      this.select();
+      // Sync the active board on release (not mid-drag) to match selectBoards without jumping coordinates.
+      const keepFree = isFreeZone(this.doc) && !this.active.unframed;
+      const last = wasBoardMarquee && !keepFree ? this.boardSelection.at(-1) : undefined;
+      if (last && last !== this.doc.id) this.switchBoard(last);
+      else this.select();
       return;
     }
     if (this.groupMove) {
