@@ -560,7 +560,21 @@ describe('boards', () => {
       marquee(e, { x: -4, y: -4 }, { x: 26, y: 4 });
 
       expect(e.getState().selectedBoards).toEqual([icons.id, small.id]);
+      expect(e.getState().doc.id).toBe(small.id);
       expect(e.marqueeRect()).toBeNull();
+    });
+
+    it('switches the active board to the last marquee-selected board on release, not mid-drag', () => {
+      const { e, icons, small } = threeBoards();
+
+      e.beginStroke({ x: 22, y: -4 }, false, { shift: false, add: false });
+      e.moveStroke({ x: 26, y: 4 }, { shift: false, add: false });
+      expect(e.getState().selectedBoards).toEqual([small.id]);
+      expect(e.getState().doc.id).toBe(icons.id);
+
+      e.endStroke();
+      expect(e.getState().selectedBoards).toEqual([small.id]);
+      expect(e.getState().doc.id).toBe(small.id);
     });
 
     it('adds to already selected boards with Shift without toggling them off', () => {
