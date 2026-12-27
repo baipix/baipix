@@ -109,6 +109,7 @@ describe('IndexedDbStorage', () => {
       y: 1,
       w: 4,
       h: 2,
+      rotation: 30,
       opacity: 0.5,
       visible: false,
       locked: true,
