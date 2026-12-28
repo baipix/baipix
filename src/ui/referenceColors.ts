@@ -32,8 +32,21 @@ function read(src: string): { data: Uint8ClampedArray; width: number; height: nu
 export function referenceColorAt(doc: PixelDoc, x: number, y: number): Color {
   const r = doc.reference;
   if (!r) return 0;
-  const u = (x + 0.5 - r.x) / r.w;
-  const v = (y + 0.5 - r.y) / r.h;
+  let px = x + 0.5;
+  let py = y + 0.5;
+  if (r.rotation) {
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
+    const rad = (-r.rotation * Math.PI) / 180;
+    const c = Math.cos(rad);
+    const s = Math.sin(rad);
+    const dx = px - cx;
+    const dy = py - cy;
+    px = cx + dx * c - dy * s;
+    py = cy + dx * s + dy * c;
+  }
+  const u = (px - r.x) / r.w;
+  const v = (py - r.y) / r.h;
   if (u < 0 || v < 0 || u >= 1 || v >= 1) return 0;
   const p = read(r.src);
   if (!p) return 0;
