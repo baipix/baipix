@@ -81,6 +81,8 @@ export interface BrushPreview {
 export interface SceneReference {
   image: CanvasImageSource;
   rect: Rect;
+  /** Clockwise rotation around the center, in degrees. */
+  rotation?: number;
   opacity: number;
   /** Selected (like a layer): shown whole, with an outline and corner handles to resize it. */
   selected: boolean;
@@ -159,6 +161,7 @@ export interface SceneBoard {
   /** Its flattened image, background included. */
   image: CanvasImageSource;
   label: string;
+  locked: boolean;
 }
 
 /** Pixels shown across the loupe (odd, so the picked pixel is in the middle), and their size. */
@@ -184,6 +187,32 @@ const FONT = '"Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe 
 /** Frame name above the canvas, in CSS pixels. Shared with the inline rename field. */
 export const LABEL = { size: 11, gap: 6 };
 const labelFont = (dpr: number) => `500 ${Math.round(LABEL.size * dpr)}px ${FONT}`;
+
+/** A small padlock after a locked board's name. Coordinates are device pixels. */
+function drawBoardName(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  dpr: number,
+  locked: boolean,
+): void {
+  const iconWidth = locked ? 13 * dpr : 0;
+  const name = fitLabel(ctx, label, Math.max(0, maxWidth - iconWidth));
+  ctx.fillText(name, x, y);
+  if (!locked) return;
+  const left = x + ctx.measureText(name).width + 4 * dpr;
+  const top = y - 10 * dpr;
+  ctx.save();
+  ctx.lineWidth = Math.max(1, dpr);
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.beginPath();
+  ctx.arc(left + 4 * dpr, top + 3 * dpr, 2.5 * dpr, Math.PI, 0);
+  ctx.stroke();
+  ctx.fillRect(left, top + 3 * dpr, 8 * dpr, 7 * dpr);
+  ctx.restore();
+}
 
 /**
  * Strokes the current path dark on a white halo, so a brush outline shows on any color: black
@@ -236,25 +265,47 @@ function drawFrame(
   theme: Theme,
   label?: string,
   sides = false,
+  rotation = 0,
 ): void {
   const lw = Math.max(1, Math.round(dpr));
-  ctx.strokeStyle = theme.highlight;
-  ctx.lineWidth = lw;
-  ctx.strokeRect(rx - lw / 2, ry - lw / 2, rw + lw, rh + lw);
   const hs = Math.round(8 * dpr);
-  for (const [cx, cy] of handlePoints(rx, ry, rw, rh, hs, sides)) {
-    const hx = Math.round(cx - hs / 2);
-    const hy = Math.round(cy - hs / 2);
-    ctx.fillStyle = theme.handle;
-    ctx.fillRect(hx, hy, hs, hs);
-    ctx.strokeRect(hx + lw / 2, hy + lw / 2, hs - lw, hs - lw);
+  const rad = (rotation * Math.PI) / 180;
+  const cx = rx + rw / 2;
+  const cy = ry + rh / 2;
+  ctx.save();
+  if (rotation) {
+    ctx.translate(cx, cy);
+    ctx.rotate(rad);
+    ctx.strokeStyle = theme.highlight;
+    ctx.lineWidth = lw;
+    ctx.strokeRect(-rw / 2 - lw / 2, -rh / 2 - lw / 2, rw + lw, rh + lw);
+    for (const [px, py] of handlePoints(-rw / 2, -rh / 2, rw, rh, hs, sides)) {
+      const hx = Math.round(px - hs / 2);
+      const hy = Math.round(py - hs / 2);
+      ctx.fillStyle = theme.handle;
+      ctx.fillRect(hx, hy, hs, hs);
+      ctx.strokeRect(hx + lw / 2, hy + lw / 2, hs - lw, hs - lw);
+    }
+  } else {
+    ctx.strokeStyle = theme.highlight;
+    ctx.lineWidth = lw;
+    ctx.strokeRect(rx - lw / 2, ry - lw / 2, rw + lw, rh + lw);
+    for (const [px, py] of handlePoints(rx, ry, rw, rh, hs, sides)) {
+      const hx = Math.round(px - hs / 2);
+      const hy = Math.round(py - hs / 2);
+      ctx.fillStyle = theme.handle;
+      ctx.fillRect(hx, hy, hs, hs);
+      ctx.strokeRect(hx + lw / 2, hy + lw / 2, hs - lw, hs - lw);
+    }
   }
+  ctx.restore();
   if (!label) return;
   ctx.font = `600 ${Math.round(11 * dpr)}px ${FONT}`;
   const pw = Math.round(ctx.measureText(label).width + 10 * dpr);
   const ph = Math.round(18 * dpr);
-  const bx = Math.round(rx + rw / 2 - pw / 2);
-  const by = Math.round(ry + rh + 10 * dpr);
+  const bottom = rotation ? cy + (Math.abs(rw * Math.sin(rad)) + Math.abs(rh * Math.cos(rad))) / 2 : ry + rh;
+  const bx = Math.round(cx - pw / 2);
+  const by = Math.round(bottom + 10 * dpr);
   ctx.fillStyle = theme.highlightFill;
   ctx.fillRect(bx, by, pw, ph);
   ctx.fillStyle = theme.highlightInk;
@@ -273,11 +324,13 @@ export function labelRect(
   label: string,
   camera: Camera,
   maxWidth = Infinity,
+  locked = false,
 ): Rect {
   const { dpr, originX: X, originY: Y } = camera;
   ctx.save();
   ctx.font = labelFont(dpr);
-  const w = ctx.measureText(fitLabel(ctx, label, maxWidth)).width;
+  const iconWidth = locked ? 13 * dpr : 0;
+  const w = ctx.measureText(fitLabel(ctx, label, Math.max(0, maxWidth - iconWidth))).width + iconWidth;
   ctx.restore();
   const pad = Math.round(4 * dpr);
   const h = Math.round((LABEL.size + LABEL.gap) * dpr);
@@ -369,7 +422,7 @@ export function drawScene(
     ctx.font = labelFont(dpr);
     ctx.fillStyle = theme.muted;
     ctx.textBaseline = 'bottom';
-    ctx.fillText(fitLabel(ctx, b.label, b.width * s), bx, by - Math.round(LABEL.gap * dpr));
+    drawBoardName(ctx, b.label, bx, by - Math.round(LABEL.gap * dpr), b.width * s, dpr, b.locked);
   }
   // Boards selected as boards: a blue frame like a layer's, handles on a single one.
   const picked = scene.selectedBoards ?? [];
@@ -380,7 +433,7 @@ export function drawScene(
     ctx.strokeStyle = theme.highlight;
     ctx.lineWidth = lw * 2;
     ctx.strokeRect(bx - lw, by - lw, bw + lw * 2, bh + lw * 2);
-    if (picked.length !== 1) continue;
+    if (picked.length !== 1 || doc.board?.locked) continue;
     const k = Math.round(7 * dpr);
     ctx.fillStyle = theme.handle;
     ctx.strokeStyle = theme.highlight;
@@ -465,7 +518,15 @@ export function drawScene(
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = ref.opacity;
-    ctx.drawImage(ref.image, X + r.x * s, Y + r.y * s, r.w * s, r.h * s);
+    if (ref.rotation) {
+      const rw = r.w * s;
+      const rh = r.h * s;
+      ctx.translate(X + (r.x + r.w / 2) * s, Y + (r.y + r.h / 2) * s);
+      ctx.rotate((ref.rotation * Math.PI) / 180);
+      ctx.drawImage(ref.image, -rw / 2, -rh / 2, rw, rh);
+    } else {
+      ctx.drawImage(ref.image, X + r.x * s, Y + r.y * s, r.w * s, r.h * s);
+    }
     ctx.restore();
   }
   if (scene.onionUnder) ctx.drawImage(scene.onionUnder, X, Y, cw, ch);
@@ -501,7 +562,7 @@ export function drawScene(
   ctx.fillStyle = theme.muted;
   ctx.textBaseline = 'bottom';
   if (!free) {
-    ctx.fillText(fitLabel(ctx, scene.label, cw), X, Y - Math.round(LABEL.gap * dpr));
+    drawBoardName(ctx, scene.label, X, Y - Math.round(LABEL.gap * dpr), cw, dpr, !!doc.board?.locked);
   }
 
   // Pixel grid (every pixel) and major grid (every 8 pixels, drawn twice to stand out). Each line
@@ -661,6 +722,12 @@ export function drawScene(
   if (ref?.selected) {
     // The same frame as a layer's: handles on the corners and the sides, its size under it.
     const r = ref.rect;
+    let note = '';
+    if (scene.sizeNote) {
+      note = ` · ${scene.sizeNote}`;
+    } else if (ref.rotation) {
+      note = ` · ${Math.round(ref.rotation)}°`;
+    }
     drawFrame(
       ctx,
       Math.round(X + r.x * s),
@@ -669,8 +736,9 @@ export function drawScene(
       Math.round(r.h * s),
       dpr,
       theme,
-      `${Math.round(r.w)} × ${Math.round(r.h)}`,
+      `${Math.round(r.w)} × ${Math.round(r.h)}${note}`,
       true,
+      ref.rotation ?? 0,
     );
   } else if (scene.layerBox) {
     const r = scene.layerBox;

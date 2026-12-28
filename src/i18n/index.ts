@@ -129,12 +129,46 @@ export function setLocale(next: Locale, preference: LocalePreference = 'auto'): 
 
 export type Vars = Record<string, string | number>;
 
+/** Locales rendered right-to-left. Bidi isolates apply only to these. */
+const RTL_LOCALES: ReadonlySet<Locale> = new Set(['fa']);
+
+/**
+ * Unicode bidi isolates (UAX #9): FSI…PDI wraps an interpolated value as its
+ * own directional run, so embedded punctuation — the leading dot of an
+ * extension, the parentheses of a size — resolves inside the value instead of
+ * against the surrounding RTL paragraph. FSI picks the value's direction from
+ * its first strong character, so a Persian-named layer still renders RTL.
+ */
+const FIRST_STRONG_ISOLATE = '\u2068';
+const POP_DIRECTIONAL_ISOLATE = '\u2069';
+
+const interpolate = (template: string, vars: Vars, isolate: boolean): string =>
+  template.replace(/\{(\w+)\}/g, (_, name: string) => {
+    const value = String(vars[name] ?? `{${name}}`);
+    return isolate ? FIRST_STRONG_ISOLATE + value + POP_DIRECTIONAL_ISOLATE : value;
+  });
+
 /** Translates a key, replacing `{name}` placeholders. Falls back to English, then to the key. */
 export function t(key: MessageKey, vars?: Vars): string {
   const template = dictionaries[locale][key] ?? en[key] ?? key;
-  return vars
-    ? template.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`))
-    : template;
+  if (!vars) {
+    return template;
+  }
+  return interpolate(template, vars, RTL_LOCALES.has(locale));
+}
+
+/**
+ * Plain variant of t(): interpolated values never get bidi isolates. Use it
+ * for strings that become persisted data — the default layer, group, board,
+ * brush and palette names in editorLabels — so the marks never travel into
+ * the saved document, the Aseprite export or the exported file names.
+ */
+export function tPlain(key: MessageKey, vars?: Vars): string {
+  const template = dictionaries[locale][key] ?? en[key] ?? key;
+  if (!vars) {
+    return template;
+  }
+  return interpolate(template, vars, false);
 }
 
 /** Re-renders the component when the language changes. */
