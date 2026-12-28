@@ -139,8 +139,32 @@ export function CanvasView() {
     const motionMedia = matchMedia('(prefers-reduced-motion: reduce)');
     let reduceMotion = motionMedia.matches;
     let panStart: StylusPanStart | null = null;
-    /** A board moved by its name: where the drag started and where the board was, in file pixels. */
-    let boardDrag: { id: string; start: Point; from: Point; moved: boolean; copy: boolean } | null = null;
+    /** One or more boards moved by a name (or body with the Board tool), in file pixels. */
+    let boardDrag: {
+      id: string;
+      items: Array<{ id: string; from: Point }>;
+      start: Point;
+      moved: boolean;
+      copy: boolean;
+    } | null = null;
+    /** Prepares a board drag, bringing along every selected board when dragging one of them. */
+    const startBoardDrag = (target: { id: string; x: number; y: number }, start: Point, copy: boolean) => {
+      const { boards, selectedBoards } = editor.getState();
+
+      // A copy drag always takes only the target board
+      const hasMultipleSelected = selectedBoards.length > 1;
+      const isTargetSelected = selectedBoards.includes(target.id);
+      const isGroupDrag = !copy && hasMultipleSelected && isTargetSelected;
+
+      const draggedBoards = isGroupDrag
+        ? boards.filter(({ id, locked }) => selectedBoards.includes(id) && !locked)
+        : [target];
+
+      // Remember where each board was before the drag
+      const items = draggedBoards.map(({ id, x, y }) => ({ id, from: { x, y } }));
+
+      boardDrag = { id: target.id, items, start, moved: false, copy };
+    };
     /** A board being drawn with the board tool, corner to corner in file pixels. */
     let boardDraft: { a: Point; b: Point } | null = null;
     /** The selected board being resized by its sides: where it was, and the sides pulled. */
@@ -1340,13 +1364,7 @@ export function CanvasView() {
       if (e.button === 0) {
         const named = boardLabelAt(l);
         if (named && !named.locked) {
-          boardDrag = {
-            id: named.id,
-            start: filePoint(l),
-            from: { x: named.x, y: named.y },
-            moved: false,
-            copy: e.altKey,
-          };
+          startBoardDrag(named, filePoint(l), e.altKey);
           cancelPendingTouchGesture(e);
           return;
         }
@@ -1384,14 +1402,7 @@ export function CanvasView() {
         const at = activePlace();
         const target = board ?? (!outside ? st.boards.find((b) => b.id === st.doc.id) : null);
         if (target?.locked) return;
-        if (target)
-          boardDrag = {
-            id: target.id,
-            start: filePoint(l),
-            from: { x: target.x, y: target.y },
-            moved: false,
-            copy: e.altKey,
-          };
+        if (target) startBoardDrag(target, filePoint(l), e.altKey);
         else boardDraft = { a: { x: p.x + at.x, y: p.y + at.y }, b: { x: p.x + at.x, y: p.y + at.y } };
         cancelPendingTouchGesture(e);
         return;
@@ -1544,11 +1555,18 @@ export function CanvasView() {
           editor.beginBoardMove();
           // Alt-drag: a copy is made where the board is, and it's the copy that moves.
           if (boardDrag.copy) {
-            editor.duplicateBoard(boardDrag.id, boardDrag.from);
-            boardDrag.id = editor.getState().doc.id;
+            const origin = boardDrag.items[0].from;
+            editor.duplicateBoard(boardDrag.id, origin);
+            const copyId = editor.getState().doc.id;
+            boardDrag.id = copyId;
+            boardDrag.items = [{ id: copyId, from: origin }];
           }
         }
-        if (boardDrag.moved) editor.moveBoard(boardDrag.id, boardDrag.from.x + dx, boardDrag.from.y + dy);
+        if (boardDrag.moved) {
+          for (const item of boardDrag.items) {
+            editor.moveBoard(item.id, item.from.x + dx, item.from.y + dy);
+          }
+        }
         return;
       }
       if (boardDraft) {
@@ -1719,11 +1737,15 @@ export function CanvasView() {
         return;
       }
       if (boardDrag) {
-        const { id, moved } = boardDrag;
+        const { id, items, moved } = boardDrag;
         boardDrag = null;
-        if (moved) editor.endBoardMove();
-        if (moved) editor.selectBoards([id]);
-        else editor.selectBoards([id], e.shiftKey);
+        if (moved) {
+          editor.endBoardMove();
+          // Keep the multi-selection when dragging several selected boards together.
+          if (items.length === 1) editor.selectBoards([id]);
+        } else {
+          editor.selectBoards([id], e.shiftKey);
+        }
         return;
       }
       if (boardResize) {

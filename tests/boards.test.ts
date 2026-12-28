@@ -692,4 +692,152 @@ describe('boards', () => {
     e.align('left');
     expect(doc().layers[0].pixels[2 * 16]).toBe(RED);
   });
+
+  describe('selecting boards with a marquee', () => {
+    function threeBoards() {
+      const e = twoBoards();
+      e.addBoard(40, 0, 8, 8, 'Third');
+      const [icons, small, third] = e.getState().boards;
+      // Active board is Icons at (0, 0), so coordinates in the tests match file pixels.
+      e.switchBoard(icons.id);
+      e.setTool('move');
+      return { e, icons, small, third };
+    }
+
+    function marquee(e: Editor, from: { x: number; y: number }, to: { x: number; y: number }, add = false) {
+      e.beginStroke(from, false, { shift: add, add });
+      e.moveStroke(to, { shift: add, add });
+      e.endStroke();
+    }
+
+    it('selects the boards touched by a marquee started outside every board', () => {
+      const { e, icons, small } = threeBoards();
+
+      marquee(e, { x: -4, y: -4 }, { x: 26, y: 4 });
+
+      expect(e.getState().selectedBoards).toEqual([icons.id, small.id]);
+      expect(e.getState().doc.id).toBe(small.id);
+      expect(e.marqueeRect()).toBeNull();
+    });
+
+    it('switches the active board to the last marquee-selected board on release, not mid-drag', () => {
+      const { e, icons, small } = threeBoards();
+
+      e.beginStroke({ x: 22, y: -4 }, false, { shift: false, add: false });
+      e.moveStroke({ x: 26, y: 4 }, { shift: false, add: false });
+      expect(e.getState().selectedBoards).toEqual([small.id]);
+      expect(e.getState().doc.id).toBe(icons.id);
+
+      e.endStroke();
+      expect(e.getState().selectedBoards).toEqual([small.id]);
+      expect(e.getState().doc.id).toBe(small.id);
+    });
+
+    it('adds to already selected boards with Shift without toggling them off', () => {
+      const { e, icons, small, third } = threeBoards();
+      e.selectBoards([icons.id]);
+
+      marquee(e, { x: -4, y: -4 }, { x: 42, y: 4 }, true);
+
+      expect(e.getState().selectedBoards).toEqual([icons.id, small.id, third.id]);
+    });
+
+    it('clears board selection on a plain click outside every board, and keeps it with Shift', () => {
+      const { e, icons, small } = threeBoards();
+      e.selectBoards([icons.id, small.id]);
+
+      e.beginStroke({ x: -10, y: -10 }, false, { shift: true, add: true });
+      e.endStroke();
+      expect(e.getState().selectedBoards).toEqual([icons.id, small.id]);
+
+      e.beginStroke({ x: -10, y: -10 }, false, { shift: false, add: false });
+      e.endStroke();
+      expect(e.getState().selectedBoards).toEqual([]);
+    });
+
+    it('keeps selecting the active board layers when started inside a board', () => {
+      const { e, icons, small } = threeBoards();
+      const firstLayer = e.getState().doc.layers[0];
+      e.addLayer();
+      const secondLayer = e.getState().doc.layers[1];
+      secondLayer.pixels[6 * 16 + 6] = RED;
+      e.setActiveLayer(0);
+
+      e.selectBoards([icons.id, small.id]);
+      e.switchBoard(icons.id);
+
+      // Inside Icons (16×16): covers secondLayer at (6, 6), misses firstLayer at (0, 0).
+      marquee(e, { x: 10, y: 10 }, { x: 4, y: 4 });
+
+      expect(e.getState().selectedBoards).toEqual([]);
+      expect(e.getState().selectedLayers).toEqual([secondLayer.id]);
+      expect(e.getState().selectedLayers).not.toContain(firstLayer.id);
+      expect(e.getState().layerFramed).toBe(true);
+    });
+
+    it('selects both boards and free layers when dragging outside boards from the free zone', () => {
+      const { e, small } = threeBoards();
+      const layer = e.getState().doc.layers[0];
+      // Drag the red pixel from Icons (0, 0) out between Icons and Small at (20, 2).
+      e.beginStroke({ x: 0, y: 0 }, false, { shift: false });
+      e.moveStroke({ x: 20, y: 2 }, { shift: false });
+      e.endStroke();
+      expect(e.moveLayerOut(layer.id)).toBe(true);
+      expect(e.getState().doc.board?.free).toBe(true);
+
+      // Free zone origin is at (20, 2); start at (-2, -2) in its coords → (18, 0) in file coords.
+      marquee(e, { x: -2, y: -2 }, { x: 6, y: 4 });
+
+      expect(e.getState().selectedBoards).toEqual([small.id]);
+      expect(e.getState().selectedLayers).toEqual([layer.id]);
+      expect(e.getState().layerFramed).toBe(true);
+    });
+
+    it('supports aligning, moving and deleting boards selected with a marquee', () => {
+      const { e, icons, small, third } = threeBoards();
+      e.moveBoard(small.id, 24, 10);
+
+      marquee(e, { x: -4, y: -4 }, { x: 26, y: 12 });
+      expect(e.getState().selectedBoards).toEqual([icons.id, small.id]);
+
+      e.align('top');
+      expect(
+        e
+          .getState()
+          .boards.slice(0, 2)
+          .map((b) => b.y),
+      ).toEqual([0, 0]);
+
+      e.beginBoardMove();
+      e.moveBoard(icons.id, 5, 5);
+      e.moveBoard(small.id, 29, 5);
+      e.endBoardMove();
+      expect(
+        e
+          .getState()
+          .boards.slice(0, 2)
+          .map((b) => [b.x, b.y]),
+      ).toEqual([
+        [5, 5],
+        [29, 5],
+      ]);
+
+      e.undo();
+      expect(
+        e
+          .getState()
+          .boards.slice(0, 2)
+          .map((b) => [b.x, b.y]),
+      ).toEqual([
+        [0, 0],
+        [24, 0],
+      ]);
+
+      expect(e.deleteBoards(e.getState().selectedBoards)).toBe(2);
+      expect(e.getState().boards.map((b) => b.id)).toEqual([third.id]);
+
+      e.undo();
+      expect(e.getState().boards).toHaveLength(3);
+    });
+  });
 });
