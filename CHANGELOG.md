@@ -14,6 +14,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- On narrow screens, the Home screen's List view now adapts to its container width without horizontal overflow: columns fold progressively into a subtitle under the drawing's name (`Format`, then `Palette`, then date), row actions collapse into a `⋯` menu when tight, and selection mode hides per-row actions while showing the checkbox column. ([#1023](https://github.com/baipix/baipix/pull/1023))
 - Picking tools and opening the New dialog no longer trigger unnecessary work across the editor on large drawings. ([#1027](https://github.com/baipix/baipix/pull/1027))
 - In Persian, names, numbers and sizes inside a sentence (a file name with its extension, a frame and its duration) now show in the right order. ([#1015](https://github.com/baipix/baipix/pull/1015))
 
