@@ -142,17 +142,33 @@ const RTL_LOCALES: ReadonlySet<Locale> = new Set(['fa']);
 const FIRST_STRONG_ISOLATE = '\u2068';
 const POP_DIRECTIONAL_ISOLATE = '\u2069';
 
+const interpolate = (template: string, vars: Vars, isolate: boolean): string =>
+  template.replace(/\{(\w+)\}/g, (_, name: string) => {
+    const value = String(vars[name] ?? `{${name}}`);
+    return isolate ? FIRST_STRONG_ISOLATE + value + POP_DIRECTIONAL_ISOLATE : value;
+  });
+
 /** Translates a key, replacing `{name}` placeholders. Falls back to English, then to the key. */
 export function t(key: MessageKey, vars?: Vars): string {
   const template = dictionaries[locale][key] ?? en[key] ?? key;
   if (!vars) {
     return template;
   }
-  const isolate = RTL_LOCALES.has(locale);
-  return template.replace(/\{(\w+)\}/g, (_, name: string) => {
-    const value = String(vars[name] ?? `{${name}}`);
-    return isolate ? FIRST_STRONG_ISOLATE + value + POP_DIRECTIONAL_ISOLATE : value;
-  });
+  return interpolate(template, vars, RTL_LOCALES.has(locale));
+}
+
+/**
+ * Plain variant of t(): interpolated values never get bidi isolates. Use it
+ * for strings that become persisted data — the default layer, group, board,
+ * brush and palette names in editorLabels — so the marks never travel into
+ * the saved document, the Aseprite export or the exported file names.
+ */
+export function tPlain(key: MessageKey, vars?: Vars): string {
+  const template = dictionaries[locale][key] ?? en[key] ?? key;
+  if (!vars) {
+    return template;
+  }
+  return interpolate(template, vars, false);
 }
 
 /** Re-renders the component when the language changes. */

@@ -6,6 +6,7 @@ import {
   resolveLocaleSelection,
   setLocale,
   t,
+  tPlain,
   type Locale,
 } from '../src/i18n';
 import { en, type MessageKey } from '../src/i18n/en';
@@ -167,5 +168,34 @@ describe('t() bidi isolates (RTL prototype)', () => {
     setLocale('fa', 'manual');
     expect(t('common.cancel')).toBe('انصراف');
     expect(t('menu.open')).toBe('باز کردن فایل .baipix…');
+  });
+
+  it('tPlain() never emits isolates, even for Persian', () => {
+    setLocale('fa', 'manual');
+    expect(tPlain('default.layer', { n: 2 })).toBe('لایه 2');
+    expect(tPlain('default.copyOf', { name: 'sketch.baipix' })).toBe('کپی sketch.baipix');
+    expect(tPlain('timeline.frame', { n: 3, ms: 250 })).toBe('فریم 3، 250 میلی‌ثانیه');
+
+    setLocale('en', 'manual');
+    expect(tPlain('default.copyOf', { name: 'sketch.baipix' })).toBe('sketch.baipix copy');
+  });
+
+  it('default layer names in fa contain no U+2068/U+2069', () => {
+    setLocale('fa', 'manual');
+    for (const key of [
+      'default.layer',
+      'default.group',
+      'default.board',
+      'default.myPalette',
+      'default.brush',
+    ] as const) {
+      expect(tPlain(key, { n: 2 })).not.toMatch(/[\u2068\u2069]/);
+    }
+  });
+
+  it('a copy of a copy adds no further marks (fa)', () => {
+    setLocale('fa', 'manual');
+    const name = tPlain('default.copyOf', { name: 'sketch.baipix' });
+    expect(tPlain('default.copyOf', { name })).not.toMatch(/[\u2068\u2069]/);
   });
 });
