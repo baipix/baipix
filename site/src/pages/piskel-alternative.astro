@@ -57,7 +57,7 @@ const rows: [string, string, string][] = [
   [
     'Opens',
     'PNG, JPG, BMP, animated GIF',
-    'PNG, JPG, GIF, WebP, animated GIF, sprite sheets, Aseprite files',
+    'PNG, JPG, GIF, WebP, animated GIF, sprite sheets, Aseprite and .piskel files',
   ],
   [
     'Exports',
@@ -73,7 +73,7 @@ const faq = [
   },
   {
     q: 'Can Baipix open my .piskel files?',
-    a: 'Not yet. In Piskel, export the sprite as a PNG sprite sheet or an animated GIF, then drop that file on Baipix: it comes in as an animation, one frame per frame. The layers are flattened on the way.',
+    a: 'Yes. Open a .piskel file from the home screen, File › Open, or drop it on the canvas. Baipix keeps its layers (with their names and opacity) and every frame, giving each frame the duration from Piskel’s FPS.',
   },
   {
     q: 'Is Piskel still maintained?',
@@ -254,20 +254,19 @@ const faq = [
         <li>
           <span class="step-n">1</span>
           <div>
-            <h3>Export it from Piskel</h3>
+            <h3>Save it as a .piskel file</h3>
             <p class="muted">
-              A PNG sprite sheet or an animated GIF, at 1× so the pixels stay as they are. Baipix doesn't open
-              .piskel files yet.
+              Download your sprite from Piskel as a .piskel file so all of its layers and frames stay intact.
             </p>
           </div>
         </li>
         <li>
           <span class="step-n">2</span>
           <div>
-            <h3>Drop it on Baipix</h3>
+            <h3>Open it in Baipix</h3>
             <p class="muted">
-              The GIF or the sheet comes in as an animation, one frame per frame. The layers are flattened on
-              the way.
+              Open the .piskel file from the home screen, File › Open, or drop it on the canvas. Each layer
+              keeps its name and opacity, and every frame gets the duration from Piskel’s FPS.
             </p>
           </div>
         </li>

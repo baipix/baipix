@@ -27,6 +27,7 @@ import {
   type AsepriteImportErrorCode,
   type AsepriteWarningCode,
 } from '../engine/import/aseprite';
+import { PiskelError, fromPiskel, type PiskelImportErrorCode } from '../engine/import/piskel';
 import { CODE_EXTENSIONS, codeOf, type CodeLanguage } from '../engine/export/code';
 import { MAX_EXPORT_SIZE, renderGeometry, toLayeredSvg, toSvg } from '../engine/export/svg';
 import { frameSpriteSheet } from '../engine/export/frames';
@@ -38,7 +39,7 @@ import { parsePaletteFile, toGpl, toHexList } from '../engine/palette';
 import { t, type MessageKey } from '../i18n';
 import { copyHtmlAndPng, copyPng, copyText } from '../io/clipboard';
 import { saveFile, safeFileName } from '../io/download';
-import { imageToBlock, loadImage, readPixels } from '../io/image';
+import { decodeDataUrl, imageToBlock, loadImage, readPixels } from '../io/image';
 import { pickFile, pickFiles } from '../io/pickFile';
 import { encodeShareUrl } from '../io/shareLink';
 import { parseSheetJson, sliceSheetFrames } from '../engine/import/sheetJson';
@@ -100,6 +101,12 @@ const ASEPRITE_ERROR_KEYS: Record<AsepriteImportErrorCode, MessageKey> = {
   canvasTooLarge: 'toast.asepriteCanvasTooLarge',
   tooManyFrames: 'toast.asepriteTooManyFrames',
   celTooLarge: 'toast.asepriteCelTooLarge',
+};
+
+const PISKEL_ERROR_KEYS: Record<PiskelImportErrorCode, MessageKey> = {
+  unreadable: 'toast.unreadablePiskel',
+  canvasTooLarge: 'toast.piskelCanvasTooLarge',
+  tooManyFrames: 'toast.piskelTooManyFrames',
 };
 
 /** The palette as a picture: one square per color, in the palette's order. */
@@ -380,6 +387,10 @@ export function createActions(editor: Editor) {
     return /\.(?:ase|aseprite)$/i.test(file.name);
   }
 
+  function isPiskelFile(file: File): boolean {
+    return /\.piskel$/i.test(file.name);
+  }
+
   function isImageFile(file: File): boolean {
     return file.type.startsWith('image/') || /\.(?:png|jpe?g|gif|webp|bmp|avif)$/i.test(file.name);
   }
@@ -415,6 +426,30 @@ export function createActions(editor: Editor) {
         toast(t(ASEPRITE_ERROR_KEYS[error.code], error.values));
       } else {
         toast(t('toast.unreadableAseprite'));
+      }
+
+      return false;
+    }
+  }
+
+  async function openPiskelFile(file: File): Promise<boolean> {
+    try {
+      const text = await file.text();
+      const doc = await fromPiskel(text, decodeDataUrl);
+      const fallbackName = file.name.replace(/\.piskel$/i, '').trim() || 'Untitled';
+
+      if (doc.name === 'Untitled') {
+        doc.name = fallbackName;
+      }
+
+      editor.addDocument(doc);
+      toast(t('toast.opened', { name: file.name }));
+      return true;
+    } catch (error) {
+      if (error instanceof PiskelError) {
+        toast(t(PISKEL_ERROR_KEYS[error.code], error.values));
+      } else {
+        toast(t('toast.unreadablePiskel'));
       }
 
       return false;
@@ -1019,11 +1054,16 @@ export function createActions(editor: Editor) {
     },
 
     async openDocument() {
-      const file = await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite`);
+      const file = await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite,.piskel`);
       if (!file) return;
 
       if (isAsepriteFile(file)) {
         await openAsepriteFile(file);
+        return;
+      }
+
+      if (isPiskelFile(file)) {
+        await openPiskelFile(file);
         return;
       }
 
@@ -1037,13 +1077,20 @@ export function createActions(editor: Editor) {
 
     openAsepriteDocument: openAsepriteFile,
 
+    openPiskelDocument: openPiskelFile,
+
     /** Same size as the canvas: added as a layer (unless `asNewFile`). Otherwise: a new file. */
     async importImage(file?: File | null, asNewFile = false) {
-      // Aseprite files are offered too: it's where people look for them (they open as a new file).
-      const f = file ?? (await pickFile('image/*,.ase,.aseprite'));
+      // Aseprite and Piskel files are offered too: it's where people look for them (they open as a new file).
+      const f = file ?? (await pickFile('image/*,.ase,.aseprite,.piskel'));
       if (!f) return;
       if (isAsepriteFile(f)) {
         await openAsepriteFile(f);
+        return;
+      }
+
+      if (isPiskelFile(f)) {
+        await openPiskelFile(f);
         return;
       }
 
@@ -1445,11 +1492,15 @@ export function createActions(editor: Editor) {
      * Resolves true when a file was added.
      */
     async openFile(file?: File | null): Promise<boolean> {
-      const f = file ?? (await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite,image/*`));
+      const f = file ?? (await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite,.piskel,image/*`));
       if (!f) return false;
 
       if (isAsepriteFile(f)) {
         return openAsepriteFile(f);
+      }
+
+      if (isPiskelFile(f)) {
+        return openPiskelFile(f);
       }
 
       const before = editor.getState().files.length;
