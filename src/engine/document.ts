@@ -83,6 +83,8 @@ export interface ReferenceImage {
   y: number;
   w: number;
   h: number;
+  /** Clockwise rotation around the center, in degrees (-180 to 180). */
+  rotation?: number;
   /** 0 to 1. */
   opacity: number;
   visible: boolean;
@@ -224,6 +226,8 @@ export interface BoardPlace {
   /** Its top left corner in the file, in pixels. */
   x: number;
   y: number;
+  /** Keeps the board and everything in it unchanged until unlocked. */
+  locked?: boolean;
   /**
    * A file with no board left: this blank board holds its place (its name, its palette), isn't
    * shown, and goes when a board is made.

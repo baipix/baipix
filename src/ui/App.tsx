@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties 
 import { isBoard } from '../engine/document';
 import type { Editor } from '../engine/editor';
 import { ONION } from '../engine/frames';
-import { resolveLocaleSelection, setLocale, subscribeLocale, t, useT } from '../i18n';
+import { resolveLocaleSelection, setLocale, subscribeLocale, t, tPlain, useT } from '../i18n';
 import { importLegacyWorkspace } from '../io/legacy';
 import type { StorageAdapter } from '../storage/workspace';
 import { ActionsContext } from './ActionsContext';
@@ -46,15 +46,17 @@ import { RightPanel } from './panels/RightPanel';
 import { PANEL_LIMITS, toast, uiStore, type PreviewWindow, type UiState } from './uiStore';
 import { PHONE_QUERY, TABLET_QUERY } from './layout';
 
+// Default names are persisted in the drawing, so they must never carry bidi
+// isolates — tPlain keeps the interpolated values clean.
 const editorLabels = () => ({
-  layer: (n: number) => t('default.layer', { n }),
-  copyOf: (name: string) => t('default.copyOf', { name }),
-  untitled: (n: number) => (n > 1 ? t('default.untitledN', { n }) : t('default.untitled')),
-  pasted: t('default.pasted'),
-  brush: (n: number) => t('default.brush', { n }),
-  palette: (n: number) => t('default.myPalette', { n }),
-  group: (n: number) => t('default.group', { n }),
-  board: (n: number) => t('default.board', { n }),
+  layer: (n: number) => tPlain('default.layer', { n }),
+  copyOf: (name: string) => tPlain('default.copyOf', { name }),
+  untitled: (n: number) => (n > 1 ? tPlain('default.untitledN', { n }) : tPlain('default.untitled')),
+  pasted: tPlain('default.pasted'),
+  brush: (n: number) => tPlain('default.brush', { n }),
+  palette: (n: number) => tPlain('default.myPalette', { n }),
+  group: (n: number) => tPlain('default.group', { n }),
+  board: (n: number) => tPlain('default.board', { n }),
 });
 
 /** The saved preview window, checked field by field (older saves don't have it). */
@@ -243,7 +245,11 @@ export function App({ editor, storage }: { editor: Editor; storage: StorageAdapt
   const { ready, pwaReady } = useRestore(editor, storage);
   const isPhone = useMediaQuery(PHONE_QUERY);
   const isTablet = useMediaQuery(TABLET_QUERY);
-  const { uiHidden, sheet, panelWidths, home, timeline } = uiStore.use((s) => s);
+  const uiHidden = uiStore.use((s) => s.uiHidden);
+  const sheet = uiStore.use((s) => s.sheet);
+  const panelWidths = uiStore.use((s) => s.panelWidths);
+  const home = uiStore.use((s) => s.home);
+  const timeline = uiStore.use((s) => s.timeline);
   // A file with no board: no size, coordinates or preview to show.
   const noBoard = useSyncExternalStore(editor.subscribe, () => !isBoard(editor.getState().doc));
   useKeyboardShortcuts(editor, actions);
