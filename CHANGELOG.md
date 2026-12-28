@@ -6,7 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
-- Open `.piskel` files from the home screen, File › Open, or dropped on the canvas, keeping layers (with their names and opacity) and every frame with the duration from Piskel's FPS. ([#888](https://github.com/baipix/baipix/issues/888))
+- Open `.piskel` files from the home screen, File › Open, or dropped on the canvas, keeping layers (with their names and opacity) and every frame with the duration from Piskel's FPS. ([#1024](https://github.com/baipix/baipix/pull/1024))
 - Lock a board from its row in Layers or its menu to keep its position, size and artwork safe from edits. A lock appears beside its name on the canvas, clicks pass through it, and the lock stays when the file is saved and reopened. ([#1004](https://github.com/baipix/baipix/pull/1004))
 - Rotate the reference image with the mouse: with the Move tool and the reference selected, drag just outside a corner of its frame to turn it around its center. Shift snaps to 15°. ([#1022](https://github.com/baipix/baipix/pull/1022))
 
