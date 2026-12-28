@@ -22,7 +22,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 - [@Daronely](https://github.com/Daronely) for putting names and numbers in the right order in Persian. ([#1015](https://github.com/baipix/baipix/pull/1015))
 - [@Ioncrade](https://github.com/Ioncrade) for locking a board, so its position, size and drawing stay safe. ([#1004](https://github.com/baipix/baipix/pull/1004))
-- [@mykola-lp](https://github.com/mykola-lp) for rotating the reference image with the mouse, for picking a tool faster, for a clearer way of opening a file from a link, for opening .piskel files, and for embedding a drawing in a page. ([#1022](https://github.com/baipix/baipix/pull/1022), [#1027](https://github.com/baipix/baipix/pull/1027), [#1025](https://github.com/baipix/baipix/pull/1025), [#1024](https://github.com/baipix/baipix/pull/1024), [#1018](https://github.com/baipix/baipix/pull/1018))
+- [@mykola-lp](https://github.com/mykola-lp) for rotating the reference image with the mouse, for picking a tool faster, for a clearer way of opening a file from a link, for opening .piskel files, for embedding a drawing in a page, for selecting several boards with a marquee, and for a List view that fits narrow screens. ([#1022](https://github.com/baipix/baipix/pull/1022), [#1027](https://github.com/baipix/baipix/pull/1027), [#1025](https://github.com/baipix/baipix/pull/1025), [#1024](https://github.com/baipix/baipix/pull/1024), [#1018](https://github.com/baipix/baipix/pull/1018), [#1026](https://github.com/baipix/baipix/pull/1026), [#1023](https://github.com/baipix/baipix/pull/1023))
 
 ## [0.9.0] - 2026-12-23
 
