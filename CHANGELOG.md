@@ -12,9 +12,11 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 ### Fixed
 
 - Picking tools and opening the New dialog no longer trigger unnecessary work across the editor on large drawings. ([#1027](https://github.com/baipix/baipix/pull/1027))
+- In Persian, names, numbers and sizes inside a sentence (a file name with its extension, a frame and its duration) now show in the right order. ([#1015](https://github.com/baipix/baipix/pull/1015))
 
 ### Thanks
 
+- [@Daronely](https://github.com/Daronely) for putting names and numbers in the right order in Persian. ([#1015](https://github.com/baipix/baipix/pull/1015))
 - [@Ioncrade](https://github.com/Ioncrade) for locking a board, so its position, size and drawing stay safe. ([#1004](https://github.com/baipix/baipix/pull/1004))
 - [@mykola-lp](https://github.com/mykola-lp) for rotating the reference image with the mouse, for picking a tool faster, and for a clearer way of opening a file from a link. ([#1022](https://github.com/baipix/baipix/pull/1022), [#1027](https://github.com/baipix/baipix/pull/1027), [#1025](https://github.com/baipix/baipix/pull/1025))
 
