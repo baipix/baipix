@@ -11,4 +11,4 @@ export const BLUESKY_URL = 'https://bsky.app/profile/baipix.app';
 /** The Baipix channel on YouTube, @baipixapp. */
 export const YOUTUBE_URL = 'https://www.youtube.com/@baipixapp';
 /** Tally form for submitting a drawing to the community gallery (e.g. https://tally.so/r/<id>). */
-export const GALLERY_FORM_URL = '';
+export const GALLERY_FORM_URL = 'https://tally.so/r/OQLAba';
