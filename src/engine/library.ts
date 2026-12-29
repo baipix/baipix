@@ -75,20 +75,25 @@ function isValidSize(width: number, height: number): boolean {
 }
 
 function copyRect(source: Uint32Array, sourceWidth: number, sourceHeight: number, rect: Rect): Uint32Array {
-  const out = new Uint32Array(rect.w * rect.h);
+  // Pixels outside the source stay 0
+  const result = new Uint32Array(rect.w * rect.h);
 
   for (let y = 0; y < rect.h; y++) {
-    const sy = rect.y + y;
-    if (sy < 0 || sy >= sourceHeight) continue;
+    const sourceY = rect.y + y;
+    if (sourceY < 0 || sourceY >= sourceHeight) continue;
 
     for (let x = 0; x < rect.w; x++) {
-      const sx = rect.x + x;
-      if (sx < 0 || sx >= sourceWidth) continue;
-      out[y * rect.w + x] = source[sy * sourceWidth + sx];
+      const sourceX = rect.x + x;
+      if (sourceX < 0 || sourceX >= sourceWidth) continue;
+
+      const sourceIndex = sourceY * sourceWidth + sourceX;
+      const resultIndex = y * rect.w + x;
+
+      result[resultIndex] = source[sourceIndex];
     }
   }
 
-  return out;
+  return result;
 }
 
 function cleanFrames(frames: LibraryFrame[] | undefined, pixelCount: number): LibraryFrame[] | undefined {
