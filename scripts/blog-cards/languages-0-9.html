@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- The 0.9 post's languages picture, rendered by blog-shots-0-9.mjs at 1100 × 688: the editor's ten
-     languages, each written in itself, set at different sizes; the two new ones in violet. ?dark for
+<!-- The 0.9 post's languages picture, rendered by blog-shots-0-9.mjs at 1100 × 688: the editor's eleven
+     languages, each written in itself, set at different sizes; the three new ones in violet. ?dark for
      the dark one. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Silkscreen&display=block"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Vazirmatn:wght@600&family=Silkscreen&display=block"
       rel="stylesheet"
     />
     <style>
@@ -42,6 +42,10 @@
       .new {
         color: var(--new);
       }
+      .fa {
+        font-family: 'Vazirmatn', sans-serif;
+        letter-spacing: 0;
+      }
       .pixel {
         font-family: 'Silkscreen', monospace;
         letter-spacing: 0;
@@ -58,7 +62,14 @@
     <span style="left: 820px; top: 318px; font-size: 52px; font-weight: 500">한국어</span>
     <span style="left: 110px; top: 400px; font-size: 48px; font-weight: 500">Italiano</span>
     <span style="left: 84px; top: 520px; font-size: 64px; font-weight: 500">Українська</span>
-    <span style="left: 560px; top: 486px; font-size: 54px; font-weight: 500">Português</span>
+    <span style="left: 330px; top: 600px; font-size: 46px; font-weight: 500">Português</span>
+    <span
+      class="new fa"
+      dir="rtl"
+      lang="fa"
+      style="left: 620px; top: 430px; font-size: 128px; font-weight: 600"
+      >فارسی</span
+    >
     <span class="pixel" style="left: 820px; top: 590px; font-size: 32px; color: var(--muted)">English</span>
     <script>
       if (location.search.includes('dark')) document.documentElement.classList.add('dark');

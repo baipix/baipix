@@ -1,6 +1,6 @@
 ---
 title: 'Baipix 0.9: drawing, and tablets'
-description: 'Baipix on an iPad, with a pen that draws and fingers that move the canvas. Plus a Stamp tool, a mixing brush, outlines as you paint, skew, polygons, and German and Chinese.'
+description: 'Baipix on an iPad, with a pen that draws and fingers that move the canvas. Plus a Stamp tool, a mixing brush, outlines as you paint, skew, polygons, drawings shared as a link, and German, Chinese and Persian.'
 date: '2026-12-21'
 category: news
 author: Todo-bai
@@ -29,8 +29,9 @@ Here's what's in this release.
 | [Brushes](#new-ways-to-paint)                | Mix, outline as you paint, two more dithering patterns      |
 | [Shapes and lines](#shapes-lines-and-skew)   | Polygons, perfect angles, skew in whole pixels              |
 | [Checking your drawing](#checking-a-drawing) | Grayscale, and a count of unique tiles                      |
-| [Animation](#animation)                      | Speed, the loop's length, sprite sheets in and out          |
-| [Languages](#german-and-chinese)             | German and Simplified Chinese                               |
+| [Sharing](#share-a-drawing-as-a-link)        | A link that opens the whole drawing                         |
+| [Animation](#animation)                      | Speed, onion skin options, Lottie, sprite sheets            |
+| [Languages](#german-chinese-and-persian)     | German, Simplified Chinese and Persian                      |
 
 ## A layout for tablets
 
@@ -139,6 +140,12 @@ The frog's pond on the home page was made with it.
   <img class="for-dark" src="/blog/0-9/tiles-dark.webp" width="808" height="532" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
 </figure>
 
+## Share a drawing as a link
+
+File › Share link copies a link that opens the whole drawing, with its boards and frames. The drawing is inside the link itself, so nothing is stored on a server. Send it to a friend, and it opens in their browser, ready to change. They get their own copy, and yours stays as it is.
+
+A very big drawing doesn't fit in a link. Baipix tells you, and you can send the .baipix file instead.
+
 ## Animation
 
 A few things for the timeline since 0.8:
@@ -147,17 +154,23 @@ A few things for the timeline since 0.8:
 - **Speed**, in the frame menu, makes the frames you picked twice as fast or twice as slow.
 - Sprite sheets can have space between the cells and a margin around them.
 - You can import a sprite sheet with its JSON, and each frame keeps its own duration.
+- The onion skin has two new options: **Active layer only** shows the ghosts of the layer you're on, and **Tint** can be turned off so the ghosts keep their colors.
+- **Lottie** export: the animation as a vector .json, for websites and apps that play Lottie files.
 
-## German and Chinese
+## German, Chinese and Persian
 
-Baipix speaks German and Simplified Chinese now, ten languages in all. It opens in your browser's language when it knows it, and you can change it in View › Language.
+Baipix speaks German, Simplified Chinese and Persian now, eleven languages in all. It opens in your browser's language when it knows it, and you can change it in View › Language.
+
+Persian is the first language written from right to left. The words are translated, and the layout will follow later.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/languages-light.webp" width="1100" height="688" alt="The ten languages of the editor, each written in itself at different sizes: Deutsch and 中文, the new ones, large and in violet, with 日本語, Español, Français, 한국어, Italiano, Українська, Português and English around them." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/languages-dark.webp" width="1100" height="688" alt="The ten languages of the editor, each written in itself at different sizes: Deutsch and 中文, the new ones, large and in violet, with 日本語, Español, Français, 한국어, Italiano, Українська, Português and English around them." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/languages-light.webp" width="1100" height="688" alt="The eleven languages of the editor, each written in itself at different sizes: Deutsch, 中文 and فارسی, the new ones, large and in violet, with 日本語, Español, Français, 한국어, Italiano, Українська, Português and English around them." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/languages-dark.webp" width="1100" height="688" alt="The eleven languages of the editor, each written in itself at different sizes: Deutsch, 中文 and فارسی, the new ones, large and in violet, with 日本語, Español, Français, 한국어, Italiano, Українська, Português and English around them." loading="lazy" />
 </figure>
 
 ## A few smaller things
+
+**Guide layers.** In a layer's right-click menu. The layer stays on the canvas to draw against, like a ground line or a few notes, but no export includes it.
 
 **Several drawings at once.** In Drawings and in the Trash, tick several drawings to delete or restore them together. One Undo brings them all back.
 
@@ -169,8 +182,8 @@ Baipix speaks German and Simplified Chinese now, ten languages in all. It opens 
 
 A lot of people worked on this release. Thank you.
 
-- [@mykola-lp](https://github.com/mykola-lp) made Stylus mode, pen pressure, picking several drawings at once, the crosshatching and bricks patterns and the nature stamps, and wrote a browser test that found a timing bug in saving.
-- [@Daronely](https://github.com/Daronely) translated Baipix into German, counted the unique tiles, fixed overlapping saves, and added `npm run verify` for contributors.
+- [@mykola-lp](https://github.com/mykola-lp) made Stylus mode, pen pressure, picking several drawings at once, the crosshatching and bricks patterns, the nature stamps in your palette's colors, sharing a drawing as a link and the Lottie export, and wrote a browser test that found a timing bug in saving.
+- [@Daronely](https://github.com/Daronely) translated Baipix into German and Persian, counted the unique tiles, made guide layers and the onion skin options, fixed overlapping saves, and added `npm run verify` for contributors.
 - [@jalal-sadat](https://github.com/jalal-sadat) made the tablet's top bar and the thumbnails in the recent files.
 - [@RajGahoi](https://github.com/RajGahoi) added the loop's length, Speed, and the sprite sheet options.
 - [@jay23606](https://github.com/jay23606) made Grayscale, and fixed the palettes menu right after the Stamp tool broke it.
