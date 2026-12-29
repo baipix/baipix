@@ -385,27 +385,36 @@ export class IndexedDbStorage implements StorageAdapter {
   /** Reports library items added, updated or removed by another tab since this tab loaded or saved them. */
   async libraryChangedElsewhere(): Promise<LibraryChanges> {
     const db = await this.connect();
-    const stored =
-      (await transact(db, [LIBRARY], 'readonly', (tx) => all<StoredLibraryItem>(tx.objectStore(LIBRARY)))) ??
-      [];
-    const present = new Set<string>();
+
+    const stored = await transact(db, [LIBRARY], 'readonly', (tx) => {
+      const store = tx.objectStore(LIBRARY);
+
+      return all<StoredLibraryItem>(store);
+    });
+
+    const presentIds = new Set<string>();
     const upserted: LibraryItem[] = [];
 
-    for (const raw of stored) {
-      const item = readStoredLibraryItem(raw);
+    for (const record of stored ?? []) {
+      const item = readStoredLibraryItem(record);
       if (!item) continue;
-      present.add(item.id);
-      const knownAt = this.knownLibrary.get(item.id);
-      if (knownAt !== undefined && knownAt >= item.updatedAt) continue;
+
+      presentIds.add(item.id);
+
+      const knownUpdatedAt = this.knownLibrary.get(item.id);
+      const isUpToDate = knownUpdatedAt !== undefined && knownUpdatedAt >= item.updatedAt;
+      if (isUpToDate) continue;
+
       this.knownLibrary.set(item.id, item.updatedAt);
       upserted.push(item);
     }
 
-    const removedIds: string[] = [];
-    for (const id of [...this.knownLibrary.keys()]) {
-      if (present.has(id)) continue;
+    // Deletions: known items that are no longer in the database
+    const knownIds = Array.from(this.knownLibrary.keys());
+    const removedIds = knownIds.filter((id) => !presentIds.has(id));
+
+    for (const id of removedIds) {
       this.knownLibrary.delete(id);
-      removedIds.push(id);
     }
 
     return { upserted, removedIds };
