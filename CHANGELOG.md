@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Shared Library panel across all files (stored in the browser via IndexedDB): save sprites, tiles and components (keeping animation frames and durations) from a selection, a layer or a master component, filter by type, rename or delete items, and sync changes across tabs. ([#262](https://github.com/baipix/baipix/issues/262))
 - Select several boards with a marquee: dragging with the Move tool from outside every board selects the boards it touches (and any free layers touched when the free zone is active), and Shift adds to the boards already selected. Dragging one of the selected boards moves them all together. ([#1026](https://github.com/baipix/baipix/pull/1026))
 - Embed a drawing in a page or in Notion: `File › Copy embed link` and `File › Copy embed code` produce a read-only viewer (`?embed=1#share=...`) that plays animations, switches between boards, and keeps a discreet "Open in Baipix" link. ([#1018](https://github.com/baipix/baipix/pull/1018))
 - Open `.piskel` files from the home screen, File › Open, or dropped on the canvas, keeping layers (with their names and opacity) and every frame with the duration from Piskel's FPS. ([#1024](https://github.com/baipix/baipix/pull/1024))
