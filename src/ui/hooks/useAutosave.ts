@@ -156,8 +156,13 @@ function setupAutosave(
       return true;
     }
 
+    const items = editor.getLibrary();
+    const deletions = editor.getLibraryDeletions();
+    const hasNewLibraryItem = items.some((item) => item.updatedAt > openedAt);
+
     try {
-      await storage.saveLibrary(editor.getLibrary(), editor.getLibraryDeletions());
+      await storage.saveLibrary(items, deletions);
+      if (hasNewLibraryItem) void keepStorage();
       return true;
     } catch {
       if (!hasShownSaveFailureToast) toast(t('toast.saveFailed'));

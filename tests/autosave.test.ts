@@ -469,6 +469,30 @@ describe('useAutosave', () => {
     expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ documents: [a, b], activeId: 'a' }));
   });
 
+  it('asks the browser to keep storage after saving a new library item even without drawing', async () => {
+    const libraryItems: { id: string; updatedAt: number }[] = [];
+    const libraryListeners = new Set<() => void>();
+    const editor = makeEditor({
+      getLibrary: () => libraryItems,
+      onLibraryPersist: (listener) => {
+        libraryListeners.add(listener);
+        return () => libraryListeners.delete(listener);
+      },
+    });
+    const saveLibrary = vi.fn(async () => undefined);
+    const storage = makeStorage({ saveLibrary });
+
+    const cleanup = useAutosaveForTest(editor, storage);
+    libraryItems.push({ id: 'lib_1', updatedAt: Date.now() + 1 });
+    libraryListeners.forEach((listener) => listener());
+
+    await vi.advanceTimersByTimeAsync(600);
+    expect(saveLibrary).toHaveBeenCalledTimes(1);
+    expect(harness.keepStorage).toHaveBeenCalledTimes(1);
+
+    cleanup();
+  });
+
   it('cleans up timers and event subscriptions on unmount', () => {
     const editor = makeEditor();
     const storage = makeStorage();
