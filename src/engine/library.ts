@@ -97,18 +97,22 @@ function copyRect(source: Uint32Array, sourceWidth: number, sourceHeight: number
 }
 
 function cleanFrames(frames: LibraryFrame[] | undefined, pixelCount: number): LibraryFrame[] | undefined {
+  // An animation needs at least two frames
   if (!frames || frames.length < 2) return undefined;
 
-  const valid: LibraryFrame[] = [];
+  const cleanedFrames: LibraryFrame[] = [];
+
   for (const frame of frames) {
+    // One frame of the wrong size rejects the whole animation
     if (frame.pixels.length !== pixelCount) return undefined;
-    valid.push({
-      duration: clampDuration(frame.duration),
-      pixels: frame.pixels.slice(),
-    });
+
+    const duration = clampDuration(frame.duration);
+    const pixels = frame.pixels.slice();
+
+    cleanedFrames.push({ duration, pixels });
   }
 
-  return valid.length >= 2 ? valid : undefined;
+  return cleanedFrames;
 }
 
 /** Builds a validated library item with copied pixel buffers, or null when invalid. */
