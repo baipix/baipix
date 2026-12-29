@@ -1,6 +1,6 @@
 // The 0.9 post's Unique tiles animation: node scripts/blog-cards/tiles-anim-0-9.mjs
-// Starts the dev server, opens a 40×16 board of sky with the 8×8 grid on, draws a mushroom in one
-// tile, copies it into the next tiles, then a grass tile and its copies, a column of sky left so it stays a tile too. The count in the line
+// Starts the dev server, opens a 40×16 board of sky with the 8×8 grid on, draws a tile of grass on
+// soil, copies it into the next tiles, then a tile of soil under it and its copies, a column of sky left so it stays a tile too. The count in the line
 // above the board goes up for a new tile and stays put for a copy. Writes tiles-anim-<theme>.webp.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -15,26 +15,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SKY = '#c0e6f5';
 const K = {
   '.': SKY,
-  r: '#e43b44',
-  w: '#ffffff',
-  s: '#ead4aa',
-  o: '#262b44',
   g: '#63c74d',
   d: '#3e8948',
   b: '#b86f50',
   m: '#733e39',
 };
-const MUSHROOM = [
-  '..oooo..',
-  '.orrwro.',
-  'orwrrrro',
-  'orrrrwro',
-  '.oooooo.',
-  '..osso..',
-  '..osso..',
-  '..oooo..',
-];
 const GRASS = [
+  '.g...g..',
   'gggggggg',
   'gdggdggd',
   'dbdddbdd',
@@ -42,8 +29,8 @@ const GRASS = [
   'bbbbmbbb',
   'mbbbbbmb',
   'bbbmbbbb',
-  'bbbbbbbb',
 ];
+const SOIL = ['bbbbbbbb', 'bmbbbbmb', 'bbbbmbbb', 'bbbbbbbb', 'mbbbbbbm', 'bbbmbbbb', 'bbbbbbmb', 'bmbbbbbb'];
 const pixels = (tile, tx, ty, rows = 8) =>
   tile.slice(0, rows).flatMap((row, y) => [...row].map((c, x) => [tx * 8 + x, ty * 8 + y, K[c]]));
 
@@ -116,8 +103,8 @@ for (const theme of ['light', 'dark']) {
   const plot = (p) => page.evaluate((pts) => window.baipix.plot(pts), p);
   await shot(1000);
   for (const [tile, ty, copies] of [
-    [MUSHROOM, 0, [1, 2, 3]],
-    [GRASS, 1, [1, 2, 3]],
+    [GRASS, 0, [1, 2, 3]],
+    [SOIL, 1, [1, 2, 3]],
   ]) {
     // A new tile, drawn a row at a time: the count goes up.
     for (let r = 1; r <= 8; r++) {

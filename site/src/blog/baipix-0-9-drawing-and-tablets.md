@@ -84,6 +84,8 @@ The **Stamp** tool (<kbd>N</kbd>) paints with small pieces of pixel art. It come
 
 Click to place one, or drag to scatter them. Each stamp picks a shape, a flip and a small shift, so a patch of grass doesn't look copied and pasted. Density sets the spacing.
 
+The stamps take on your palette. With **Palette colors** on, which is the default, each stamp uses the closest colors from your palette, so it fits the rest of your drawing. Turn it off to keep the stamp's own colors.
+
 <figure class="card">
   <img class="for-light" src="/blog/0-9/stamp-card-light.webp" width="1100" height="688" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/stamp-card-dark.webp" width="1100" height="688" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
@@ -146,8 +148,8 @@ The frog's pond on the home page was made with it.
 **Unique tiles.** With the grid on, the line under the canvas counts the drawing's different tiles. Repeated tiles count once. It's the number that matters if you make tiles for the Game Boy, GB Studio or the NES.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/tiles-anim-light.webp" width="1100" height="555" alt="A board of sky with the 8×8 grid on, and the line above it: 1 unique tile. A mushroom is drawn in the first tile and the count goes to 2. Three copies of it go next to it, and the count stays at 2. Then a grass tile takes it to 3, and its three copies leave it at 3." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/tiles-anim-dark.webp" width="1100" height="555" alt="A board of sky with the 8×8 grid on, and the line above it: 1 unique tile. A mushroom is drawn in the first tile and the count goes to 2. Three copies of it go next to it, and the count stays at 2. Then a grass tile takes it to 3, and its three copies leave it at 3." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/tiles-anim-light.webp" width="1100" height="555" alt="A board of sky with the 8×8 grid on, and the line above it: 1 unique tile. A tile of grass on soil is drawn and the count goes to 2. Three copies of it go next to it, and the count stays at 2. Then a tile of soil under it takes the count to 3, and its three copies leave it at 3." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/tiles-anim-dark.webp" width="1100" height="555" alt="A board of sky with the 8×8 grid on, and the line above it: 1 unique tile. A tile of grass on soil is drawn and the count goes to 2. Three copies of it go next to it, and the count stays at 2. Then a tile of soil under it takes the count to 3, and its three copies leave it at 3." loading="lazy" />
   <figcaption>A new tile adds one to the count. A copy of a tile you already have doesn't.</figcaption>
 </figure>
 
