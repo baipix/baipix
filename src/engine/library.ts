@@ -67,14 +67,11 @@ export function hasVisiblePixels(pixels: Uint32Array): boolean {
 }
 
 function isValidSize(width: number, height: number): boolean {
-  return (
-    Number.isInteger(width) &&
-    Number.isInteger(height) &&
-    width >= 1 &&
-    height >= 1 &&
-    width <= MAX_LIBRARY_ITEM_SIZE &&
-    height <= MAX_LIBRARY_ITEM_SIZE
-  );
+  const areIntegers = Number.isInteger(width) && Number.isInteger(height);
+  const isWidthInRange = width >= 1 && width <= MAX_LIBRARY_ITEM_SIZE;
+  const isHeightInRange = height >= 1 && height <= MAX_LIBRARY_ITEM_SIZE;
+
+  return areIntegers && isWidthInRange && isHeightInRange;
 }
 
 function copyRect(source: Uint32Array, sourceWidth: number, sourceHeight: number, rect: Rect): Uint32Array {
