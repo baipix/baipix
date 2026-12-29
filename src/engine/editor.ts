@@ -3685,8 +3685,13 @@ export class Editor {
   /** Adds a master component to the library, preserving its frame size, animation frames and durations. */
   addLibraryItemFromComponent(index = this.doc.activeLayer, name?: string): LibraryItem | null {
     const layer = this.doc.layers[index];
-    const fallback = layer?.name || this.doc.name;
-    const item = libraryItemFromComponent(this.doc, layer, name ?? fallback);
+
+    // Without an explicit name, use the layer's name, then the document's
+    const defaultName = layer?.name || this.doc.name;
+    const itemName = name ?? defaultName;
+
+    const item = libraryItemFromComponent(this.doc, layer, itemName);
+
     return this.pushLibraryItem(item);
   }
 
