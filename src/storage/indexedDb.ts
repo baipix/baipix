@@ -319,20 +319,30 @@ export class IndexedDbStorage implements StorageAdapter {
   /** Loads the shared library, newest first, skipping any unreadable record. */
   async loadLibrary(): Promise<LibraryItem[]> {
     const db = await this.connect();
-    const stored =
-      (await transact(db, [LIBRARY], 'readonly', (tx) => all<StoredLibraryItem>(tx.objectStore(LIBRARY)))) ??
-      [];
+
+    const stored = await transact(db, [LIBRARY], 'readonly', (tx) => {
+      const store = tx.objectStore(LIBRARY);
+
+      return all<StoredLibraryItem>(store);
+    });
+
     const items: LibraryItem[] = [];
 
+    // Rebuild the index of known items and their update dates
     this.knownLibrary.clear();
-    for (const raw of stored) {
-      const item = readStoredLibraryItem(raw);
+
+    for (const record of stored ?? []) {
+      const item = readStoredLibraryItem(record);
       if (!item) continue;
+
       items.push(item);
       this.knownLibrary.set(item.id, item.updatedAt);
     }
 
-    return items.sort((a, b) => b.updatedAt - a.updatedAt);
+    // Newest first
+    items.sort((a, b) => b.updatedAt - a.updatedAt);
+
+    return items;
   }
 
   /** Writes only changed library items and deletes only those this tab removed. */
