@@ -146,8 +146,9 @@ The frog's pond on the home page was made with it.
 **Unique tiles.** With the grid on, the line under the canvas counts the drawing's different tiles. Repeated tiles count once. It's the number that matters if you make tiles for the Game Boy, GB Studio or the NES.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/tiles-light.webp" width="808" height="532" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/tiles-dark.webp" width="808" height="532" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/tiles-anim-light.webp" width="1100" height="555" alt="A board of sky with the 8×8 grid on, and the line above it: 1 unique tile. A mushroom is drawn in the first tile and the count goes to 2. Three copies of it go next to it, and the count stays at 2. Then a grass tile takes it to 3, and its three copies leave it at 3." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/tiles-anim-dark.webp" width="1100" height="555" alt="A board of sky with the 8×8 grid on, and the line above it: 1 unique tile. A mushroom is drawn in the first tile and the count goes to 2. Three copies of it go next to it, and the count stays at 2. Then a grass tile takes it to 3, and its three copies leave it at 3." loading="lazy" />
+  <figcaption>A new tile adds one to the count. A copy of a tile you already have doesn't.</figcaption>
 </figure>
 
 ## Share a drawing as a link
