@@ -117,25 +117,34 @@ function cleanFrames(frames: LibraryFrame[] | undefined, pixelCount: number): Li
 
 /** Builds a validated library item with copied pixel buffers, or null when invalid. */
 export function createLibraryItem(input: CreateLibraryItemInput): LibraryItem | null {
-  if (!LIBRARY_KINDS.includes(input.kind)) return null;
-  if (!isValidSize(input.width, input.height)) return null;
+  const { kind, width, height } = input;
 
-  const pixelCount = input.width * input.height;
+  if (!LIBRARY_KINDS.includes(kind)) return null;
+  if (!isValidSize(width, height)) return null;
+
+  const pixelCount = width * height;
   if (input.pixels.length !== pixelCount) return null;
 
+  // Defaults for missing or invalid values
   const name = cleanLibraryName(input.name, 'Item');
-  const id = input.id && input.id.trim() ? input.id.trim() : newId('lib');
-  const updatedAt =
-    typeof input.updatedAt === 'number' && Number.isFinite(input.updatedAt) ? input.updatedAt : Date.now();
-  const frames = input.kind === 'component' ? cleanFrames(input.frames, pixelCount) : undefined;
+
+  const trimmedId = input.id?.trim();
+  const id = trimmedId || newId('lib');
+
+  const hasValidDate = typeof input.updatedAt === 'number' && Number.isFinite(input.updatedAt);
+  const updatedAt = hasValidDate ? (input.updatedAt as number) : Date.now();
+
+  // Only components can be animated
+  const frames = kind === 'component' ? cleanFrames(input.frames, pixelCount) : undefined;
+  const pixels = input.pixels.slice();
 
   return {
     id,
-    kind: input.kind,
+    kind,
     name,
-    width: input.width,
-    height: input.height,
-    pixels: input.pixels.slice(),
+    width,
+    height,
+    pixels,
     ...(frames && { frames }),
     updatedAt,
   };
