@@ -120,10 +120,14 @@ export function LibrarySection() {
   };
 
   const filterLabel = (value: LibraryFilter): string => {
-    if (value === 'sprite') return t('library.filterSprites');
-    if (value === 'tile') return t('library.filterTiles');
-    if (value === 'component') return t('library.filterComponents');
-    return t('library.filterAll');
+    const labelKeys = {
+      sprite: 'library.filterSprites',
+      tile: 'library.filterTiles',
+      component: 'library.filterComponents',
+      all: 'library.filterAll',
+    } as const;
+
+    return t(labelKeys[value]);
   };
 
   const visibleItems = filter === 'all' ? library : library.filter((item) => item.kind === filter);
