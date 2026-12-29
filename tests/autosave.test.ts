@@ -105,19 +105,23 @@ interface TestEditor {
   historyData: { id: string; undo: unknown[]; redo: unknown[] }[];
 
   onPersist: (listener: () => void) => () => void;
+  onLibraryPersist: (listener: () => void) => () => void;
   subscribe: (listener: () => void) => () => void;
   getState: () => { doc: TestDocument };
   getDocuments: () => TestDocument[];
+  getLibrary: () => unknown[];
   isFresh: (id: string) => boolean;
   getPreferences: () => Record<string, unknown>;
   histories: () => TestEditor['historyData'];
   adoptDocuments: (documents: TestDocument[]) => void;
+  adoptLibraryChanges: (changes: unknown) => void;
 }
 
 function makeEditor(overrides: Partial<TestEditor> = {}): TestEditor {
   const first = { id: 'first', name: 'First', updatedAt: 1 };
   const listeners = new Set<() => void>();
   const persistListeners = new Set<() => void>();
+  const libraryPersistListeners = new Set<() => void>();
 
   const editor: TestEditor = {
     active: first,
@@ -129,16 +133,22 @@ function makeEditor(overrides: Partial<TestEditor> = {}): TestEditor {
       persistListeners.add(listener);
       return () => persistListeners.delete(listener);
     },
+    onLibraryPersist: (listener) => {
+      libraryPersistListeners.add(listener);
+      return () => libraryPersistListeners.delete(listener);
+    },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
     getState: () => ({ doc: editor.active }),
     getDocuments: () => editor.documents,
+    getLibrary: () => [],
     isFresh: (id) => editor.fresh.has(id),
     getPreferences: () => editor.preferences,
     histories: () => editor.historyData,
     adoptDocuments: vi.fn(),
+    adoptLibraryChanges: vi.fn(),
     ...overrides,
   };
   return editor;
