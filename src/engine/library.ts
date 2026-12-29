@@ -296,8 +296,36 @@ export function removeLibraryItem(
   return { items: remainingItems, changed: true, deletion };
 }
 
+function samePixels(a: Uint32Array, b: Uint32Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) return false;
+  }
+  return true;
+}
+
+function sameLibraryItem(a: LibraryItem, b: LibraryItem): boolean {
+  if (a.updatedAt !== b.updatedAt) return false;
+  if (a.kind !== b.kind || a.name !== b.name) return false;
+  if (a.width !== b.width || a.height !== b.height) return false;
+  if (!samePixels(a.pixels, b.pixels)) return false;
+
+  const framesA = a.frames ?? [];
+  const framesB = b.frames ?? [];
+  if (framesA.length !== framesB.length) return false;
+
+  for (let i = 0; i < framesA.length; i++) {
+    if (framesA[i].duration !== framesB[i].duration) return false;
+    if (!samePixels(framesA[i].pixels, framesB[i].pixels)) return false;
+  }
+
+  return true;
+}
+
 /**
  * Merges additions, updates and deletions reported from another tab using last-write-wins:
+ * - For live items, strictly newer `updatedAt` wins; on a tie, the canonical version from storage
+ *   wins so every tab converges to the first committed write.
  * - A local edit wins over a deletion only when `updatedAt > deletedAt`.
  * - A deletion wins when newer than the item or on a tie (`deletedAt >= updatedAt`).
  */
@@ -317,10 +345,11 @@ export function mergeLibraryChanges(
     itemsById.set(item.id, item);
   }
 
-  // Additions and updates: the newer version wins
+  // Additions and updates: newer version wins; on a timestamp tie, accept storage's canonical version
   for (const incoming of upserted) {
     const existing = itemsById.get(incoming.id);
-    if (existing && existing.updatedAt >= incoming.updatedAt) continue;
+    if (existing && existing.updatedAt > incoming.updatedAt) continue;
+    if (existing && sameLibraryItem(existing, incoming)) continue;
 
     itemsById.set(incoming.id, incoming);
     hasChanges = true;

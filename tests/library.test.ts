@@ -212,6 +212,34 @@ describe('engine library helpers', () => {
     expect(newerDelete.changed).toBe(true);
     expect(newerDelete.items).toEqual([]);
   });
+
+  it('accepts the canonical storage version on a live timestamp tie when content differs', () => {
+    const local = createLibraryItem({
+      id: 'sprite_tie',
+      kind: 'sprite',
+      name: 'Local Name',
+      width: 1,
+      height: 1,
+      pixels: Uint32Array.from([RED]),
+      updatedAt: 200,
+    })!;
+
+    // Identical item with the same timestamp is a no-op.
+    const identical = mergeLibraryChanges([local], {
+      upserted: [{ ...local, pixels: local.pixels.slice() }],
+      removed: [],
+    });
+    expect(identical.changed).toBe(false);
+
+    // Different content with the same timestamp adopts the canonical version from storage.
+    const canonical = { ...local, name: 'Stored Name' };
+    const adopted = mergeLibraryChanges([local], {
+      upserted: [canonical],
+      removed: [],
+    });
+    expect(adopted.changed).toBe(true);
+    expect(adopted.items.map((i) => i.name)).toEqual(['Stored Name']);
+  });
 });
 
 describe('editor library commands', () => {
@@ -461,5 +489,11 @@ describe('library storage', () => {
     const syncOnB = await tabB.libraryChangedElsewhere();
     expect(syncOnB.upserted.map((i) => i.name)).toEqual(['Tab A']);
     expect(syncOnB.removed).toEqual([]);
+
+    // Editor B adopts the canonical version even though its local rename had the same timestamp.
+    const editorB = new Editor();
+    editorB.loadLibrary([{ ...original, name: 'Tab B', updatedAt: 500 }]);
+    editorB.adoptLibraryChanges(syncOnB);
+    expect(editorB.getLibrary().map((i) => i.name)).toEqual(['Tab A']);
   });
 });
