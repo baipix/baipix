@@ -58,25 +58,29 @@ function readFrames(raw: unknown, pixelCount: number): LibraryFrame[] | undefine
 
 /** Encodes a library item for IndexedDB storage. */
 export function storeLibraryItem(item: LibraryItem): StoredLibraryItem {
-  const encoded = encodePixels(item.pixels);
-  const frames =
-    item.kind === 'component' && item.frames && item.frames.length >= 2
-      ? item.frames.map((frame) => ({
-          duration: clampDuration(frame.duration),
-          ...encodePixels(frame.pixels),
-        }))
-      : undefined;
+  const { id, kind, name, width, height, updatedAt } = item;
+  const { colors, runs } = encodePixels(item.pixels);
+
+  // Only components with at least two frames are stored as animations
+  const isAnimated = kind === 'component' && item.frames && item.frames.length >= 2;
+
+  const encodeFrame = (frame: LibraryFrame) => {
+    const duration = clampDuration(frame.duration);
+    return { duration, ...encodePixels(frame.pixels) };
+  };
+
+  const frames = isAnimated ? item.frames!.map(encodeFrame) : undefined;
 
   return {
-    id: item.id,
-    kind: item.kind,
-    name: item.name,
-    width: item.width,
-    height: item.height,
-    colors: encoded.colors,
-    runs: encoded.runs,
+    id,
+    kind,
+    name,
+    width,
+    height,
+    colors,
+    runs,
     ...(frames && { frames }),
-    updatedAt: item.updatedAt,
+    updatedAt,
   };
 }
 
