@@ -209,6 +209,8 @@ A lot of people worked on this release. Thank you.
 - [@zh-Translator](https://github.com/zh-Translator) translated Baipix into Simplified Chinese.
 - [@Ben8t](https://github.com/Ben8t) made scripting through `window.baipix`, and its guide.
 
+Since Baipix went up on GitHub at the end of September, 16 people have sent changes to it, and 25 have given it a star. A big thank you to all of them.
+
 <div class="post-end">
 
 ## Try it
