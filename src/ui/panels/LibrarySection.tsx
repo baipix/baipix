@@ -130,7 +130,8 @@ export function LibrarySection() {
     return t(labelKeys[value]);
   };
 
-  const visibleItems = filter === 'all' ? library : library.filter((item) => item.kind === filter);
+  const showsAll = filter === 'all';
+  const visibleItems = showsAll ? library : library.filter((item) => item.kind === filter);
 
   return (
     <Section
