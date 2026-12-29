@@ -249,16 +249,24 @@ export function renameLibraryItems(
   rawName: string,
   updatedAt = Date.now(),
 ): { items: LibraryItem[]; changed: boolean } {
+  const unchanged = { items, changed: false };
+
   const index = items.findIndex((item) => item.id === id);
-  if (index < 0) return { items, changed: false };
+  if (index < 0) return unchanged;
 
-  const current = items[index];
-  const nextName = cleanLibraryName(rawName, current.name);
-  if (nextName === current.name) return { items, changed: false };
+  const item = items[index];
+  const name = cleanLibraryName(rawName, item.name);
+  if (name === item.name) return unchanged;
 
-  const next = items.slice();
-  next[index] = { ...current, name: nextName, updatedAt: Math.max(updatedAt, current.updatedAt + 1) };
-  return { items: next, changed: true };
+  // The new date must be later than the previous one
+  const newUpdatedAt = Math.max(updatedAt, item.updatedAt + 1);
+  const renamedItem = { ...item, name, updatedAt: newUpdatedAt };
+
+  // Copy the list so the original stays untouched
+  const renamedItems = items.slice();
+  renamedItems[index] = renamedItem;
+
+  return { items: renamedItems, changed: true };
 }
 
 /** Removes an item by id from the list. */
