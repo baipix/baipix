@@ -3651,15 +3651,16 @@ export class Editor {
     }
   }
 
+  private defaultLibraryName(layer: Layer | undefined, name?: string): string {
+    return name ?? (layer?.name || this.doc.name);
+  }
+
   /** Adds the active layer's pixels inside the current selection to the library as a sprite or tile. */
   addLibraryItemFromSelection(kind: FlatLibraryKind, name?: string): LibraryItem | null {
     const layer = activeLayer(this.doc);
     const { selection } = this.active;
 
-    // Without an explicit name, use the layer's name, then the document's
-    const defaultName = layer?.name || this.doc.name;
-    const itemName = name ?? defaultName;
-
+    const itemName = this.defaultLibraryName(layer, name);
     const item = libraryItemFromSelection(this.doc, layer, selection, kind, itemName);
 
     return this.pushLibraryItem(item);
@@ -3672,11 +3673,7 @@ export class Editor {
     name?: string,
   ): LibraryItem | null {
     const layer = this.doc.layers[index];
-
-    // Without an explicit name, use the layer's name, then the document's
-    const defaultName = layer?.name || this.doc.name;
-    const itemName = name ?? defaultName;
-
+    const itemName = this.defaultLibraryName(layer, name);
     const item = libraryItemFromLayer(this.doc, layer, kind, itemName);
 
     return this.pushLibraryItem(item);
@@ -3685,11 +3682,7 @@ export class Editor {
   /** Adds a master component to the library, preserving its frame size, animation frames and durations. */
   addLibraryItemFromComponent(index = this.doc.activeLayer, name?: string): LibraryItem | null {
     const layer = this.doc.layers[index];
-
-    // Without an explicit name, use the layer's name, then the document's
-    const defaultName = layer?.name || this.doc.name;
-    const itemName = name ?? defaultName;
-
+    const itemName = this.defaultLibraryName(layer, name);
     const item = libraryItemFromComponent(this.doc, layer, itemName);
 
     return this.pushLibraryItem(item);
