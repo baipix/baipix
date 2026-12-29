@@ -3616,11 +3616,19 @@ export class Editor {
 
   /** Merges library additions, updates and deletions made in another browser tab. */
   adoptLibraryChanges(changes: LibraryChanges): void {
-    const merged = mergeLibraryChanges(this.library, changes);
+    // Reject remote items that are older than (or tied with) a local deletion tombstone.
+    const upserted = changes.upserted.filter((item) => {
+      const deletedAt = this.libraryDeletions.get(item.id);
+      if (deletedAt !== undefined && deletedAt >= item.updatedAt) return false;
+
+      return true;
+    });
+
+    const merged = mergeLibraryChanges(this.library, { ...changes, upserted });
     if (!merged.changed) return;
 
     const liveIds = new Set(merged.items.map((item) => item.id));
-    for (const item of changes.upserted) {
+    for (const item of upserted) {
       if (liveIds.has(item.id)) this.libraryDeletions.delete(item.id);
     }
 

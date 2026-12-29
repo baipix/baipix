@@ -254,6 +254,56 @@ describe('editor library commands', () => {
     expect(editor.getLibrary().map((i) => i.id)).not.toContain(tile!.id);
     expect(persist).toHaveBeenCalledTimes(5);
   });
+
+  it('keeps an unsaved local deletion tombstone when adopting older or tied remote updates', () => {
+    const editor = new Editor();
+    const original = createLibraryItem({
+      id: 'lib_deleted',
+      kind: 'sprite',
+      name: 'Sprite',
+      width: 1,
+      height: 1,
+      pixels: Uint32Array.from([RED]),
+      updatedAt: 100,
+    })!;
+
+    editor.loadLibrary([original]);
+
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(500);
+    try {
+      expect(editor.deleteLibraryItem('lib_deleted')).toBe(true);
+    } finally {
+      nowSpy.mockRestore();
+    }
+
+    expect(editor.getLibrary()).toEqual([]);
+    expect(editor.getLibraryDeletions()).toEqual([{ id: 'lib_deleted', deletedAt: 500 }]);
+
+    // Older remote version (400 < 500) must not resurrect the deleted item or clear the tombstone.
+    editor.adoptLibraryChanges({
+      upserted: [{ ...original, name: 'Older Remote', updatedAt: 400 }],
+      removed: [],
+    });
+    expect(editor.getLibrary()).toEqual([]);
+    expect(editor.getLibraryDeletions()).toEqual([{ id: 'lib_deleted', deletedAt: 500 }]);
+
+    // Tie (500 === 500): delete still wins and tombstone stays intact.
+    editor.adoptLibraryChanges({
+      upserted: [{ ...original, name: 'Tied Remote', updatedAt: 500 }],
+      removed: [],
+    });
+    expect(editor.getLibrary()).toEqual([]);
+    expect(editor.getLibraryDeletions()).toEqual([{ id: 'lib_deleted', deletedAt: 500 }]);
+
+    // Strictly newer remote version (600 > 500) is accepted and clears the tombstone.
+    const newerRemote = { ...original, name: 'Newer Remote', updatedAt: 600 };
+    editor.adoptLibraryChanges({
+      upserted: [newerRemote],
+      removed: [],
+    });
+    expect(editor.getLibrary().map((i) => i.name)).toEqual(['Newer Remote']);
+    expect(editor.getLibraryDeletions()).toEqual([]);
+  });
 });
 
 describe('library storage', () => {
