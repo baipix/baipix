@@ -26,9 +26,15 @@ description: 'Find your way around a pixel art drawing in Baipix: zoom and pan, 
 
 The grid button at the top right opens them:
 
-- **Pixel grid** (<kbd>Shift</kbd>+<kbd>G</kbd>): lines between the pixels when you're zoomed in, dark on light pixels and light on dark ones.
+- **Pixel grid** (<kbd>Shift</kbd>+<kbd>G</kbd>): lines between the pixels when you're zoomed in, dark on light pixels and light on dark ones. Its **Tile size**, 8 pixels by default, sets the tiles counted by [Unique tiles](#unique-tiles).
 - **Tile preview** (<kbd>Shift</kbd>+<kbd>T</kbd>): the drawing repeated all around it, to see a texture as it tiles. A stroke that leaves one edge comes back on the other, so the texture repeats without a seam. **Copies** sets how visible the repeats are.
 - **Rulers and guides**: rulers in pixels along the top and the left. Drag from a ruler to add a guide; with the Move tool, drag a guide to move it, or back onto its ruler to remove it.
+
+## Unique tiles
+
+With the pixel grid on, the line under the canvas counts the drawing's different tiles, each one the grid's **Tile size** (8 × 8 by default, the Game Boy's). A tile repeated anywhere counts once, and empty tiles don't count. It's the number to watch when you make tiles for a console with a tile budget, like the Game Boy, GB Studio or the NES.
+
+To get the tiles out, **Export › Tileset** cuts the drawing the same way: see [Export](../../export/export/).
 
 ## Symmetry
 
