@@ -23,7 +23,11 @@ function itemKindIcon(kind: LibraryKind): 'component' | 'repeat' | 'rect' {
 
 function itemMeta(item: LibraryItem): string {
   const size = `${item.width}×${item.height}`;
-  if (item.frames && item.frames.length > 1) return `${size} · ${item.frames.length}f`;
+  const frameCount = item.frames?.length ?? 0;
+
+  // Animated items also show the number of frames
+  if (frameCount > 1) return `${size} · ${frameCount}f`;
+
   return size;
 }
 
