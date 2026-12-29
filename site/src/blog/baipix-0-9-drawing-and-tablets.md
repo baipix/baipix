@@ -12,6 +12,8 @@ Baipix 0.9 is out. The last release was about making things move. This one is ab
 
 Until now, Baipix on an iPad was the phone layout, stretched. Now a tablet gets its own layout. The pen draws while your fingers move the canvas, and pressing harder makes a bigger stroke. There are also a few new tools and brushes.
 
+To be clear, there's no app to install yet. Baipix still runs in the browser. This release just makes it work better on a tablet and on a phone.
+
 <figure class="card">
   <img class="for-light" src="/blog/0-9/tablet-card-light.webp" width="1100" height="826" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
   <img class="for-dark" src="/blog/0-9/tablet-card-dark.webp" width="1100" height="826" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
@@ -151,6 +153,12 @@ The frog's pond on the home page was made with it.
 ## Share a drawing as a link
 
 File › Share link copies a link that opens the whole drawing, with its boards and frames. The drawing is inside the link itself, so nothing is stored on a server. Send it to a friend, and it opens in their browser, ready to change. They get their own copy, and yours stays as it is.
+
+<figure class="card">
+  <img class="for-light" src="/blog/0-9/share-anim-light.webp" width="1100" height="640" alt="A shield badge drawn in Baipix, shown in the viewer for websites: the toast Share link copied to clipboard appears above it, then the arrow at the bottom goes through the boards, 1 of 30, 2 of 30, and so on, each one a shield in another color." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/share-anim-dark.webp" width="1100" height="640" alt="A shield badge drawn in Baipix, shown in the viewer for websites: the toast Share link copied to clipboard appears above it, then the arrow at the bottom goes through the boards, 1 of 30, 2 of 30, and so on, each one a shield in another color." loading="lazy" />
+  <figcaption>A drawing with 30 boards, opened from its link in the viewer for websites, which came a few days after 0.9. The arrows go through the boards.</figcaption>
+</figure>
 
 A very big drawing doesn't fit in a link. Baipix tells you, and you can send the .baipix file instead.
 
