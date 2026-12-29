@@ -14,7 +14,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Fixed
 
-- On narrow screens, the Home screen's List view now adapts to its container width without horizontal overflow: columns fold progressively into a subtitle under the drawing's name (`Format`, then `Palette`, then date), row actions collapse into a `⋯` menu when tight, and selection mode hides per-row actions while showing the checkbox column. ([#1023](https://github.com/baipix/baipix/pull/1023))
+- On narrow screens, the Home screen's List view now adapts to its container width without horizontal overflow: columns fold progressively into a subtitle under the drawing's name (`Format`, then `Palette`, then date), row actions collapse into a `⋯` menu when tight, and selection mode hides per-row actions while showing the checkbox column. ([#1023](https://github.com/baipix/baipix/pull/1023), [#1019](https://github.com/baipix/baipix/pull/1019))
 - Picking tools and opening the New dialog no longer trigger unnecessary work across the editor on large drawings. ([#1027](https://github.com/baipix/baipix/pull/1027))
 - In Persian, names, numbers and sizes inside a sentence (a file name with its extension, a frame and its duration) now show in the right order. ([#1015](https://github.com/baipix/baipix/pull/1015))
 
@@ -22,7 +22,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 - [@Daronely](https://github.com/Daronely) for putting names and numbers in the right order in Persian. ([#1015](https://github.com/baipix/baipix/pull/1015))
 - [@Ioncrade](https://github.com/Ioncrade) for locking a board, so its position, size and drawing stay safe. ([#1004](https://github.com/baipix/baipix/pull/1004))
-- [@mykola-lp](https://github.com/mykola-lp) for rotating the reference image with the mouse, for picking a tool faster, for a clearer way of opening a file from a link, for opening .piskel files, for embedding a drawing in a page, for selecting several boards with a marquee, and for a List view that fits narrow screens. ([#1022](https://github.com/baipix/baipix/pull/1022), [#1027](https://github.com/baipix/baipix/pull/1027), [#1025](https://github.com/baipix/baipix/pull/1025), [#1024](https://github.com/baipix/baipix/pull/1024), [#1018](https://github.com/baipix/baipix/pull/1018), [#1026](https://github.com/baipix/baipix/pull/1026), [#1023](https://github.com/baipix/baipix/pull/1023))
+- [@mykola-lp](https://github.com/mykola-lp) for rotating the reference image with the mouse, for picking a tool faster, for a clearer way of opening a file from a link, for opening .piskel files, for embedding a drawing in a page, for selecting several boards with a marquee, for a List view that fits narrow screens, and for exporting an animation as an animated SVG. ([#1022](https://github.com/baipix/baipix/pull/1022), [#1027](https://github.com/baipix/baipix/pull/1027), [#1025](https://github.com/baipix/baipix/pull/1025), [#1024](https://github.com/baipix/baipix/pull/1024), [#1018](https://github.com/baipix/baipix/pull/1018), [#1026](https://github.com/baipix/baipix/pull/1026), [#1023](https://github.com/baipix/baipix/pull/1023))
 - Export an animation as an animated SVG: one crisp .svg file containing every frame (one path per color) and CSS keyframes respecting each frame's duration, looping, with reduced-motion support and transparent or board background. With All boards, one .svg per board in a .zip. ([#1019](https://github.com/baipix/baipix/pull/1019))
 
 ## [0.9.0] - 2026-12-23
