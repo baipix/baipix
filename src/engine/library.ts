@@ -298,10 +298,7 @@ export function removeLibraryItem(
 
 function samePixels(a: Uint32Array, b: Uint32Array): boolean {
   if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    if (a[i] !== b[i]) return false;
-  }
-  return true;
+  return a.every((pixel, index) => pixel === b[index]);
 }
 
 function sameLibraryItem(a: LibraryItem, b: LibraryItem): boolean {
