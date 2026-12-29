@@ -21,6 +21,9 @@ const PICTURES = [
   ['outline', 728, 392],
   ['dither', 1062, 368],
   ['grayscale', 1552, 432],
+  // The two halves of Grayscale, for the before and after slider: same card, same pixels.
+  ['grayscale-color', 768, 432, false, 'grayscale-pair'],
+  ['grayscale-gray', 768, 432, false, 'grayscale-pair'],
   ['tiles', 808, 532],
 ];
 const WIDTH = 1100;
@@ -60,7 +63,7 @@ function pixels(seed, w, h, colors) {
 }
 
 const browser = await chromium.launch();
-for (const [name, w0, h0, device] of PICTURES) {
+for (const [name, w0, h0, device, seedName = name] of PICTURES) {
   const scale = Math.min(1, (WIDTH - PAD * 2) / w0, MAX_H / h0);
   const w = Math.round(w0 * scale),
     h = Math.round(h0 * scale);
@@ -73,7 +76,7 @@ for (const [name, w0, h0, device] of PICTURES) {
       : `border-radius:12px;box-shadow:0 12px 40px rgba(40,30,90,${theme === 'dark' ? 0.5 : 0.16});`;
     const html = `<!doctype html><html><body style="margin:0;width:${WIDTH}px;height:${height}px;overflow:hidden;position:relative;background:${bg}">
       <style>i{position:absolute;width:12px;height:12px}</style>
-      ${pixels(name.length * 997 + w0, WIDTH, height, colors)}
+      ${pixels(seedName.length * 997 + w0, WIDTH, height, colors)}
       <img src="${src}" style="position:absolute;left:${(WIDTH - w) / 2}px;top:${PAD}px;width:${w}px;height:${h}px;${shadow}" />
       </body></html>`;
     const page = await browser.newPage({ viewport: { width: WIDTH, height }, deviceScaleFactor: 2 });

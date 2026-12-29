@@ -12,7 +12,7 @@ Baipix 0.9 is out. The last release was about making things move. This one is ab
 
 Until now, Baipix on an iPad was the phone layout, stretched. Now a tablet gets its own layout. The pen draws while your fingers move the canvas, and pressing harder makes a bigger stroke. There are also a few new tools and brushes.
 
-<figure>
+<figure class="card">
   <img class="for-light" src="/blog/0-9/tablet-card-light.webp" width="1100" height="826" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
   <img class="for-dark" src="/blog/0-9/tablet-card-dark.webp" width="1100" height="826" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
   <figcaption>The frog from the home page. <a href="/app/?open=/blog/0-9/frog.baipix">Open it in Baipix</a>.</figcaption>
@@ -41,7 +41,7 @@ The top bar is shorter. The logo opens the menus, and the drawing's name lets yo
 
 Held upright, an iPad used to get the phone's layout. Now the panels stay closed to leave room for the drawing. They open over it from the top bar, and a tap beside them closes them. The palette becomes a strip along the bottom. A tap picks the color you draw with, and a long press picks the one behind.
 
-<figure>
+<figure class="card">
   <img class="for-light" src="/blog/0-9/tablet-upright-card-light.webp" width="1100" height="920" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/tablet-upright-card-dark.webp" width="1100" height="920" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
 </figure>
@@ -54,7 +54,7 @@ With an Apple Pencil or an S Pen, **Stylus mode** turns on by itself the first t
 
 With Dithering on, pressure sets how much of the pattern goes down. A light touch puts down one pixel in four, and pressing harder fills it in.
 
-<figure>
+<figure class="card">
   <img class="for-light" src="/blog/0-9/pressure-card-light.webp" width="1100" height="392" alt="Two violet strokes drawn with a pen, from a light touch on the left to a heavy one on the right: the first grows from 1 pixel to 6, the second, with Dithering on, starts as a sparse checkerboard and fills in." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/pressure-card-dark.webp" width="1100" height="392" alt="Two violet strokes drawn with a pen, from a light touch on the left to a heavy one on the right: the first grows from 1 pixel to 6, the second, with Dithering on, starts as a sparse checkerboard and fills in." loading="lazy" />
   <figcaption>The same gesture twice, pressing harder as it goes. The second time with Dithering on.</figcaption>
@@ -68,7 +68,7 @@ On a phone, there's now one toolbar at the bottom instead of three bars. It has 
 
 The timeline on a touch screen is a strip of thumbnails that scrolls under your finger. A long press on a frame opens its menu.
 
-<figure>
+<figure class="card">
   <img class="for-light" src="/blog/0-9/phones-light.webp" width="1100" height="880" alt="Two phones side by side on a soft violet background: on the left Baipix with the frog and the one toolbar at the bottom, with the two colors, the pencil, the eraser, the bucket, the selection, the move tool and a button for the others; on the right the same phone with all the tools open in a sheet, each with its name." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/phones-dark.webp" width="1100" height="880" alt="Two phones side by side on a soft violet background: on the left Baipix with the frog and the one toolbar at the bottom, with the two colors, the pencil, the eraser, the bucket, the selection, the move tool and a button for the others; on the right the same phone with all the tools open in a sheet, each with its name." loading="lazy" />
   <figcaption>The one toolbar, and all the tools with their names.</figcaption>
@@ -82,7 +82,7 @@ The **Stamp** tool (<kbd>N</kbd>) paints with small pieces of pixel art. It come
 
 Click to place one, or drag to scatter them. Each stamp picks a shape, a flip and a small shift, so a patch of grass doesn't look copied and pasted. Density sets the spacing.
 
-<figure>
+<figure class="card">
   <img class="for-light" src="/blog/0-9/stamp-card-light.webp" width="1100" height="688" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/stamp-card-dark.webp" width="1100" height="688" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
 </figure>
@@ -93,7 +93,7 @@ The frog's pond on the home page was made with it.
 
 **Mix.** In the pencil's options, Mix blends your color into the pixels under the brush, a little more at each pass. It always lands on a color of your palette. Go over it again and it blends one more step. With a pen, pressure sets how much it mixes.
 
-<figure>
+<figure class="card">
   <img class="for-light" src="/blog/0-9/mix-card-light.webp" width="1100" height="608" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/mix-card-dark.webp" width="1100" height="608" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
   <figcaption>Yellow mixed into blue, one pass at a time.</figcaption>
@@ -101,15 +101,15 @@ The frog's pond on the home page was made with it.
 
 **Outline as you paint.** In the pencil's … menu. Your stroke gets a 1-pixel outline as you draw, in the next darker color of the palette. When the stroke goes back over itself, it covers its own outline.
 
-<figure>
-  <img class="for-light" src="/blog/0-9/outline-card-light.webp" width="1100" height="552" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/outline-card-dark.webp" width="1100" height="552" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
-  <figcaption>One stroke each. The bush's stroke loops back over itself, and covers its own outline.</figcaption>
+<figure class="card">
+  <img class="for-light" src="/blog/0-9/outline-anim-light.webp" width="1100" height="560" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/outline-anim-dark.webp" width="1100" height="560" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
+  <figcaption>One stroke each, the outline drawn as it goes. The bush's stroke loops back over itself, and covers its own outline.</figcaption>
 </figure>
 
 **Dithering.** Two more patterns, crosshatching and bricks. The patterns are now in a submenu, with a small sample of each in your two colors.
 
-<figure>
+<figure class="card">
   <img class="for-light" src="/blog/0-9/dither-card-light.webp" width="1100" height="486" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/dither-card-dark.webp" width="1100" height="486" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
 </figure>
@@ -128,15 +128,22 @@ The frog's pond on the home page was made with it.
 
 **Grayscale.** View › Grayscale (<kbd>Shift</kbd>+<kbd>B</kbd>) shows the canvas in gray while you keep drawing in color. Two shades that looked different can turn out to be the same. Your pixels don't change.
 
-<figure>
-  <img class="for-light" src="/blog/0-9/grayscale-card-light.webp" width="1100" height="422" alt="The frog's pond twice, in color, and in gray with View › Grayscale on." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/grayscale-card-dark.webp" width="1100" height="422" alt="The frog's pond twice, in color, and in gray with View › Grayscale on." loading="lazy" />
-  <figcaption>The same pond, in color and in gray.</figcaption>
+<figure class="card compare">
+  <div class="compare-frame">
+    <img class="for-light" src="/blog/0-9/grayscale-color-card-light.webp" width="1100" height="592" alt="The frog's pond in color." loading="lazy" />
+    <img class="for-dark" src="/blog/0-9/grayscale-color-card-dark.webp" width="1100" height="592" alt="The frog's pond in color." loading="lazy" />
+    <div class="compare-after">
+      <img class="for-light" src="/blog/0-9/grayscale-gray-card-light.webp" width="1100" height="592" alt="The same pond with View › Grayscale on." loading="lazy" />
+      <img class="for-dark" src="/blog/0-9/grayscale-gray-card-dark.webp" width="1100" height="592" alt="The same pond with View › Grayscale on." loading="lazy" />
+    </div>
+    <input type="range" min="0" max="100" value="50" aria-label="Move the line between the pond in color and in gray" />
+  </div>
+  <figcaption>Drag the line: in color on the left, in gray on the right.</figcaption>
 </figure>
 
 **Unique tiles.** With the grid on, the line under the canvas counts the drawing's different tiles. Repeated tiles count once. It's the number that matters if you make tiles for the Game Boy, GB Studio or the NES.
 
-<figure>
+<figure class="card">
   <img class="for-light" src="/blog/0-9/tiles-card-light.webp" width="1100" height="692" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/tiles-card-dark.webp" width="1100" height="692" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
 </figure>
@@ -164,7 +171,7 @@ Baipix speaks German, Simplified Chinese and Persian now, eleven languages in al
 
 Persian is the first language written from right to left. The words are translated, and the layout will follow later.
 
-<figure>
+<figure class="card">
   <img class="for-light" src="/blog/0-9/languages-light.webp" width="1100" height="688" alt="The eleven languages of the editor, each written in itself at different sizes: Deutsch, 中文 and فارسی, the new ones, large and in violet, with 日本語, Español, Français, 한국어, Italiano, Українська, Português and English around them." loading="lazy" />
   <img class="for-dark" src="/blog/0-9/languages-dark.webp" width="1100" height="688" alt="The eleven languages of the editor, each written in itself at different sizes: Deutsch, 中文 and فارسی, the new ones, large and in violet, with 日本語, Español, Français, 한국어, Italiano, Українська, Português and English around them." loading="lazy" />
 </figure>
