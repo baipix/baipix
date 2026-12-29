@@ -274,8 +274,10 @@ export function removeLibraryItem(
   items: LibraryItem[],
   id: string,
 ): { items: LibraryItem[]; changed: boolean } {
-  const next = items.filter((item) => item.id !== id);
-  return { items: next, changed: next.length !== items.length };
+  const remainingItems = items.filter((item) => item.id !== id);
+  const changed = remainingItems.length !== items.length;
+
+  return { items: remainingItems, changed };
 }
 
 /** Merges additions, updates and deletions reported from another tab. */
