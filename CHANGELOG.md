@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Send a drawing to the community gallery without a GitHub account: `File › Send to the gallery` (and the **Send to the gallery** button on the website's gallery section) downloads the `.baipix` file and opens a Tally submission form in a dialog with the drawing's name and size filled in. If the download fails or is cancelled, the form is not opened. ([#1020](https://github.com/baipix/baipix/pull/1020))
 - Select several boards with a marquee: dragging with the Move tool from outside every board selects the boards it touches (and any free layers touched when the free zone is active), and Shift adds to the boards already selected. Dragging one of the selected boards moves them all together. ([#1026](https://github.com/baipix/baipix/pull/1026))
 - Embed a drawing in a page or in Notion: `File › Copy embed link` and `File › Copy embed code` produce a read-only viewer (`?embed=1#share=...`) that plays animations, switches between boards, and keeps a discreet "Open in Baipix" link. ([#1018](https://github.com/baipix/baipix/pull/1018))
 - Open `.piskel` files from the home screen, File › Open, or dropped on the canvas, keeping layers (with their names and opacity) and every frame with the duration from Piskel's FPS. ([#1024](https://github.com/baipix/baipix/pull/1024))
