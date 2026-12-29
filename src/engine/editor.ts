@@ -3705,12 +3705,19 @@ export class Editor {
     return true;
   }
 
-  deleteLibraryItem(id: string): boolean {
-    const removed = removeLibraryItem(this.library, id);
-    if (!removed.changed) return false;
-    this.library = removed.items;
-    if (removed.deletion) this.libraryDeletions.set(id, removed.deletion.deletedAt);
+   deleteLibraryItem(id: string): boolean {
+    const { items, changed, deletion } = removeLibraryItem(this.library, id);
+    if (!changed) return false;
+
+    this.library = items;
+
+    // Remember when the item was deleted
+    if (deletion) {
+      this.libraryDeletions.set(id, deletion.deletedAt);
+    }
+
     this.notifyLibrary();
+
     return true;
   }
 
