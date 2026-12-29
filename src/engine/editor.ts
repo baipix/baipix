@@ -1,4 +1,15 @@
 import { adjustColor, alpha, opaque, toOklab, withAlpha, type Color, type ColorAdjustment } from './color';
+import {
+  libraryItemFromComponent,
+  libraryItemFromLayer,
+  libraryItemFromSelection,
+  mergeLibraryChanges,
+  removeLibraryItem,
+  renameLibraryItems,
+  type FlatLibraryKind,
+  type LibraryChanges,
+  type LibraryItem,
+} from './library';
 import { readLight, shadowOffset, type BoardLight } from './light';
 import {
   blendOver,
@@ -261,6 +272,8 @@ export interface EditorState {
   brushes: BrushInfo[];
   /** The user's own palettes, kept in the browser for every file. */
   myPalettes: MyPalette[];
+  /** Shared asset library (sprites, tiles, components), kept in the browser for every file. */
+  library: LibraryItem[];
   view: ViewSettings;
   /** Ids of the selected layers, bottom to top. Always includes the active layer. */
   selectedLayers: string[];
@@ -691,6 +704,7 @@ export class Editor {
   private fresh = new Set<string>();
   private brushes: CustomBrush[] = [];
   private myPalettes: MyPalette[] = [];
+  private library: LibraryItem[] = [];
   private revision = 0;
   private contentRevision = 0;
   /** Goes up with every change that may touch pixels, saved or not: picking a tool or a layer doesn't. */
@@ -700,6 +714,7 @@ export class Editor {
   private listeners = new Set<Listener>();
   private pixelListeners = new Set<Listener>();
   private persistListeners = new Set<Listener>();
+  private libraryPersistListeners = new Set<Listener>();
   private noticeListeners = new Set<(n: Notice) => void>();
 
   constructor(private labels: EditorLabels = DEFAULT_LABELS) {
@@ -738,6 +753,8 @@ export class Editor {
   onPixels = (listener: Listener): (() => void) => this.on(this.pixelListeners, listener);
   /** Anything worth saving changed. */
   onPersist = (listener: Listener): (() => void) => this.on(this.persistListeners, listener);
+  /** The shared library changed and should be saved. */
+  onLibraryPersist = (listener: Listener): (() => void) => this.on(this.libraryPersistListeners, listener);
   onNotice = (listener: (n: Notice) => void): (() => void) => this.on(this.noticeListeners, listener);
 
   /**
@@ -798,6 +815,7 @@ export class Editor {
       recent: this.recent,
       brushes: this.brushes.map(({ id, name, width, height }) => ({ id, name, width, height })),
       myPalettes: this.myPalettes,
+      library: this.library,
       view: this.view,
       selectedLayers: s.picked,
       selectedGroup: s.pickedGroup ?? null,
@@ -3574,6 +3592,82 @@ export class Editor {
     this.brushes = this.brushes.filter((b) => b.id !== id);
     if (this.options.customBrush === id) this.options = { ...this.options, customBrush: null };
     this.commit();
+  }
+
+  /* ------------------------------------------------------------------ shared library */
+
+  getLibrary(): LibraryItem[] {
+    return this.library;
+  }
+
+  /** Replaces the in-memory library with what was loaded from storage (no save triggered). */
+  loadLibrary(items: LibraryItem[]): void {
+    this.library = [...items].sort((a, b) => b.updatedAt - a.updatedAt);
+    this.select();
+  }
+
+  /** Merges library additions, updates and deletions made in another browser tab. */
+  adoptLibraryChanges(changes: LibraryChanges): void {
+    const merged = mergeLibraryChanges(this.library, changes);
+    if (!merged.changed) return;
+    this.library = merged.items;
+    this.select();
+  }
+
+  private pushLibraryItem(item: LibraryItem | null): LibraryItem | null {
+    if (!item) return null;
+    this.library = [item, ...this.library];
+    this.notifyLibrary();
+    return item;
+  }
+
+  private notifyLibrary(): void {
+    this.select();
+    for (const listener of this.libraryPersistListeners) listener();
+  }
+
+  /** Adds the active layer's pixels inside the current selection to the library as a sprite or tile. */
+  addLibraryItemFromSelection(kind: FlatLibraryKind, name?: string): LibraryItem | null {
+    const layer = activeLayer(this.doc);
+    const fallback = layer?.name || this.doc.name;
+    const item = libraryItemFromSelection(this.doc, layer, this.active.selection, kind, name ?? fallback);
+    return this.pushLibraryItem(item);
+  }
+
+  /** Adds a layer (the active one by default) to the library as a trimmed sprite or tile. */
+  addLibraryItemFromLayer(
+    kind: FlatLibraryKind,
+    index = this.doc.activeLayer,
+    name?: string,
+  ): LibraryItem | null {
+    const layer = this.doc.layers[index];
+    const fallback = layer?.name || this.doc.name;
+    const item = libraryItemFromLayer(this.doc, layer, kind, name ?? fallback);
+    return this.pushLibraryItem(item);
+  }
+
+  /** Adds a master component to the library, preserving its frame size, animation frames and durations. */
+  addLibraryItemFromComponent(index = this.doc.activeLayer, name?: string): LibraryItem | null {
+    const layer = this.doc.layers[index];
+    const fallback = layer?.name || this.doc.name;
+    const item = libraryItemFromComponent(this.doc, layer, name ?? fallback);
+    return this.pushLibraryItem(item);
+  }
+
+  renameLibraryItem(id: string, name: string): boolean {
+    const renamed = renameLibraryItems(this.library, id, name);
+    if (!renamed.changed) return false;
+    this.library = renamed.items;
+    this.notifyLibrary();
+    return true;
+  }
+
+  deleteLibraryItem(id: string): boolean {
+    const removed = removeLibraryItem(this.library, id);
+    if (!removed.changed) return false;
+    this.library = removed.items;
+    this.notifyLibrary();
+    return true;
   }
 
   /* ------------------------------------------------------------------ selection & clipboard */

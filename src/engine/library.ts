@@ -1,0 +1,295 @@
+import { isMaster } from './components';
+import { MAX_SIZE, newId, type Layer, type PixelDoc } from './document';
+import { activeFrame, celOf, clampDuration, DEFAULT_DURATION, frameCount } from './frames';
+import type { Rect } from './math';
+import { extractBlock, pixelBounds } from './region';
+import { clipSelection, maskBlock, type Selection } from './selection';
+
+/** Kinds of reusable assets kept in the shared browser library. */
+export const LIBRARY_KINDS = ['sprite', 'tile', 'component'] as const;
+
+export type LibraryKind = (typeof LIBRARY_KINDS)[number];
+
+/** Kinds created from a flat pixel selection or layer. */
+export type FlatLibraryKind = 'sprite' | 'tile';
+
+export const MAX_LIBRARY_NAME = 120;
+export const MAX_LIBRARY_ITEM_SIZE = MAX_SIZE;
+
+/** One frame of an animated library component. */
+export interface LibraryFrame {
+  duration: number;
+  pixels: Uint32Array;
+}
+
+/** A reusable asset shared across every file in this browser. */
+export interface LibraryItem {
+  id: string;
+  kind: LibraryKind;
+  name: string;
+  width: number;
+  height: number;
+  /** The shown / static image of the item (width * height). */
+  pixels: Uint32Array;
+  /** Animation frames for components with 2+ frames, keeping each duration in ms. */
+  frames?: LibraryFrame[];
+  updatedAt: number;
+}
+
+/** Incremental changes reported when another tab writes or deletes library items. */
+export interface LibraryChanges {
+  upserted: LibraryItem[];
+  removedIds: string[];
+}
+
+interface CreateLibraryItemInput {
+  id?: string;
+  kind: LibraryKind;
+  name: string;
+  width: number;
+  height: number;
+  pixels: Uint32Array;
+  frames?: LibraryFrame[];
+  updatedAt?: number;
+}
+
+export function cleanLibraryName(raw: string, fallback: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+  return trimmed.slice(0, MAX_LIBRARY_NAME);
+}
+
+export function hasVisiblePixels(pixels: Uint32Array): boolean {
+  for (let i = 0; i < pixels.length; i++) {
+    if (pixels[i] >>> 24) return true;
+  }
+  return false;
+}
+
+function isValidSize(width: number, height: number): boolean {
+  return (
+    Number.isInteger(width) &&
+    Number.isInteger(height) &&
+    width >= 1 &&
+    height >= 1 &&
+    width <= MAX_LIBRARY_ITEM_SIZE &&
+    height <= MAX_LIBRARY_ITEM_SIZE
+  );
+}
+
+function copyRect(source: Uint32Array, sourceWidth: number, sourceHeight: number, rect: Rect): Uint32Array {
+  const out = new Uint32Array(rect.w * rect.h);
+
+  for (let y = 0; y < rect.h; y++) {
+    const sy = rect.y + y;
+    if (sy < 0 || sy >= sourceHeight) continue;
+
+    for (let x = 0; x < rect.w; x++) {
+      const sx = rect.x + x;
+      if (sx < 0 || sx >= sourceWidth) continue;
+      out[y * rect.w + x] = source[sy * sourceWidth + sx];
+    }
+  }
+
+  return out;
+}
+
+function cleanFrames(frames: LibraryFrame[] | undefined, pixelCount: number): LibraryFrame[] | undefined {
+  if (!frames || frames.length < 2) return undefined;
+
+  const valid: LibraryFrame[] = [];
+  for (const frame of frames) {
+    if (frame.pixels.length !== pixelCount) return undefined;
+    valid.push({
+      duration: clampDuration(frame.duration),
+      pixels: frame.pixels.slice(),
+    });
+  }
+
+  return valid.length >= 2 ? valid : undefined;
+}
+
+/** Builds a validated library item with copied pixel buffers, or null when invalid. */
+export function createLibraryItem(input: CreateLibraryItemInput): LibraryItem | null {
+  if (!LIBRARY_KINDS.includes(input.kind)) return null;
+  if (!isValidSize(input.width, input.height)) return null;
+
+  const pixelCount = input.width * input.height;
+  if (input.pixels.length !== pixelCount) return null;
+
+  const name = cleanLibraryName(input.name, 'Item');
+  const id = input.id && input.id.trim() ? input.id.trim() : newId('lib');
+  const updatedAt =
+    typeof input.updatedAt === 'number' && Number.isFinite(input.updatedAt) ? input.updatedAt : Date.now();
+  const frames = input.kind === 'component' ? cleanFrames(input.frames, pixelCount) : undefined;
+
+  return {
+    id,
+    kind: input.kind,
+    name,
+    width: input.width,
+    height: input.height,
+    pixels: input.pixels.slice(),
+    ...(frames && { frames }),
+    updatedAt,
+  };
+}
+
+/** Extracts a trimmed sprite or tile from a layer within the active selection. */
+export function libraryItemFromSelection(
+  doc: PixelDoc,
+  layer: Layer | undefined,
+  selection: Selection | null,
+  kind: FlatLibraryKind,
+  name: string,
+  updatedAt?: number,
+): LibraryItem | null {
+  if (!layer || !selection) return null;
+
+  const rect = clipSelection(selection, doc.width, doc.height);
+  if (!rect) return null;
+
+  const raw = extractBlock(layer.pixels, doc.width, doc.height, rect);
+  const masked = maskBlock(raw, rect);
+  const bounds = pixelBounds(masked.pixels, masked.width, masked.height);
+  if (!bounds) return null;
+
+  const trimmed = extractBlock(masked.pixels, masked.width, masked.height, bounds);
+  return createLibraryItem({
+    kind,
+    name,
+    width: trimmed.width,
+    height: trimmed.height,
+    pixels: trimmed.pixels,
+    updatedAt,
+  });
+}
+
+/** Extracts a trimmed sprite or tile from a full layer. */
+export function libraryItemFromLayer(
+  doc: PixelDoc,
+  layer: Layer | undefined,
+  kind: FlatLibraryKind,
+  name: string,
+  updatedAt?: number,
+): LibraryItem | null {
+  if (!layer) return null;
+
+  const bounds = pixelBounds(layer.pixels, doc.width, doc.height);
+  if (!bounds) return null;
+
+  const trimmed = extractBlock(layer.pixels, doc.width, doc.height, bounds);
+  return createLibraryItem({
+    kind,
+    name,
+    width: trimmed.width,
+    height: trimmed.height,
+    pixels: trimmed.pixels,
+    updatedAt,
+  });
+}
+
+/**
+ * Extracts a master component at its exact frame size, preserving all animation frames and their
+ * durations.
+ */
+export function libraryItemFromComponent(
+  doc: PixelDoc,
+  layer: Layer | undefined,
+  name: string,
+  updatedAt?: number,
+): LibraryItem | null {
+  if (!layer || !isMaster(layer)) return null;
+
+  const frame = layer.component!;
+  if (!isValidSize(frame.w, frame.h)) return null;
+
+  const shown = activeFrame(doc);
+  const pixels = copyRect(celOf(doc, layer, shown).pixels, doc.width, doc.height, frame);
+  const total = frameCount(doc);
+
+  let frames: LibraryFrame[] | undefined;
+  if (total >= 2) {
+    frames = [];
+    for (let f = 0; f < total; f++) {
+      const cel = celOf(doc, layer, f);
+      const duration = doc.frames?.[f]?.duration ?? DEFAULT_DURATION;
+      frames.push({
+        duration: clampDuration(duration),
+        pixels: copyRect(cel.pixels, doc.width, doc.height, frame),
+      });
+    }
+  }
+
+  return createLibraryItem({
+    kind: 'component',
+    name,
+    width: frame.w,
+    height: frame.h,
+    pixels,
+    frames,
+    updatedAt,
+  });
+}
+
+/** Renames an item in the list, bumping `updatedAt` so storage and other tabs pick it up. */
+export function renameLibraryItems(
+  items: LibraryItem[],
+  id: string,
+  rawName: string,
+  updatedAt = Date.now(),
+): { items: LibraryItem[]; changed: boolean } {
+  const index = items.findIndex((item) => item.id === id);
+  if (index < 0) return { items, changed: false };
+
+  const current = items[index];
+  const nextName = cleanLibraryName(rawName, current.name);
+  if (nextName === current.name) return { items, changed: false };
+
+  const next = items.slice();
+  next[index] = { ...current, name: nextName, updatedAt: Math.max(updatedAt, current.updatedAt + 1) };
+  return { items: next, changed: true };
+}
+
+/** Removes an item by id from the list. */
+export function removeLibraryItem(
+  items: LibraryItem[],
+  id: string,
+): { items: LibraryItem[]; changed: boolean } {
+  const next = items.filter((item) => item.id !== id);
+  return { items: next, changed: next.length !== items.length };
+}
+
+/** Merges additions, updates and deletions reported from another tab. */
+export function mergeLibraryChanges(
+  current: LibraryItem[],
+  changes: LibraryChanges,
+): { items: LibraryItem[]; changed: boolean } {
+  if (!changes.upserted.length && !changes.removedIds.length) {
+    return { items: current, changed: false };
+  }
+
+  const removed = new Set(changes.removedIds);
+  const byId = new Map<string, LibraryItem>();
+  let changed = false;
+
+  for (const item of current) {
+    if (removed.has(item.id)) {
+      changed = true;
+      continue;
+    }
+    byId.set(item.id, item);
+  }
+
+  for (const incoming of changes.upserted) {
+    const existing = byId.get(incoming.id);
+    if (existing && existing.updatedAt >= incoming.updatedAt) continue;
+    byId.set(incoming.id, incoming);
+    changed = true;
+  }
+
+  if (!changed) return { items: current, changed: false };
+
+  const items = [...byId.values()].sort((a, b) => b.updatedAt - a.updatedAt);
+  return { items, changed: true };
+}
