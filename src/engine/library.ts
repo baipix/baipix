@@ -164,20 +164,22 @@ export function libraryItemFromSelection(
   const rect = clipSelection(selection, doc.width, doc.height);
   if (!rect) return null;
 
-  const raw = extractBlock(layer.pixels, doc.width, doc.height, rect);
-  const masked = maskBlock(raw, rect);
-  const bounds = pixelBounds(masked.pixels, masked.width, masked.height);
+  // Take only the selected pixels from the layer
+  const selectedBlock = extractBlock(layer.pixels, doc.width, doc.height, rect);
+  const maskedBlock = maskBlock(selectedBlock, rect);
+
+  // Trim the empty space around them
+  const bounds = pixelBounds(maskedBlock.pixels, maskedBlock.width, maskedBlock.height);
   if (!bounds) return null;
 
-  const trimmed = extractBlock(masked.pixels, masked.width, masked.height, bounds);
-  return createLibraryItem({
-    kind,
-    name,
-    width: trimmed.width,
-    height: trimmed.height,
-    pixels: trimmed.pixels,
-    updatedAt,
-  });
+  const { pixels, width, height } = extractBlock(
+    maskedBlock.pixels,
+    maskedBlock.width,
+    maskedBlock.height,
+    bounds,
+  );
+
+  return createLibraryItem({ kind, name, width, height, pixels, updatedAt });
 }
 
 /** Extracts a trimmed sprite or tile from a full layer. */
