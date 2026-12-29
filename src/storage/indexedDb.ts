@@ -348,20 +348,38 @@ export class IndexedDbStorage implements StorageAdapter {
   /** Writes only changed library items and deletes only those this tab removed. */
   async saveLibrary(items: LibraryItem[]): Promise<void> {
     const db = await this.connect();
-    const ids = new Set(items.map((item) => item.id));
-    const changed = items.filter((item) => this.knownLibrary.get(item.id) !== item.updatedAt);
-    const removed = [...this.knownLibrary.keys()].filter((id) => !ids.has(id));
 
-    if (!changed.length && !removed.length) return;
+    // Find what differs from the last known state
+    const currentIds = new Set(items.map((item) => item.id));
+    const knownIds = Array.from(this.knownLibrary.keys());
 
+    const changedItems = items.filter((item) => this.knownLibrary.get(item.id) !== item.updatedAt);
+    const removedIds = knownIds.filter((id) => !currentIds.has(id));
+
+    const hasNothingToSave = !changedItems.length && !removedIds.length;
+    if (hasNothingToSave) return;
+
+    // Write to the database
     await transact(db, [LIBRARY], 'readwrite', (tx) => {
       const store = tx.objectStore(LIBRARY);
-      for (const item of changed) store.put(storeLibraryItem(item), item.id);
-      for (const id of removed) store.delete(id);
+
+      for (const item of changedItems) {
+        store.put(storeLibraryItem(item), item.id);
+      }
+
+      for (const id of removedIds) {
+        store.delete(id);
+      }
     });
 
-    for (const item of changed) this.knownLibrary.set(item.id, item.updatedAt);
-    for (const id of removed) this.knownLibrary.delete(id);
+    // Update the known state only after a successful write
+    for (const item of changedItems) {
+      this.knownLibrary.set(item.id, item.updatedAt);
+    }
+
+    for (const id of removedIds) {
+      this.knownLibrary.delete(id);
+    }
   }
 
   /** Reports library items added, updated or removed by another tab since this tab loaded or saved them. */
