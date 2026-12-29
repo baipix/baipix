@@ -3698,7 +3698,7 @@ export class Editor {
     return true;
   }
 
-   deleteLibraryItem(id: string): boolean {
+  deleteLibraryItem(id: string): boolean {
     const { items, changed, deletion } = removeLibraryItem(this.library, id);
     if (!changed) return false;
 
