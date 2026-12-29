@@ -36,7 +36,7 @@ Here's what's in this release.
 
 ## A layout for tablets
 
-On a tablet, the tools stand in a rail down the left edge, with Undo and Redo at the bottom. The tool's options sit along the bottom of the screen.
+On a tablet, the tools stand in a rail down the left edge, with Undo and Redo at the bottom. The tool's options sit along the bottom of the screen. The [interface page](/docs/getting-started/interface/#on-a-tablet) goes through it all.
 
 The top bar is shorter. The logo opens the menus, and the drawing's name lets you switch to a recent drawing. Then there's the zoom, and buttons for the timeline, the two panels and Export.
 
@@ -49,9 +49,9 @@ Held upright, an iPad used to get the phone's layout. Now the panels stay closed
 
 ## The pen draws, fingers move
 
-With an Apple Pencil or an S Pen, **Stylus mode** turns on by itself the first time the pen comes near the screen. Then the pen draws, and your fingers pan and zoom. A palm on the screen no longer leaves marks. If you'd rather draw with a finger, turn it off in View › Stylus mode.
+With an Apple Pencil or an S Pen, **Stylus mode** turns on by itself the first time the pen comes near the screen. Then the pen draws, and your fingers pan and zoom. A palm on the screen no longer leaves marks. If you'd rather draw with a finger, turn it off in [View › Stylus mode](/docs/view/view/#drawing-with-a-stylus).
 
-**Pressure.** If your pen senses pressure, pressing harder draws bigger, from 1 pixel up to the size you picked. It works with the pencil, the eraser, Shade, Lighten and Blur, and it makes the spray denser. It's off to start with. It shows up in the tool's options once the pen has sent a pressure.
+**[Pressure](/docs/drawing/pencil-and-eraser/#stylus-pressure).** If your pen senses pressure, pressing harder draws bigger, from 1 pixel up to the size you picked. It works with the pencil, the eraser, Shade, Lighten and Blur, and it makes the spray denser. It's off to start with. It shows up in the tool's options once the pen has sent a pressure.
 
 With Dithering on, pressure sets how much of the pattern goes down. A light touch puts down one pixel in four, and pressing harder fills it in.
 
@@ -65,7 +65,7 @@ When the pen hovers over the screen, you see the brush's square under it, like w
 
 ## Phones too
 
-On a phone, there's now one toolbar at the bottom instead of three bars. It has your two colors, the pencil, the eraser, the bucket, the selection and the last other tool you used. One more button opens all the other tools, with their names. Buttons and menus are bigger, and so is the text.
+On a phone, there's now one toolbar at the bottom instead of three bars. It has your two colors, the pencil, the eraser, the bucket, the selection and the last other tool you used. One more button opens all the other tools, with their names. Buttons and menus are bigger, and so is the text. More on the [interface page](/docs/getting-started/interface/#on-a-phone).
 
 The timeline on a touch screen is a strip of thumbnails that scrolls under your finger. A long press on a frame opens its menu.
 
@@ -79,7 +79,7 @@ With a mouse, nothing changes.
 
 ## A Stamp tool
 
-The **Stamp** tool (<kbd>N</kbd>) paints with small pieces of pixel art. It comes with 33 nature stamps: grass, leaves, clouds and stones, each in a few shapes.
+The [**Stamp**](/docs/drawing/spray-and-rework/#stamp) tool (<kbd>N</kbd>) paints with small pieces of pixel art. It comes with 33 nature stamps: grass, leaves, clouds and stones, each in a few shapes.
 
 Click to place one, or drag to scatter them. Each stamp picks a shape, a flip and a small shift, so a patch of grass doesn't look copied and pasted. Density sets the spacing.
 
@@ -94,7 +94,7 @@ The frog's pond on the home page was made with it.
 
 ## New ways to paint
 
-**Mix.** In the pencil's options, Mix blends your color into the pixels under the brush, a little more at each pass. It always lands on a color of your palette. Go over it again and it blends one more step. With a pen, pressure sets how much it mixes.
+**[Mix](/docs/drawing/pencil-and-eraser/#mix).** In the pencil's options, Mix blends your color into the pixels under the brush, a little more at each pass. It always lands on a color of your palette. Go over it again and it blends one more step. With a pen, pressure sets how much it mixes.
 
 <figure>
   <img class="for-light" src="/blog/0-9/mix-light.webp" width="862" height="448" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
@@ -102,7 +102,7 @@ The frog's pond on the home page was made with it.
   <figcaption>Yellow mixed into blue, one pass at a time.</figcaption>
 </figure>
 
-**Outline as you paint.** In the pencil's … menu. Your stroke gets a 1-pixel outline as you draw, in the next darker color of the palette. When the stroke goes back over itself, it covers its own outline.
+**Outline as you paint.** In the pencil's [… menu](/docs/drawing/pencil-and-eraser/#the--menu). Your stroke gets a 1-pixel outline as you draw, in the next darker color of the palette. When the stroke goes back over itself, it covers its own outline.
 
 <figure>
   <img class="for-light" src="/blog/0-9/outline-anim-light.webp" width="1100" height="550" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
@@ -110,7 +110,7 @@ The frog's pond on the home page was made with it.
   <figcaption>One stroke each, the outline drawn as it goes. The bush's stroke loops back over itself, and covers its own outline.</figcaption>
 </figure>
 
-**Dithering.** Two more patterns, crosshatching and bricks. The patterns are now in a submenu, with a small sample of each in your two colors.
+**[Dithering](/docs/drawing/pencil-and-eraser/#the--menu).** Two more patterns, crosshatching and bricks. The patterns are now in a submenu, with a small sample of each in your two colors.
 
 <figure>
   <img class="for-light" src="/blog/0-9/dither-light.webp" width="1062" height="368" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
@@ -119,17 +119,17 @@ The frog's pond on the home page was made with it.
 
 ## Shapes, lines and skew
 
-**Polygons.** In the shapes menu, with 3 to 12 sides, outlined or filled, and on an isometric grid too. <kbd>Shift</kbd> makes it regular.
+**Polygons.** In the [shapes menu](/docs/drawing/shapes/), with 3 to 12 sides, outlined or filled, and on an isometric grid too. <kbd>Shift</kbd> makes it regular.
 
 **Perfect angles.** In the Line tool's options. Every line snaps to the clean pixel art slopes, the way <kbd>Shift</kbd> already did, which helps on a tablet without a keyboard. Lines also snap to 3:1 and 4:1 now.
 
-**Skew.** With the Move tool, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>-drag a side of the frame to slant a selection or a layer. It moves in whole pixels, with no blur. On a tablet, the Skew buttons in the tool's options do the same.
+**[Skew](/docs/layers/move-resize-rotate/#skew).** With the Move tool, <kbd>Cmd</kbd>/<kbd>Ctrl</kbd>-drag a side of the frame to slant a selection or a layer. It moves in whole pixels, with no blur. On a tablet, the Skew buttons in the tool's options do the same.
 
 **Duplicate.** Also in the Move tool's options. It copies the selection onto a new layer just above, in the same place.
 
 ## Checking a drawing
 
-**Grayscale.** View › Grayscale (<kbd>Shift</kbd>+<kbd>B</kbd>) shows the canvas in gray while you keep drawing in color. Two shades that looked different can turn out to be the same. Your pixels don't change.
+**Grayscale.** [View › Grayscale](/docs/getting-started/interface/#the-menu-bar) (<kbd>Shift</kbd>+<kbd>B</kbd>) shows the canvas in gray while you keep drawing in color. Two shades that looked different can turn out to be the same. Your pixels don't change.
 
 <figure class="card compare">
   <div class="compare-frame">
@@ -166,18 +166,18 @@ A very big drawing doesn't fit in a link. Baipix tells you, and you can send the
 
 ## Animation
 
-A few things for the timeline since 0.8:
+A few things for the [timeline](/docs/animation/animation/) since 0.8:
 
 - The timeline shows how long the loop lasts.
 - **Speed**, in the frame menu, makes the frames you picked twice as fast or twice as slow.
 - Sprite sheets can have space between the cells and a margin around them.
 - You can import a sprite sheet with its JSON, and each frame keeps its own duration.
-- The onion skin has two new options: **Active layer only** shows the ghosts of the layer you're on, and **Tint** can be turned off so the ghosts keep their colors.
-- **Lottie** export: the animation as a vector .json, for websites and apps that play Lottie files.
+- The [onion skin](/docs/animation/animation/#onion-skin) has two new options: **Active layer only** shows the ghosts of the layer you're on, and **Tint** can be turned off so the ghosts keep their colors.
+- [**Lottie**](/docs/animation/animation/#export-as-lottie) export: the animation as a vector .json, for websites and apps that play Lottie files.
 
 ## German, Chinese and Persian
 
-Baipix speaks German, Simplified Chinese and Persian now, eleven languages in all. It opens in your browser's language when it knows it, and you can change it in View › Language.
+Baipix speaks German, Simplified Chinese and Persian now, eleven languages in all. It opens in your browser's language when it knows it, and you can change it in [View › Language](/docs/view/view/#language).
 
 Persian is the first language written from right to left. The words are translated, and the layout will follow later.
 
@@ -190,7 +190,7 @@ Persian is the first language written from right to left. The words are translat
 
 **Guide layers.** In a layer's right-click menu. The layer stays on the canvas to draw against, like a ground line or a few notes, but no export includes it.
 
-**Several drawings at once.** In Drawings and in the Trash, tick several drawings to delete or restore them together. One Undo brings them all back.
+**Several drawings at once.** In [Drawings and in the Trash](/docs/getting-started/files-and-saving/#manage-your-files), tick several drawings to delete or restore them together. One Undo brings them all back.
 
 **Scripting.** A script can drive Baipix through `window.baipix`. It's meant for repetitive work on a drawing you made, like a second set of colors, or every board moved to another palette. You see each step in the editor, and you can undo it. The [Scripting page](/docs/reference/scripting/) lists the calls.
 
