@@ -213,35 +213,33 @@ export function libraryItemFromComponent(
 ): LibraryItem | null {
   if (!layer || !isMaster(layer)) return null;
 
-  const frame = layer.component!;
-  if (!isValidSize(frame.w, frame.h)) return null;
+  const componentRect = layer.component!;
+  const { w: width, h: height } = componentRect;
 
-  const shown = activeFrame(doc);
-  const pixels = copyRect(celOf(doc, layer, shown).pixels, doc.width, doc.height, frame);
-  const total = frameCount(doc);
+  if (!isValidSize(width, height)) return null;
 
+  // Static image: the frame currently shown
+  const currentCel = celOf(doc, layer, activeFrame(doc));
+  const pixels = copyRect(currentCel.pixels, doc.width, doc.height, componentRect);
+
+  // Animation: only when there are at least two frames
+  const totalFrames = frameCount(doc);
   let frames: LibraryFrame[] | undefined;
-  if (total >= 2) {
+
+  if (totalFrames >= 2) {
     frames = [];
-    for (let f = 0; f < total; f++) {
-      const cel = celOf(doc, layer, f);
-      const duration = doc.frames?.[f]?.duration ?? DEFAULT_DURATION;
-      frames.push({
-        duration: clampDuration(duration),
-        pixels: copyRect(cel.pixels, doc.width, doc.height, frame),
-      });
+
+    for (let frameIndex = 0; frameIndex < totalFrames; frameIndex++) {
+      const cel = celOf(doc, layer, frameIndex);
+      const savedDuration = doc.frames?.[frameIndex]?.duration;
+      const duration = clampDuration(savedDuration ?? DEFAULT_DURATION);
+      const framePixels = copyRect(cel.pixels, doc.width, doc.height, componentRect);
+
+      frames.push({ duration, pixels: framePixels });
     }
   }
 
-  return createLibraryItem({
-    kind: 'component',
-    name,
-    width: frame.w,
-    height: frame.h,
-    pixels,
-    frames,
-    updatedAt,
-  });
+  return createLibraryItem({ kind: 'component', name, width, height, pixels, frames, updatedAt });
 }
 
 /** Renames an item in the list, bumping `updatedAt` so storage and other tabs pick it up. */
