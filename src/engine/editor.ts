@@ -3642,8 +3642,13 @@ export class Editor {
   }
 
   private notifyLibrary(): void {
+    // Refresh the editor state for the UI
     this.select();
-    for (const listener of this.libraryPersistListeners) listener();
+
+    // Let the persistence listeners save the library
+    for (const listener of this.libraryPersistListeners) {
+      listener();
+    }
   }
 
   /** Adds the active layer's pixels inside the current selection to the library as a sprite or tile. */
