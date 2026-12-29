@@ -3630,9 +3630,14 @@ export class Editor {
 
   private pushLibraryItem(item: LibraryItem | null): LibraryItem | null {
     if (!item) return null;
+
+    // The item exists again, so it's no longer marked as deleted
     this.libraryDeletions.delete(item.id);
+
+    // Newest first
     this.library = [item, ...this.library];
     this.notifyLibrary();
+
     return item;
   }
 
