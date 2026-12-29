@@ -54,15 +54,15 @@ interface CreateLibraryItemInput {
 }
 
 export function cleanLibraryName(raw: string, fallback: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return fallback;
-  return trimmed.slice(0, MAX_LIBRARY_NAME);
+  const name = raw.trim();
+  return name ? name.slice(0, MAX_LIBRARY_NAME) : fallback;
 }
 
 export function hasVisiblePixels(pixels: Uint32Array): boolean {
   for (let i = 0; i < pixels.length; i++) {
     if (pixels[i] >>> 24) return true;
   }
+
   return false;
 }
 
