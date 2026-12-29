@@ -249,6 +249,17 @@ const SHOTS = [
     frame: 'phone',
     setup: `${FROG}`,
   },
+  // The same phone with the other tools open, each with its name.
+  {
+    name: 'phone-tools',
+    device: PHONE,
+    frame: 'phone',
+    setup: `${FROG}`,
+    act: async (page) => {
+      await page.locator('.mobile-toolbar [aria-label="All tools"]').click();
+      await sleep(500);
+    },
+  },
   // Grayscale: the frog in color, then the same with View › Grayscale on, side by side.
   {
     name: 'grayscale',
