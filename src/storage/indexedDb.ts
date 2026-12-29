@@ -1,8 +1,14 @@
 import type { BoardHistory } from '../engine/editor';
 import { fileIdOf, type PixelDoc } from '../engine/document';
-import type { LibraryChanges, LibraryItem } from '../engine/library';
+import type { LibraryChanges, LibraryDeletion, LibraryItem } from '../engine/library';
 import { packHistories, unpackHistories, type StoredHistory } from './history';
-import { readStoredLibraryItem, storeLibraryItem, type StoredLibraryItem } from './library';
+import {
+  readStoredLibraryItem,
+  readStoredLibraryTombstone,
+  storeLibraryItem,
+  storeLibraryTombstone,
+  type StoredLibraryRecord,
+} from './library';
 import {
   fromStored,
   readStoredFile,
@@ -92,6 +98,8 @@ export class IndexedDbStorage implements StorageAdapter {
   private knownHistories = new Set<string>();
   /** The library items this tab holds, as last loaded or saved here: id → `updatedAt`. */
   private knownLibrary = new Map<string, number>();
+  /** Deletion tombstones known to this tab: id → `deletedAt`. */
+  private knownLibraryDeletions = new Map<string, number>();
 
   constructor(private readonly factory: IDBFactory = indexedDB) {}
 
@@ -316,22 +324,29 @@ export class IndexedDbStorage implements StorageAdapter {
     this.knownHistories = ids;
   }
 
-  /** Loads the shared library, newest first, skipping any unreadable record. */
+  /** Loads the shared library, newest first, skipping tombstones and any unreadable record. */
   async loadLibrary(): Promise<LibraryItem[]> {
     const db = await this.connect();
 
     const stored = await transact(db, [LIBRARY], 'readonly', (tx) => {
       const store = tx.objectStore(LIBRARY);
 
-      return all<StoredLibraryItem>(store);
+      return all<StoredLibraryRecord>(store);
     });
 
     const items: LibraryItem[] = [];
 
-    // Rebuild the index of known items and their update dates
+    // Rebuild the index of known live items and deletion tombstones
     this.knownLibrary.clear();
+    this.knownLibraryDeletions.clear();
 
     for (const record of stored ?? []) {
+      const tombstone = readStoredLibraryTombstone(record);
+      if (tombstone) {
+        this.knownLibraryDeletions.set(tombstone.id, tombstone.deletedAt);
+        continue;
+      }
+
       const item = readStoredLibraryItem(record);
       if (!item) continue;
 
@@ -345,40 +360,83 @@ export class IndexedDbStorage implements StorageAdapter {
     return items;
   }
 
-  /** Writes only changed library items and deletes only those this tab removed. */
-  async saveLibrary(items: LibraryItem[]): Promise<void> {
+  /**
+   * Writes only changed library items and records timestamped tombstones for deletions, using
+   * last-write-wins inside the transaction so a delayed flush never resurrects a newer delete
+   * or erases a newer edit from another tab.
+   */
+  async saveLibrary(items: LibraryItem[], deletions: LibraryDeletion[] = []): Promise<void> {
     const db = await this.connect();
 
-    // Find what differs from the last known state
     const currentIds = new Set(items.map((item) => item.id));
-    const knownIds = Array.from(this.knownLibrary.keys());
-
     const changedItems = items.filter((item) => this.knownLibrary.get(item.id) !== item.updatedAt);
-    const removedIds = knownIds.filter((id) => !currentIds.has(id));
 
-    const hasNothingToSave = !changedItems.length && !removedIds.length;
+    const deletionMap = new Map<string, number>();
+    for (const deletion of deletions) {
+      if (currentIds.has(deletion.id)) continue;
+      const prev = deletionMap.get(deletion.id) ?? -Infinity;
+      deletionMap.set(deletion.id, Math.max(prev, deletion.deletedAt));
+    }
+
+    const now = Date.now();
+    for (const [id, knownUpdatedAt] of this.knownLibrary) {
+      if (currentIds.has(id) || deletionMap.has(id)) continue;
+      deletionMap.set(id, Math.max(now, knownUpdatedAt + 1));
+    }
+
+    const deletionsToWrite: LibraryDeletion[] = Array.from(deletionMap, ([id, deletedAt]) => ({
+      id,
+      deletedAt,
+    })).filter((d) => (this.knownLibraryDeletions.get(d.id) ?? -Infinity) < d.deletedAt);
+
+    const hasNothingToSave = !changedItems.length && !deletionsToWrite.length;
     if (hasNothingToSave) return;
 
-    // Write to the database
+    const writtenItems: LibraryItem[] = [];
+    const writtenDeletions: LibraryDeletion[] = [];
+
     await transact(db, [LIBRARY], 'readwrite', (tx) => {
       const store = tx.objectStore(LIBRARY);
 
       for (const item of changedItems) {
-        store.put(storeLibraryItem(item), item.id);
+        const req = store.get(item.id) as IDBRequest<StoredLibraryRecord | undefined>;
+        req.onsuccess = () => {
+          const existing = req.result;
+          const tombstone = readStoredLibraryTombstone(existing);
+          if (tombstone && tombstone.deletedAt >= item.updatedAt) return;
+
+          const live = readStoredLibraryItem(existing);
+          if (live && live.updatedAt > item.updatedAt) return;
+
+          store.put(storeLibraryItem(item), item.id);
+          writtenItems.push(item);
+        };
       }
 
-      for (const id of removedIds) {
-        store.delete(id);
+      for (const deletion of deletionsToWrite) {
+        const req = store.get(deletion.id) as IDBRequest<StoredLibraryRecord | undefined>;
+        req.onsuccess = () => {
+          const existing = req.result;
+          const live = readStoredLibraryItem(existing);
+          if (live && live.updatedAt > deletion.deletedAt) return;
+
+          const tombstone = readStoredLibraryTombstone(existing);
+          if (tombstone && tombstone.deletedAt >= deletion.deletedAt) return;
+
+          store.put(storeLibraryTombstone(deletion), deletion.id);
+          writtenDeletions.push(deletion);
+        };
       }
     });
 
-    // Update the known state only after a successful write
-    for (const item of changedItems) {
+    for (const item of writtenItems) {
       this.knownLibrary.set(item.id, item.updatedAt);
+      this.knownLibraryDeletions.delete(item.id);
     }
 
-    for (const id of removedIds) {
-      this.knownLibrary.delete(id);
+    for (const deletion of writtenDeletions) {
+      this.knownLibrary.delete(deletion.id);
+      this.knownLibraryDeletions.set(deletion.id, deletion.deletedAt);
     }
   }
 
@@ -389,34 +447,41 @@ export class IndexedDbStorage implements StorageAdapter {
     const stored = await transact(db, [LIBRARY], 'readonly', (tx) => {
       const store = tx.objectStore(LIBRARY);
 
-      return all<StoredLibraryItem>(store);
+      return all<StoredLibraryRecord>(store);
     });
 
-    const presentIds = new Set<string>();
     const upserted: LibraryItem[] = [];
+    const removed: LibraryDeletion[] = [];
 
     for (const record of stored ?? []) {
+      const tombstone = readStoredLibraryTombstone(record);
+      if (tombstone) {
+        const knownDeletedAt = this.knownLibraryDeletions.get(tombstone.id);
+        if (knownDeletedAt !== undefined && knownDeletedAt >= tombstone.deletedAt) continue;
+
+        const knownUpdatedAt = this.knownLibrary.get(tombstone.id);
+        if (knownUpdatedAt !== undefined && knownUpdatedAt > tombstone.deletedAt) continue;
+
+        this.knownLibrary.delete(tombstone.id);
+        this.knownLibraryDeletions.set(tombstone.id, tombstone.deletedAt);
+        removed.push(tombstone);
+        continue;
+      }
+
       const item = readStoredLibraryItem(record);
       if (!item) continue;
 
-      presentIds.add(item.id);
-
       const knownUpdatedAt = this.knownLibrary.get(item.id);
-      const isUpToDate = knownUpdatedAt !== undefined && knownUpdatedAt >= item.updatedAt;
-      if (isUpToDate) continue;
+      if (knownUpdatedAt !== undefined && knownUpdatedAt >= item.updatedAt) continue;
 
+      const knownDeletedAt = this.knownLibraryDeletions.get(item.id);
+      if (knownDeletedAt !== undefined && knownDeletedAt >= item.updatedAt) continue;
+
+      this.knownLibraryDeletions.delete(item.id);
       this.knownLibrary.set(item.id, item.updatedAt);
       upserted.push(item);
     }
 
-    // Deletions: known items that are no longer in the database
-    const knownIds = Array.from(this.knownLibrary.keys());
-    const removedIds = knownIds.filter((id) => !presentIds.has(id));
-
-    for (const id of removedIds) {
-      this.knownLibrary.delete(id);
-    }
-
-    return { upserted, removedIds };
+    return { upserted, removed };
   }
 }

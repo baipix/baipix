@@ -8,6 +8,7 @@ import {
   renameLibraryItems,
   type FlatLibraryKind,
   type LibraryChanges,
+  type LibraryDeletion,
   type LibraryItem,
 } from './library';
 import { readLight, shadowOffset, type BoardLight } from './light';
@@ -705,6 +706,7 @@ export class Editor {
   private brushes: CustomBrush[] = [];
   private myPalettes: MyPalette[] = [];
   private library: LibraryItem[] = [];
+  private libraryDeletions = new Map<string, number>();
   private revision = 0;
   private contentRevision = 0;
   /** Goes up with every change that may touch pixels, saved or not: picking a tool or a layer doesn't. */
@@ -3600,9 +3602,15 @@ export class Editor {
     return this.library;
   }
 
+  /** Tombstones for items deleted in this tab, keeping each exact deletion timestamp. */
+  getLibraryDeletions(): LibraryDeletion[] {
+    return Array.from(this.libraryDeletions, ([id, deletedAt]) => ({ id, deletedAt }));
+  }
+
   /** Replaces the in-memory library with what was loaded from storage (no save triggered). */
   loadLibrary(items: LibraryItem[]): void {
     this.library = [...items].sort((a, b) => b.updatedAt - a.updatedAt);
+    this.libraryDeletions.clear();
     this.select();
   }
 
@@ -3610,12 +3618,19 @@ export class Editor {
   adoptLibraryChanges(changes: LibraryChanges): void {
     const merged = mergeLibraryChanges(this.library, changes);
     if (!merged.changed) return;
+
+    const liveIds = new Set(merged.items.map((item) => item.id));
+    for (const item of changes.upserted) {
+      if (liveIds.has(item.id)) this.libraryDeletions.delete(item.id);
+    }
+
     this.library = merged.items;
     this.select();
   }
 
   private pushLibraryItem(item: LibraryItem | null): LibraryItem | null {
     if (!item) return null;
+    this.libraryDeletions.delete(item.id);
     this.library = [item, ...this.library];
     this.notifyLibrary();
     return item;
@@ -3666,6 +3681,7 @@ export class Editor {
     const removed = removeLibraryItem(this.library, id);
     if (!removed.changed) return false;
     this.library = removed.items;
+    if (removed.deletion) this.libraryDeletions.set(id, removed.deletion.deletedAt);
     this.notifyLibrary();
     return true;
   }

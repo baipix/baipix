@@ -170,11 +170,47 @@ describe('engine library helpers', () => {
 
     const merged = mergeLibraryChanges([localOld, localNew, localDeleted], {
       upserted: [incomingNewA, incomingStaleB],
-      removedIds: ['c'],
+      removed: [{ id: 'c', deletedAt: 25 }],
     });
 
     expect(merged.changed).toBe(true);
     expect(merged.items.map((i) => `${i.id}:${i.name}`)).toEqual(['b:New B', 'a:New A']);
+  });
+
+  it('resolves edit vs delete conflicts using last-write-wins (delete wins ties)', () => {
+    const item = createLibraryItem({
+      id: 'sprite_1',
+      kind: 'sprite',
+      name: 'Renamed',
+      width: 1,
+      height: 1,
+      pixels: Uint32Array.from([RED]),
+      updatedAt: 300,
+    })!;
+
+    // Older remote delete loses to newer local rename.
+    const keepRename = mergeLibraryChanges([item], {
+      upserted: [],
+      removed: [{ id: 'sprite_1', deletedAt: 200 }],
+    });
+    expect(keepRename.changed).toBe(false);
+    expect(keepRename.items).toEqual([item]);
+
+    // Tie: delete wins when deletedAt === updatedAt.
+    const tieDelete = mergeLibraryChanges([item], {
+      upserted: [],
+      removed: [{ id: 'sprite_1', deletedAt: 300 }],
+    });
+    expect(tieDelete.changed).toBe(true);
+    expect(tieDelete.items).toEqual([]);
+
+    // Newer remote delete removes older local rename.
+    const newerDelete = mergeLibraryChanges([item], {
+      upserted: [],
+      removed: [{ id: 'sprite_1', deletedAt: 400 }],
+    });
+    expect(newerDelete.changed).toBe(true);
+    expect(newerDelete.items).toEqual([]);
   });
 });
 
@@ -277,24 +313,71 @@ describe('library storage', () => {
 
     // Tab B sees the item added by Tab A.
     const added = await tabB.libraryChangedElsewhere();
-    expect(added.removedIds).toEqual([]);
+    expect(added.removed).toEqual([]);
     expect(added.upserted).toHaveLength(1);
     expect(added.upserted[0].name).toBe('Coin');
 
     // No duplicate changes on repeated poll.
-    expect(await tabB.libraryChangedElsewhere()).toEqual({ upserted: [], removedIds: [] });
+    expect(await tabB.libraryChangedElsewhere()).toEqual({ upserted: [], removed: [] });
 
     // Tab A renames the item; Tab B sees the update.
     const renamed = { ...sprite, name: 'Gold Coin', updatedAt: 200 };
     await tabA.saveLibrary([renamed]);
     const updated = await tabB.libraryChangedElsewhere();
     expect(updated.upserted.map((i) => i.name)).toEqual(['Gold Coin']);
-    expect(updated.removedIds).toEqual([]);
+    expect(updated.removed).toEqual([]);
 
-    // Tab A removes the item; Tab B sees the deletion.
-    await tabA.saveLibrary([]);
+    // Tab A removes the item; Tab B sees the deletion tombstone.
+    await tabA.saveLibrary([], [{ id: 'lib_sprite', deletedAt: 300 }]);
     const deleted = await tabB.libraryChangedElsewhere();
     expect(deleted.upserted).toEqual([]);
-    expect(deleted.removedIds).toEqual(['lib_sprite']);
+    expect(deleted.removed).toEqual([{ id: 'lib_sprite', deletedAt: 300 }]);
+  });
+
+  it('resolves concurrent rename and delete across two tabs without losing newer edits or resurrecting deletes', async () => {
+    const factory = new IDBFactory();
+    const tabA = new IndexedDbStorage(factory);
+    const tabB = new IndexedDbStorage(factory);
+
+    const original = createLibraryItem({
+      id: 'lib_conflict',
+      kind: 'sprite',
+      name: 'Sprite',
+      width: 1,
+      height: 1,
+      pixels: Uint32Array.from([RED]),
+      updatedAt: 100,
+    })!;
+
+    await tabA.saveLibrary([original]);
+    expect(await tabB.loadLibrary()).toHaveLength(1);
+
+    // Scenario 1: Tab A deletes at t=200; Tab B renames at t=300 (before flushing debounce).
+    await tabA.saveLibrary([], [{ id: 'lib_conflict', deletedAt: 200 }]);
+    const tabBRename = { ...original, name: 'Sprite Renamed', updatedAt: 300 };
+
+    const changesOnB = await tabB.libraryChangedElsewhere();
+    const mergedOnB = mergeLibraryChanges([tabBRename], changesOnB);
+    expect(mergedOnB.changed).toBe(false);
+    expect(mergedOnB.items.map((i) => i.name)).toEqual(['Sprite Renamed']);
+
+    // When Tab B flushes its newer rename, it overwrites the older tombstone and Tab A adopts it.
+    await tabB.saveLibrary(mergedOnB.items);
+    const changesOnA = await tabA.libraryChangedElsewhere();
+    expect(changesOnA.removed).toEqual([]);
+    expect(changesOnA.upserted.map((i) => i.name)).toEqual(['Sprite Renamed']);
+
+    // Scenario 2: Tab A deletes at t=500; Tab B flushes a stale rename from t=400.
+    await tabA.saveLibrary([], [{ id: 'lib_conflict', deletedAt: 500 }]);
+    const staleTabB = { ...original, name: 'Stale Rename', updatedAt: 400 };
+    await tabB.saveLibrary([staleTabB]);
+
+    // IndexedDB keeps the newer tombstone instead of resurrecting the deleted item.
+    const tabC = new IndexedDbStorage(factory);
+    expect(await tabC.loadLibrary()).toEqual([]);
+
+    // On sync, Tab B drops the deleted item.
+    const lateDeleteOnB = await tabB.libraryChangedElsewhere();
+    expect(lateDeleteOnB.removed).toEqual([{ id: 'lib_conflict', deletedAt: 500 }]);
   });
 });

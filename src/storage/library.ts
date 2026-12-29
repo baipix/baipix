@@ -3,6 +3,7 @@ import {
   cleanLibraryName,
   LIBRARY_KINDS,
   MAX_LIBRARY_ITEM_SIZE,
+  type LibraryDeletion,
   type LibraryFrame,
   type LibraryItem,
   type LibraryKind,
@@ -54,6 +55,31 @@ function readFrames(raw: unknown, pixelCount: number): LibraryFrame[] | undefine
   }
 
   return frames;
+}
+
+/** Serialized tombstone kept in IndexedDB so deletions carry a timestamp for conflict resolution. */
+export interface StoredLibraryTombstone {
+  id: string;
+  deletedAt: number;
+}
+
+export type StoredLibraryRecord = StoredLibraryItem | StoredLibraryTombstone;
+
+/** Encodes a deletion tombstone for IndexedDB storage. */
+export function storeLibraryTombstone(deletion: LibraryDeletion): StoredLibraryTombstone {
+  return { id: deletion.id, deletedAt: deletion.deletedAt };
+}
+
+/** Reads a tombstone record defensively, returning null for live items or corrupt records. */
+export function readStoredLibraryTombstone(raw: unknown): LibraryDeletion | null {
+  if (!raw || typeof raw !== 'object') return null;
+
+  const entry = raw as Partial<StoredLibraryTombstone> & { kind?: unknown };
+  if (entry.kind !== undefined) return null;
+  if (typeof entry.id !== 'string' || !entry.id.trim()) return null;
+  if (typeof entry.deletedAt !== 'number' || !Number.isFinite(entry.deletedAt)) return null;
+
+  return { id: entry.id, deletedAt: entry.deletedAt };
 }
 
 /** Encodes a library item for IndexedDB storage. */

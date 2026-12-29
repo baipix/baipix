@@ -110,6 +110,7 @@ interface TestEditor {
   getState: () => { doc: TestDocument };
   getDocuments: () => TestDocument[];
   getLibrary: () => unknown[];
+  getLibraryDeletions: () => unknown[];
   isFresh: (id: string) => boolean;
   getPreferences: () => Record<string, unknown>;
   histories: () => TestEditor['historyData'];
@@ -144,6 +145,7 @@ function makeEditor(overrides: Partial<TestEditor> = {}): TestEditor {
     getState: () => ({ doc: editor.active }),
     getDocuments: () => editor.documents,
     getLibrary: () => [],
+    getLibraryDeletions: () => [],
     isFresh: (id) => editor.fresh.has(id),
     getPreferences: () => editor.preferences,
     histories: () => editor.historyData,

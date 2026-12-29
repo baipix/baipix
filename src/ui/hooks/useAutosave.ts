@@ -157,7 +157,7 @@ function setupAutosave(
     }
 
     try {
-      await storage.saveLibrary(editor.getLibrary());
+      await storage.saveLibrary(editor.getLibrary(), editor.getLibraryDeletions());
       return true;
     } catch {
       if (!hasShownSaveFailureToast) toast(t('toast.saveFailed'));
@@ -231,7 +231,7 @@ function setupAutosave(
       storage
         .libraryChangedElsewhere()
         .then((changes) => {
-          if (changes.upserted.length || changes.removedIds.length) {
+          if (changes.upserted.length || changes.removed.length) {
             editor.adoptLibraryChanges(changes);
           }
         })

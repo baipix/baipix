@@ -1,7 +1,7 @@
 import { normalizeComponents } from '../engine/components';
 import type { PixelDoc, ReferenceImage } from '../engine/document';
 import type { Preferences } from '../engine/editor';
-import type { LibraryChanges, LibraryItem } from '../engine/library';
+import type { LibraryChanges, LibraryDeletion, LibraryItem } from '../engine/library';
 import type { Outside } from '../engine/outside';
 import type { BoardHistory } from '../engine/editor';
 import {
@@ -84,7 +84,7 @@ export interface StorageAdapter {
   saveHistory?(histories: BoardHistory[]): Promise<void>;
   /** Shared asset library kept in the browser across all files. */
   loadLibrary?(): Promise<LibraryItem[]>;
-  saveLibrary?(items: LibraryItem[]): Promise<void>;
+  saveLibrary?(items: LibraryItem[], deletions?: LibraryDeletion[]): Promise<void>;
   /** Library items added, updated or removed by another tab since this tab loaded or saved them. */
   libraryChangedElsewhere?(): Promise<LibraryChanges>;
 }

@@ -36,10 +36,16 @@ export interface LibraryItem {
   updatedAt: number;
 }
 
+/** Tombstone metadata recorded when a library item is deleted. */
+export interface LibraryDeletion {
+  id: string;
+  deletedAt: number;
+}
+
 /** Incremental changes reported when another tab writes or deletes library items. */
 export interface LibraryChanges {
   upserted: LibraryItem[];
-  removedIds: string[];
+  removed: LibraryDeletion[];
 }
 
 interface CreateLibraryItemInput {
@@ -269,38 +275,45 @@ export function renameLibraryItems(
   return { items: renamedItems, changed: true };
 }
 
-/** Removes an item by id from the list. */
+/**
+ * Removes an item by id from the list and returns a deletion timestamp newer than the removed
+ * version so concurrent edits in another tab can be resolved deterministically.
+ */
 export function removeLibraryItem(
   items: LibraryItem[],
   id: string,
-): { items: LibraryItem[]; changed: boolean } {
-  const remainingItems = items.filter((item) => item.id !== id);
-  const changed = remainingItems.length !== items.length;
+  deletedAt = Date.now(),
+): { items: LibraryItem[]; changed: boolean; deletion?: LibraryDeletion } {
+  const existing = items.find((item) => item.id === id);
+  if (!existing) return { items, changed: false };
 
-  return { items: remainingItems, changed };
+  const remainingItems = items.filter((item) => item.id !== id);
+  const deletion: LibraryDeletion = {
+    id,
+    deletedAt: Math.max(deletedAt, existing.updatedAt + 1),
+  };
+
+  return { items: remainingItems, changed: true, deletion };
 }
 
-/** Merges additions, updates and deletions reported from another tab. */
+/**
+ * Merges additions, updates and deletions reported from another tab using last-write-wins:
+ * - A local edit wins over a deletion only when `updatedAt > deletedAt`.
+ * - A deletion wins when newer than the item or on a tie (`deletedAt >= updatedAt`).
+ */
 export function mergeLibraryChanges(
   current: LibraryItem[],
   changes: LibraryChanges,
 ): { items: LibraryItem[]; changed: boolean } {
-  const { upserted, removedIds } = changes;
+  const { upserted, removed } = changes;
   const unchanged = { items: current, changed: false };
 
-  if (!upserted.length && !removedIds.length) return unchanged;
+  if (!upserted.length && !removed.length) return unchanged;
 
-  const idsToRemove = new Set(removedIds);
   const itemsById = new Map<string, LibraryItem>();
   let hasChanges = false;
 
-  // Deletions: keep only the items that weren't removed
   for (const item of current) {
-    if (idsToRemove.has(item.id)) {
-      hasChanges = true;
-      continue;
-    }
-
     itemsById.set(item.id, item);
   }
 
@@ -310,6 +323,18 @@ export function mergeLibraryChanges(
     if (existing && existing.updatedAt >= incoming.updatedAt) continue;
 
     itemsById.set(incoming.id, incoming);
+    hasChanges = true;
+  }
+
+  // Deletions: win over older versions and ties, lose to newer edits
+  for (const deletion of removed) {
+    const existing = itemsById.get(deletion.id);
+    if (!existing) continue;
+
+    const isLocalNewer = existing.updatedAt > deletion.deletedAt;
+    if (isLocalNewer) continue;
+
+    itemsById.delete(deletion.id);
     hasChanges = true;
   }
 
