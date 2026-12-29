@@ -192,18 +192,13 @@ export function libraryItemFromLayer(
 ): LibraryItem | null {
   if (!layer) return null;
 
+  // Trim the empty space around the drawing
   const bounds = pixelBounds(layer.pixels, doc.width, doc.height);
   if (!bounds) return null;
 
-  const trimmed = extractBlock(layer.pixels, doc.width, doc.height, bounds);
-  return createLibraryItem({
-    kind,
-    name,
-    width: trimmed.width,
-    height: trimmed.height,
-    pixels: trimmed.pixels,
-    updatedAt,
-  });
+  const { pixels, width, height } = extractBlock(layer.pixels, doc.width, doc.height, bounds);
+
+  return createLibraryItem({ kind, name, width, height, pixels, updatedAt });
 }
 
 /**
