@@ -37,16 +37,20 @@ function itemMeta(item: LibraryItem): string {
 export function LibrarySection() {
   const t = useT();
   const editor = useEditor();
+  // Store data
   const library = useEditorState((s) => s.library);
   const doc = useEditorState((s) => s.doc);
   const selection = useEditorState((s) => s.selection);
+  // Local UI state
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const [renamingId, setRenamingId] = useState<string | null>(null);
 
+  // What can be added from the active layer
   const active = doc.layers[doc.activeLayer];
   const hasLayerPixels = !!active && hasVisiblePixels(active.pixels);
   const activeIsMaster = !!active && isMaster(active);
 
+  // Feedback after an add attempt: null means there was nothing to add
   const notifyAdded = (item: LibraryItem | null) => {
     if (!item) {
       toast(t('library.nothingToAdd'));
@@ -57,6 +61,7 @@ export function LibrarySection() {
     toast(t('library.added', { name: item.name }));
   };
 
+  // "+" menu: options depend on the selection and the active layer
   const openAddMenu = (e: MouseEvent<HTMLButtonElement>) => {
     const entries: MenuItem[] = [];
 
@@ -102,6 +107,7 @@ export function LibrarySection() {
     openMenu(e.currentTarget, entries);
   };
 
+  // Item menu, shared by right-click and the "more" button
   const openItemMenu = (target: HTMLElement, item: LibraryItem) => {
     openMenu(target, [
       {
@@ -119,6 +125,7 @@ export function LibrarySection() {
     ]);
   };
 
+  // Filtering
   const filterLabel = (value: LibraryFilter): string => {
     const labelKeys = {
       sprite: 'library.filterSprites',
@@ -140,6 +147,7 @@ export function LibrarySection() {
       info={t('library.hint')}
       aside={<IconButton icon="plus" label={t('library.add')} aria-haspopup="menu" onClick={openAddMenu} />}
     >
+      {/* Filters */}
       {library.length > 0 && (
         <div className="segmented library-filters" role="group" aria-label={t('library.filter')}>
           {FILTER_OPTIONS.map((value) => (
@@ -155,10 +163,12 @@ export function LibrarySection() {
         </div>
       )}
 
+      {/* Empty states: no items at all, or none match the filter */}
       {library.length === 0 && <p className="hint">{t('library.empty')}</p>}
 
       {library.length > 0 && visibleItems.length === 0 && <p className="hint">{t('library.emptyFilter')}</p>}
 
+      {/* Items */}
       {visibleItems.length > 0 && (
         <div className="item-list">
           {visibleItems.map((item) => (
