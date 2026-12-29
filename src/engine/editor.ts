@@ -3696,10 +3696,12 @@ export class Editor {
   }
 
   renameLibraryItem(id: string, name: string): boolean {
-    const renamed = renameLibraryItems(this.library, id, name);
-    if (!renamed.changed) return false;
-    this.library = renamed.items;
+    const { items, changed } = renameLibraryItems(this.library, id, name);
+    if (!changed) return false;
+
+    this.library = items;
     this.notifyLibrary();
+
     return true;
   }
 
