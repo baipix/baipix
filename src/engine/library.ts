@@ -285,31 +285,39 @@ export function mergeLibraryChanges(
   current: LibraryItem[],
   changes: LibraryChanges,
 ): { items: LibraryItem[]; changed: boolean } {
-  if (!changes.upserted.length && !changes.removedIds.length) {
-    return { items: current, changed: false };
-  }
+  const { upserted, removedIds } = changes;
+  const unchanged = { items: current, changed: false };
 
-  const removed = new Set(changes.removedIds);
-  const byId = new Map<string, LibraryItem>();
-  let changed = false;
+  if (!upserted.length && !removedIds.length) return unchanged;
 
+  const idsToRemove = new Set(removedIds);
+  const itemsById = new Map<string, LibraryItem>();
+  let hasChanges = false;
+
+  // Deletions: keep only the items that weren't removed
   for (const item of current) {
-    if (removed.has(item.id)) {
-      changed = true;
+    if (idsToRemove.has(item.id)) {
+      hasChanges = true;
       continue;
     }
-    byId.set(item.id, item);
+
+    itemsById.set(item.id, item);
   }
 
-  for (const incoming of changes.upserted) {
-    const existing = byId.get(incoming.id);
+  // Additions and updates: the newer version wins
+  for (const incoming of upserted) {
+    const existing = itemsById.get(incoming.id);
     if (existing && existing.updatedAt >= incoming.updatedAt) continue;
-    byId.set(incoming.id, incoming);
-    changed = true;
+
+    itemsById.set(incoming.id, incoming);
+    hasChanges = true;
   }
 
-  if (!changed) return { items: current, changed: false };
+  if (!hasChanges) return unchanged;
 
-  const items = [...byId.values()].sort((a, b) => b.updatedAt - a.updatedAt);
+  // Newest first
+  const items = Array.from(itemsById.values());
+  items.sort((a, b) => b.updatedAt - a.updatedAt);
+
   return { items, changed: true };
 }
