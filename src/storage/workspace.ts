@@ -1,6 +1,7 @@
 import { normalizeComponents } from '../engine/components';
 import type { PixelDoc, ReferenceImage } from '../engine/document';
 import type { Preferences } from '../engine/editor';
+import type { LibraryChanges, LibraryItem } from '../engine/library';
 import type { Outside } from '../engine/outside';
 import type { BoardHistory } from '../engine/editor';
 import {
@@ -81,6 +82,11 @@ export interface StorageAdapter {
   /** The boards' undo histories, kept apart from the workspace (they're bigger and change less). */
   loadHistory?(): Promise<BoardHistory[]>;
   saveHistory?(histories: BoardHistory[]): Promise<void>;
+  /** Shared asset library kept in the browser across all files. */
+  loadLibrary?(): Promise<LibraryItem[]>;
+  saveLibrary?(items: LibraryItem[]): Promise<void>;
+  /** Library items added, updated or removed by another tab since this tab loaded or saved them. */
+  libraryChangedElsewhere?(): Promise<LibraryChanges>;
 }
 
 /** A board as stored in the browser. */

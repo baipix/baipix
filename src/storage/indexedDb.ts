@@ -1,6 +1,8 @@
 import type { BoardHistory } from '../engine/editor';
 import { fileIdOf, type PixelDoc } from '../engine/document';
+import type { LibraryChanges, LibraryItem } from '../engine/library';
 import { packHistories, unpackHistories, type StoredHistory } from './history';
+import { readStoredLibraryItem, storeLibraryItem, type StoredLibraryItem } from './library';
 import {
   fromStored,
   readStoredFile,
@@ -15,9 +17,9 @@ import {
 const DB_NAME = 'baipix';
 /**
  * Version 1 kept the whole workspace as one record; version 2 keeps one record per board; version
- * 3 adds the deleted boards.
+ * 3 adds the deleted boards; version 4 adds the shared asset library.
  */
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 /** Version 1's store: the workspace under `current`, the histories under `history`. */
 const LEGACY_STORE = 'workspace';
 const LEGACY_KEY = 'current';
@@ -30,6 +32,8 @@ const META_KEY = 'current';
 const HISTORIES = 'histories';
 /** Deleted boards, by id, with when: a file deleted by mistake comes back from here, until deleted for good. */
 const TRASH = 'trash';
+/** Shared library items (sprites, tiles, components), one record per item by id. */
+const LIBRARY = 'library';
 
 interface Trashed {
   file: StoredFile;
@@ -47,7 +51,7 @@ function openDb(factory: IDBFactory): Promise<IDBDatabase> {
     const req = factory.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      for (const store of [LEGACY_STORE, FILES, META, HISTORIES, TRASH])
+      for (const store of [LEGACY_STORE, FILES, META, HISTORIES, TRASH, LIBRARY])
         if (!db.objectStoreNames.contains(store)) db.createObjectStore(store);
     };
     req.onsuccess = () => resolve(req.result);
@@ -86,6 +90,8 @@ export class IndexedDbStorage implements StorageAdapter {
   /** The boards this tab holds, as last loaded or saved here: id → `updatedAt`. */
   private known = new Map<string, number>();
   private knownHistories = new Set<string>();
+  /** The library items this tab holds, as last loaded or saved here: id → `updatedAt`. */
+  private knownLibrary = new Map<string, number>();
 
   constructor(private readonly factory: IDBFactory = indexedDB) {}
 
@@ -308,5 +314,72 @@ export class IndexedDbStorage implements StorageAdapter {
       for (const id of removed) store.delete(id);
     });
     this.knownHistories = ids;
+  }
+
+  /** Loads the shared library, newest first, skipping any unreadable record. */
+  async loadLibrary(): Promise<LibraryItem[]> {
+    const db = await this.connect();
+    const stored =
+      (await transact(db, [LIBRARY], 'readonly', (tx) => all<StoredLibraryItem>(tx.objectStore(LIBRARY)))) ??
+      [];
+    const items: LibraryItem[] = [];
+
+    this.knownLibrary.clear();
+    for (const raw of stored) {
+      const item = readStoredLibraryItem(raw);
+      if (!item) continue;
+      items.push(item);
+      this.knownLibrary.set(item.id, item.updatedAt);
+    }
+
+    return items.sort((a, b) => b.updatedAt - a.updatedAt);
+  }
+
+  /** Writes only changed library items and deletes only those this tab removed. */
+  async saveLibrary(items: LibraryItem[]): Promise<void> {
+    const db = await this.connect();
+    const ids = new Set(items.map((item) => item.id));
+    const changed = items.filter((item) => this.knownLibrary.get(item.id) !== item.updatedAt);
+    const removed = [...this.knownLibrary.keys()].filter((id) => !ids.has(id));
+
+    if (!changed.length && !removed.length) return;
+
+    await transact(db, [LIBRARY], 'readwrite', (tx) => {
+      const store = tx.objectStore(LIBRARY);
+      for (const item of changed) store.put(storeLibraryItem(item), item.id);
+      for (const id of removed) store.delete(id);
+    });
+
+    for (const item of changed) this.knownLibrary.set(item.id, item.updatedAt);
+    for (const id of removed) this.knownLibrary.delete(id);
+  }
+
+  /** Reports library items added, updated or removed by another tab since this tab loaded or saved them. */
+  async libraryChangedElsewhere(): Promise<LibraryChanges> {
+    const db = await this.connect();
+    const stored =
+      (await transact(db, [LIBRARY], 'readonly', (tx) => all<StoredLibraryItem>(tx.objectStore(LIBRARY)))) ??
+      [];
+    const present = new Set<string>();
+    const upserted: LibraryItem[] = [];
+
+    for (const raw of stored) {
+      const item = readStoredLibraryItem(raw);
+      if (!item) continue;
+      present.add(item.id);
+      const knownAt = this.knownLibrary.get(item.id);
+      if (knownAt !== undefined && knownAt >= item.updatedAt) continue;
+      this.knownLibrary.set(item.id, item.updatedAt);
+      upserted.push(item);
+    }
+
+    const removedIds: string[] = [];
+    for (const id of [...this.knownLibrary.keys()]) {
+      if (present.has(id)) continue;
+      this.knownLibrary.delete(id);
+      removedIds.push(id);
+    }
+
+    return { upserted, removedIds };
   }
 }

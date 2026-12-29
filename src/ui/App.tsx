@@ -209,6 +209,15 @@ function useRestore(editor: Editor, storage: StorageAdapter): { ready: boolean; 
       }
       if (cancelled) return;
 
+      // Load the shared asset library even on first run (it belongs to the browser, not one file).
+      try {
+        const library = await storage.loadLibrary?.();
+        if (library?.length && !cancelled) editor.loadLibrary(library);
+      } catch {
+        /* library unavailable: keep starting fresh */
+      }
+      if (cancelled) return;
+
       if (!localeResolved) applyLocaleSelection();
 
       if (firstRun) showEmptyHome(editor);
