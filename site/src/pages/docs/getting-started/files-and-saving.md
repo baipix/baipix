@@ -31,6 +31,17 @@ After your first drawing, Baipix asks the browser to keep its storage, so it isn
 
 To use the drawing elsewhere, export it instead: see [Export](../../export/export/), or the code button next to it.
 
+## Share as a link
+
+**File › Share link** copies a link that opens the whole drawing, with its boards, layers and frames. The drawing is inside the link itself, so nothing is stored on a server. Whoever opens it gets their own copy, ready to change, and yours stays as it is.
+
+A very big drawing doesn't fit in a link. Baipix tells you, and offers to download it as a .baipix file instead.
+
+To show a drawing on a website, the same menu has two more choices:
+
+- **Copy embed link** copies a link to a viewer of the drawing, without the editor. It plays the animation, the arrows go through the boards, and **Open in Baipix** opens it in the editor.
+- **Copy embed code** copies an `<iframe>` with that link, ready to paste in a page. Add `&theme=light` or `&theme=dark` to the link to choose its colors, and `&board=2` to open on another board.
+
 ## Manage your files
 
 On the files screen, or in the File menu:

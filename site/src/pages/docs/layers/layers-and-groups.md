@@ -18,6 +18,7 @@ Each part of a drawing can have its own layer: the sky, the background, each cha
 - **Hide** a layer with its eye. <kbd>Alt</kbd>-click the eye to show only that one.
 - **Lock** a layer so nothing draws on it by mistake.
 - **Reorder** by dragging a row, or with **Arrange** in a layer's right-click menu and the Layer menu: <kbd>Ctrl</kbd>+<kbd>]</kbd> brings it forward and <kbd>Ctrl</kbd>+<kbd>[</kbd> sends it backward (<kbd>Alt</kbd>+<kbd>↑</kbd> and <kbd>Alt</kbd>+<kbd>↓</kbd> too), with <kbd>Shift</kbd> to the front or the back of its group.
+- **Guide layer**, in a layer's right-click menu: the layer stays on the canvas to draw against, like a ground line or a few notes, but no export includes it. Choose **Not a guide layer** to export it again.
 - **Right-click on the canvas** with the Move tool: the layer under the pointer, or its group, gets picked and its menu opens there.
 - **Delete**: <kbd>Del</kbd> with nothing selected on the canvas, or Delete layer in its menu. The message that follows has an Undo.
 
