@@ -302,18 +302,25 @@ function samePixels(a: Uint32Array, b: Uint32Array): boolean {
 }
 
 function sameLibraryItem(a: LibraryItem, b: LibraryItem): boolean {
+  // Metadata
   if (a.updatedAt !== b.updatedAt) return false;
   if (a.kind !== b.kind || a.name !== b.name) return false;
+
+  // Image
   if (a.width !== b.width || a.height !== b.height) return false;
   if (!samePixels(a.pixels, b.pixels)) return false;
 
+  // Animation: missing frames count as an empty list
   const framesA = a.frames ?? [];
   const framesB = b.frames ?? [];
   if (framesA.length !== framesB.length) return false;
 
   for (let i = 0; i < framesA.length; i++) {
-    if (framesA[i].duration !== framesB[i].duration) return false;
-    if (!samePixels(framesA[i].pixels, framesB[i].pixels)) return false;
+    const frameA = framesA[i];
+    const frameB = framesB[i];
+
+    if (frameA.duration !== frameB.duration) return false;
+    if (!samePixels(frameA.pixels, frameB.pixels)) return false;
   }
 
   return true;
