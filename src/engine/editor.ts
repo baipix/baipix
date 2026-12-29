@@ -3672,8 +3672,13 @@ export class Editor {
     name?: string,
   ): LibraryItem | null {
     const layer = this.doc.layers[index];
-    const fallback = layer?.name || this.doc.name;
-    const item = libraryItemFromLayer(this.doc, layer, kind, name ?? fallback);
+
+    // Without an explicit name, use the layer's name, then the document's
+    const defaultName = layer?.name || this.doc.name;
+    const itemName = name ?? defaultName;
+
+    const item = libraryItemFromLayer(this.doc, layer, kind, itemName);
+
     return this.pushLibraryItem(item);
   }
 
