@@ -405,8 +405,9 @@ export class IndexedDbStorage implements StorageAdapter {
           const tombstone = readStoredLibraryTombstone(existing);
           if (tombstone && tombstone.deletedAt >= item.updatedAt) return;
 
+          // On a live-vs-live timestamp tie, keep the first committed write so all tabs converge.
           const live = readStoredLibraryItem(existing);
-          if (live && live.updatedAt > item.updatedAt) return;
+          if (live && live.updatedAt >= item.updatedAt) return;
 
           store.put(storeLibraryItem(item), item.id);
           writtenItems.push(item);

@@ -430,4 +430,36 @@ describe('library storage', () => {
     const lateDeleteOnB = await tabB.libraryChangedElsewhere();
     expect(lateDeleteOnB.removed).toEqual([{ id: 'lib_conflict', deletedAt: 500 }]);
   });
+
+  it('keeps the first committed write when two tabs rename in the same millisecond', async () => {
+    const factory = new IDBFactory();
+    const tabA = new IndexedDbStorage(factory);
+    const tabB = new IndexedDbStorage(factory);
+
+    const original = createLibraryItem({
+      id: 'lib_tie',
+      kind: 'sprite',
+      name: 'Original',
+      width: 1,
+      height: 1,
+      pixels: Uint32Array.from([RED]),
+      updatedAt: 100,
+    })!;
+
+    await tabA.saveLibrary([original]);
+    expect(await tabB.loadLibrary()).toHaveLength(1);
+
+    // Both tabs rename in the exact same millisecond (updatedAt: 500).
+    await tabA.saveLibrary([{ ...original, name: 'Tab A', updatedAt: 500 }]);
+    await tabB.saveLibrary([{ ...original, name: 'Tab B', updatedAt: 500 }]);
+
+    // IndexedDB keeps the first committed write ('Tab A').
+    const tabC = new IndexedDbStorage(factory);
+    expect((await tabC.loadLibrary()).map((i) => i.name)).toEqual(['Tab A']);
+
+    // Because Tab B's losing write wasn't recorded in knownLibrary, Tab B adopts 'Tab A' on sync.
+    const syncOnB = await tabB.libraryChangedElsewhere();
+    expect(syncOnB.upserted.map((i) => i.name)).toEqual(['Tab A']);
+    expect(syncOnB.removed).toEqual([]);
+  });
 });
