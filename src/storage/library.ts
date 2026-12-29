@@ -90,24 +90,34 @@ export function readStoredLibraryItem(raw: unknown): LibraryItem | null {
     if (!raw || typeof raw !== 'object') return null;
 
     const entry = raw as Partial<StoredLibraryItem>;
-    if (typeof entry.id !== 'string' || !entry.id.trim()) return null;
-    if (!LIBRARY_KINDS.includes(entry.kind as LibraryKind)) return null;
-    if (!isValidDimension(entry.width) || !isValidDimension(entry.height)) return null;
-    if (!Array.isArray(entry.colors) || !Array.isArray(entry.runs)) return null;
+    const { id, width, height, colors, runs } = entry;
+    const kind = entry.kind as LibraryKind;
 
-    const pixelCount = entry.width * entry.height;
-    const pixels = decodePixels(entry.colors, entry.runs, pixelCount);
+    // Required fields: any invalid one rejects the record
+    if (typeof id !== 'string' || !id.trim()) return null;
+    if (!LIBRARY_KINDS.includes(kind)) return null;
+    if (!isValidDimension(width) || !isValidDimension(height)) return null;
+    if (!Array.isArray(colors) || !Array.isArray(runs)) return null;
+
+    const pixelCount = width * height;
+    const pixels = decodePixels(colors, runs, pixelCount);
+
+    // Optional fields: invalid ones get a default value
     const name = typeof entry.name === 'string' ? cleanLibraryName(entry.name, 'Item') : 'Item';
-    const updatedAt =
-      typeof entry.updatedAt === 'number' && Number.isFinite(entry.updatedAt) ? entry.updatedAt : 0;
-    const frames = entry.kind === 'component' ? readFrames(entry.frames, pixelCount) : undefined;
+
+    const storedDate = entry.updatedAt;
+    const hasValidDate = typeof storedDate === 'number' && Number.isFinite(storedDate);
+    const updatedAt = hasValidDate ? storedDate : 0;
+
+    // Only components can be animated
+    const frames = kind === 'component' ? readFrames(entry.frames, pixelCount) : undefined;
 
     return {
-      id: entry.id,
-      kind: entry.kind as LibraryKind,
+      id,
+      kind,
       name,
-      width: entry.width,
-      height: entry.height,
+      width,
+      height,
       pixels,
       ...(frames && { frames }),
       updatedAt,
