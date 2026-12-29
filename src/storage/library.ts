@@ -34,16 +34,23 @@ function isValidDimension(n: unknown): n is number {
 }
 
 function readFrames(raw: unknown, pixelCount: number): LibraryFrame[] | undefined {
+  // An animation needs at least two frames
   if (!Array.isArray(raw) || raw.length < 2) return undefined;
 
   const frames: LibraryFrame[] = [];
-  for (const entry of raw) {
-    if (!entry || typeof entry !== 'object') return undefined;
-    const f = entry as { duration?: unknown; colors?: unknown; runs?: unknown };
-    if (!Array.isArray(f.colors) || !Array.isArray(f.runs)) return undefined;
 
-    const duration = typeof f.duration === 'number' ? clampDuration(f.duration) : clampDuration(100);
-    frames.push({ duration, pixels: decodePixels(f.colors, f.runs, pixelCount) });
+  for (const entry of raw) {
+    // One invalid frame rejects the whole animation
+    if (!entry || typeof entry !== 'object') return undefined;
+
+    const { duration, colors, runs } = entry as { duration?: unknown; colors?: unknown; runs?: unknown };
+    if (!Array.isArray(colors) || !Array.isArray(runs)) return undefined;
+
+    const rawDuration = typeof duration === 'number' ? duration : 100;
+    const frameDuration = clampDuration(rawDuration);
+    const pixels = decodePixels(colors, runs, pixelCount);
+
+    frames.push({ duration: frameDuration, pixels });
   }
 
   return frames;
