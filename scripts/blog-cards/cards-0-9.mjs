@@ -15,16 +15,13 @@ const dir = `${root}site/public/blog/0-9`;
 const PICTURES = [
   ['tablet', 1237, 877, true],
   ['tablet-upright', 877, 1237, true],
-  ['pressure', 568, 232],
+  // The pen's tip on the end of the top stroke, where it presses hardest (in the picture's CSS pixels).
+  ['pressure', 568, 232, false, 'pressure', { x: 531, y: 84 }],
   ['stamp', 816, 528],
-  ['mix', 862, 448],
-  ['outline', 728, 392],
-  ['dither', 1062, 368],
   ['grayscale', 1552, 432],
   // The two halves of Grayscale, for the before and after slider: same card, same pixels.
   ['grayscale-color', 768, 432, false, 'grayscale-pair'],
   ['grayscale-gray', 768, 432, false, 'grayscale-pair'],
-  ['tiles', 808, 532],
 ];
 const WIDTH = 1100;
 const PAD = 80;
@@ -62,8 +59,31 @@ function pixels(seed, w, h, colors) {
   return out.join('');
 }
 
+/** The same plain stylus as on the tablet shots, its tip at (x, y), going up to the right. */
+function stylus(x, y) {
+  const L = 260,
+    D = 15,
+    cone = 33,
+    angle = -52;
+  const body = `M0 0 L${cone} ${-D / 2} H${L - D / 2} a${D / 2} ${D / 2} 0 0 1 0 ${D} H${cone} Z`;
+  return `<svg width="${WIDTH}" height="2000" style="position:absolute;left:0;top:0;overflow:visible">
+    <defs>
+      <linearGradient id="b" x1="0" y1="${-D / 2}" x2="0" y2="${D / 2}" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#ececef"/><stop offset="1" stop-color="#c4c4ca"/>
+      </linearGradient>
+      <filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+    </defs>
+    <g transform="translate(${x + 8} ${y + 9}) rotate(${angle})" opacity="0.25" filter="url(#s)"><path d="${body}" fill="#000"/></g>
+    <g transform="translate(${x} ${y}) rotate(${angle})">
+      <path d="${body}" fill="url(#b)" stroke="#a9a9b0" stroke-width="1"/>
+      <path d="M0 0 L${cone * 0.32} ${-D * 0.15} V${D * 0.15} Z" fill="#3a3a3e"/>
+      <rect x="${L * 0.62}" y="${-D / 2}" width="${D * 0.12}" height="${D}" fill="#d0d0d6"/>
+    </g>
+  </svg>`;
+}
+
 const browser = await chromium.launch();
-for (const [name, w0, h0, device, seedName = name] of PICTURES) {
+for (const [name, w0, h0, device, seedName = name, tip] of PICTURES) {
   const scale = Math.min(1, (WIDTH - PAD * 2) / w0, MAX_H / h0);
   const w = Math.round(w0 * scale),
     h = Math.round(h0 * scale);
@@ -78,6 +98,7 @@ for (const [name, w0, h0, device, seedName = name] of PICTURES) {
       <style>i{position:absolute;width:12px;height:12px}</style>
       ${pixels(seedName.length * 997 + w0, WIDTH, height, colors)}
       <img src="${src}" style="position:absolute;left:${(WIDTH - w) / 2}px;top:${PAD}px;width:${w}px;height:${h}px;${shadow}" />
+      ${tip ? stylus((WIDTH - w) / 2 + tip.x * scale, PAD + tip.y * scale) : ''}
       </body></html>`;
     const page = await browser.newPage({ viewport: { width: WIDTH, height }, deviceScaleFactor: 2 });
     await page.setContent(html);

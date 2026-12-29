@@ -93,25 +93,25 @@ The frog's pond on the home page was made with it.
 
 **Mix.** In the pencil's options, Mix blends your color into the pixels under the brush, a little more at each pass. It always lands on a color of your palette. Go over it again and it blends one more step. With a pen, pressure sets how much it mixes.
 
-<figure class="card">
-  <img class="for-light" src="/blog/0-9/mix-card-light.webp" width="1100" height="608" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/mix-card-dark.webp" width="1100" height="608" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
+<figure>
+  <img class="for-light" src="/blog/0-9/mix-light.webp" width="862" height="448" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/mix-dark.webp" width="862" height="448" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
   <figcaption>Yellow mixed into blue, one pass at a time.</figcaption>
 </figure>
 
 **Outline as you paint.** In the pencil's … menu. Your stroke gets a 1-pixel outline as you draw, in the next darker color of the palette. When the stroke goes back over itself, it covers its own outline.
 
-<figure class="card">
-  <img class="for-light" src="/blog/0-9/outline-anim-light.webp" width="1100" height="560" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/outline-anim-dark.webp" width="1100" height="560" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
+<figure>
+  <img class="for-light" src="/blog/0-9/outline-anim-light.webp" width="1100" height="550" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/outline-anim-dark.webp" width="1100" height="550" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
   <figcaption>One stroke each, the outline drawn as it goes. The bush's stroke loops back over itself, and covers its own outline.</figcaption>
 </figure>
 
 **Dithering.** Two more patterns, crosshatching and bricks. The patterns are now in a submenu, with a small sample of each in your two colors.
 
-<figure class="card">
-  <img class="for-light" src="/blog/0-9/dither-card-light.webp" width="1100" height="486" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/dither-card-dark.webp" width="1100" height="486" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
+<figure>
+  <img class="for-light" src="/blog/0-9/dither-light.webp" width="1062" height="368" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/dither-dark.webp" width="1062" height="368" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
 </figure>
 
 ## Shapes, lines and skew
@@ -143,9 +143,9 @@ The frog's pond on the home page was made with it.
 
 **Unique tiles.** With the grid on, the line under the canvas counts the drawing's different tiles. Repeated tiles count once. It's the number that matters if you make tiles for the Game Boy, GB Studio or the NES.
 
-<figure class="card">
-  <img class="for-light" src="/blog/0-9/tiles-card-light.webp" width="1100" height="692" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/tiles-card-dark.webp" width="1100" height="692" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
+<figure>
+  <img class="for-light" src="/blog/0-9/tiles-light.webp" width="808" height="532" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/tiles-dark.webp" width="808" height="532" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
 </figure>
 
 ## Share a drawing as a link

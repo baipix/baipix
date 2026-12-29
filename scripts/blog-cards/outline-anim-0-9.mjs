@@ -1,7 +1,7 @@
 // The 0.9 post's Outline as you paint animation: node scripts/blog-cards/outline-anim-0-9.mjs
 // Starts the dev server, draws a stone, a bush whose stroke loops back over itself, and a vine with
 // Outline as you paint on, a little more at each frame, and writes outline-anim-<theme>.webp: the
-// strokes growing on the cover's background, looping after a pause.
+// strokes growing on the board, looping after a pause.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -155,48 +155,15 @@ for (const theme of ['light', 'dark']) {
   }
   for (let i = 0; i < 40; i++) await shot();
   await page.close();
-  // The card: the cover's background with a few pixels, and the board in the middle with rounded corners.
-  const bg = theme === 'dark' ? ['#221d3a', '#1c1d33', '#172232'] : ['#e6defd', '#dfe2fc', '#d8e8fb'];
-  const px = theme === 'dark' ? ['#4a3d8f', '#33407a', '#6e56cf'] : ['#c9bdfa', '#ffffff', '#a996f2'];
-  const spots = [
-    [36, 48],
-    [48, 60],
-    [1020, 36],
-    [1032, 48],
-    [60, 480],
-    [1040, 470],
-    [1052, 482],
-    [540, 24],
-    [300, 520],
-    [800, 516],
-  ];
-  const scale = (W - PAD * 2) / clip.width;
-  const bw = Math.round(clip.width * scale) * 2,
-    bh = Math.round(clip.height * scale) * 2;
-  const top = Math.round((H * 2 - bh) / 2),
-    left = Math.round((W * 2 - bw) / 2);
-  const card = await sharp(
-    Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W * 2}" height="${H * 2}">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset=".5" stop-color="${bg[1]}"/><stop offset="1" stop-color="${bg[2]}"/></linearGradient></defs>
-      <rect width="100%" height="100%" fill="url(#g)"/>
-      ${spots.map(([x, y], i) => `<rect x="${x * 2}" y="${y * 2}" width="24" height="24" fill="${px[i % px.length]}"/>`).join('')}
-    </svg>`),
-  )
-    .png()
-    .toBuffer();
-  const mask = Buffer.from(
-    `<svg width="${bw}" height="${bh}"><rect width="${bw}" height="${bh}" rx="24" fill="#fff"/></svg>`,
-  );
+  // The board alone, scaled up with its pixels kept sharp.
   const n = frame;
+  const scale = (W * 2) / (clip.width * 2);
+  const bw = W * 2,
+    bh = Math.round(clip.height * 2 * scale);
   for (let i = 0; i < n; i++) {
     const f = `${dir}/f${String(i).padStart(4, '0')}.png`;
-    const board = await sharp(f)
+    await sharp(f)
       .resize(bw, bh, { kernel: 'nearest' })
-      .composite([{ input: mask, blend: 'dest-in' }])
-      .png()
-      .toBuffer();
-    await sharp(card)
-      .composite([{ input: board, left, top }])
       .png()
       .toFile(`${dir}/c${String(i).padStart(4, '0')}.png`);
   }
