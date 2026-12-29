@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- The 0.9 post's phone picture, rendered at 2× by the cover script: the phone with its one toolbar,
+     and the same phone with all the tools open, side by side on the cover's background with a few
+     pixels here and there. ?dark for the dark one. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1100px;
+        height: 880px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 72px;
+        background: linear-gradient(135deg, #e6defd 0%, #dfe2fc 50%, #d8e8fb 100%);
+      }
+      .dark body {
+        background: linear-gradient(135deg, #221d3a 0%, #1c1d33 50%, #172232 100%);
+      }
+      img {
+        position: relative;
+        height: 760px;
+      }
+      .px {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <img id="a" alt="" />
+    <img id="b" alt="" />
+    <script>
+      const dark = location.search.includes('dark');
+      if (dark) document.documentElement.classList.add('dark');
+      const theme = dark ? 'dark' : 'light';
+      a.src = `../../site/public/blog/0-9/phone-${theme}.webp`;
+      b.src = `../../site/public/blog/0-9/phone-tools-${theme}.webp`;
+      const colors = dark
+        ? ['#4a3d8f', '#33407a', '#6e56cf', '#2c3d5c', '#5a4bb0']
+        : ['#c9bdfa', '#b9c6f7', '#ffffff', '#a996f2', '#cfe0fb'];
+      const spots = [
+        [60, 80],
+        [72, 92],
+        [140, 300],
+        [90, 520],
+        [102, 520],
+        [102, 532],
+        [200, 760],
+        [40, 660],
+        [980, 70],
+        [992, 82],
+        [1040, 240],
+        [920, 420],
+        [932, 432],
+        [1020, 600],
+        [960, 780],
+        [972, 780],
+        [530, 40],
+        [542, 52],
+        [560, 830],
+        [250, 140],
+        [850, 160],
+      ];
+      spots.forEach(([x, y], i) => {
+        const d = document.createElement('i');
+        d.className = 'px';
+        d.style.left = x + 'px';
+        d.style.top = y + 'px';
+        d.style.background = colors[i % colors.length];
+        document.body.prepend(d);
+      });
+    </script>
+  </body>
+</html>

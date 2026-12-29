@@ -68,13 +68,9 @@ On a phone, there's now one toolbar at the bottom instead of three bars. It has 
 
 The timeline on a touch screen is a strip of thumbnails that scrolls under your finger. A long press on a frame opens its menu.
 
-<figure class="device">
-  <div style="display: flex; gap: 24px; justify-content: center">
-    <img class="for-light" src="/blog/0-9/phone-light.webp" width="425" height="960" style="max-width: 46%" alt="Baipix on a phone: the frog in the middle, and at the bottom the pencil's options and the one toolbar with the two colors, the pencil, the eraser, the bucket, the selection, the move tool and a button for the others." loading="lazy" />
-    <img class="for-dark" src="/blog/0-9/phone-dark.webp" width="425" height="960" style="max-width: 46%" alt="Baipix on a phone: the frog in the middle, and at the bottom the pencil's options and the one toolbar with the two colors, the pencil, the eraser, the bucket, the selection, the move tool and a button for the others." loading="lazy" />
-    <img class="for-light" src="/blog/0-9/phone-tools-light.webp" width="425" height="960" style="max-width: 46%" alt="The same phone with all the tools open in a sheet, each with its name: Select and move, Draw, Shapes, Shade and rework." loading="lazy" />
-    <img class="for-dark" src="/blog/0-9/phone-tools-dark.webp" width="425" height="960" style="max-width: 46%" alt="The same phone with all the tools open in a sheet, each with its name: Select and move, Draw, Shapes, Shade and rework." loading="lazy" />
-  </div>
+<figure>
+  <img class="for-light" src="/blog/0-9/phones-light.webp" width="1100" height="880" alt="Two phones side by side on a soft violet background: on the left Baipix with the frog and the one toolbar at the bottom, with the two colors, the pencil, the eraser, the bucket, the selection, the move tool and a button for the others; on the right the same phone with all the tools open in a sheet, each with its name." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/phones-dark.webp" width="1100" height="880" alt="Two phones side by side on a soft violet background: on the left Baipix with the frog and the one toolbar at the bottom, with the two colors, the pencil, the eraser, the bucket, the selection, the move tool and a button for the others; on the right the same phone with all the tools open in a sheet, each with its name." loading="lazy" />
   <figcaption>The one toolbar, and all the tools with their names.</figcaption>
 </figure>
 
