@@ -1,11 +1,10 @@
 ---
 title: 'Baipix 0.9: drawing, and tablets'
 description: 'Baipix on an iPad, with a pen that draws and fingers that move the canvas. Plus a Stamp tool, a mixing brush, outlines as you paint, skew, polygons, drawings shared as a link, and German, Chinese and Persian.'
-date: '2026-12-21'
+date: '2026-12-29'
 category: news
 author: Todo-bai
 cover: /blog/0-9/cover.jpg
-draft: true
 ---
 
 Baipix 0.9 is out. The last release was about making things move. This one is about drawing, and about drawing on a tablet.
