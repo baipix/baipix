@@ -12,9 +12,9 @@ Baipix 0.9 is out. The last release was about making things move. This one is ab
 
 Until now, Baipix on an iPad was the phone layout, stretched. Now a tablet gets its own layout. The pen draws while your fingers move the canvas, and pressing harder makes a bigger stroke. There are also a few new tools and brushes.
 
-<figure class="device">
-  <img class="for-light" src="/blog/0-9/tablet-light.webp" width="1237" height="877" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
-  <img class="for-dark" src="/blog/0-9/tablet-dark.webp" width="1237" height="877" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
+<figure>
+  <img class="for-light" src="/blog/0-9/tablet-card-light.webp" width="1100" height="826" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
+  <img class="for-dark" src="/blog/0-9/tablet-card-dark.webp" width="1100" height="826" alt="The frog on its lily pad in Baipix on a tablet held sideways: the tools in a rail down the left edge, the layers and the properties on each side, a short top bar, and the pencil's options at the bottom." />
   <figcaption>The frog from the home page. <a href="/app/?open=/blog/0-9/frog.baipix">Open it in Baipix</a>.</figcaption>
 </figure>
 
@@ -41,9 +41,9 @@ The top bar is shorter. The logo opens the menus, and the drawing's name lets yo
 
 Held upright, an iPad used to get the phone's layout. Now the panels stay closed to leave room for the drawing. They open over it from the top bar, and a tap beside them closes them. The palette becomes a strip along the bottom. A tap picks the color you draw with, and a long press picks the one behind.
 
-<figure class="device">
-  <img class="for-light" src="/blog/0-9/tablet-upright-light.webp" width="877" height="1237" style="max-width: 440px; margin-inline: auto" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/tablet-upright-dark.webp" width="877" height="1237" style="max-width: 440px; margin-inline: auto" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
+<figure>
+  <img class="for-light" src="/blog/0-9/tablet-upright-card-light.webp" width="1100" height="920" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/tablet-upright-card-dark.webp" width="1100" height="920" alt="Baipix on a tablet held upright: the frog in the middle, the Properties panel open over it on the right, and the palette as a strip of swatches along the bottom." loading="lazy" />
 </figure>
 
 ## The pen draws, fingers move
@@ -55,8 +55,8 @@ With an Apple Pencil or an S Pen, **Stylus mode** turns on by itself the first t
 With Dithering on, pressure sets how much of the pattern goes down. A light touch puts down one pixel in four, and pressing harder fills it in.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/pressure-light.webp" width="568" height="232" alt="Two violet strokes drawn with a pen, from a light touch on the left to a heavy one on the right: the first grows from 1 pixel to 6, the second, with Dithering on, starts as a sparse checkerboard and fills in." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/pressure-dark.webp" width="568" height="232" alt="Two violet strokes drawn with a pen, from a light touch on the left to a heavy one on the right: the first grows from 1 pixel to 6, the second, with Dithering on, starts as a sparse checkerboard and fills in." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/pressure-card-light.webp" width="1100" height="392" alt="Two violet strokes drawn with a pen, from a light touch on the left to a heavy one on the right: the first grows from 1 pixel to 6, the second, with Dithering on, starts as a sparse checkerboard and fills in." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/pressure-card-dark.webp" width="1100" height="392" alt="Two violet strokes drawn with a pen, from a light touch on the left to a heavy one on the right: the first grows from 1 pixel to 6, the second, with Dithering on, starts as a sparse checkerboard and fills in." loading="lazy" />
   <figcaption>The same gesture twice, pressing harder as it goes. The second time with Dithering on.</figcaption>
 </figure>
 
@@ -83,8 +83,8 @@ The **Stamp** tool (<kbd>N</kbd>) paints with small pieces of pixel art. It come
 Click to place one, or drag to scatter them. Each stamp picks a shape, a flip and a small shift, so a patch of grass doesn't look copied and pasted. Density sets the spacing.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/stamp-light.webp" width="816" height="528" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/stamp-dark.webp" width="816" height="528" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/stamp-card-light.webp" width="1100" height="688" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/stamp-card-dark.webp" width="1100" height="688" alt="The frog's pond in the editor with the Stamp tool, and its picker open beside it: grass, leaves, clouds and stones, each a small square of pixel art." loading="lazy" />
 </figure>
 
 The frog's pond on the home page was made with it.
@@ -94,24 +94,24 @@ The frog's pond on the home page was made with it.
 **Mix.** In the pencil's options, Mix blends your color into the pixels under the brush, a little more at each pass. It always lands on a color of your palette. Go over it again and it blends one more step. With a pen, pressure sets how much it mixes.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/mix-light.webp" width="862" height="448" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/mix-dark.webp" width="862" height="448" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/mix-card-light.webp" width="1100" height="608" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/mix-card-dark.webp" width="1100" height="608" alt="Three yellow strokes mixed into a blue board, each a color of the Endesga 32 palette: after one pass a grayish blue, after two a peach, after three a pale cream." loading="lazy" />
   <figcaption>Yellow mixed into blue, one pass at a time.</figcaption>
 </figure>
 
 **Outline as you paint.** In the pencil's … menu. Your stroke gets a 1-pixel outline as you draw, in the next darker color of the palette. When the stroke goes back over itself, it covers its own outline.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/outline-light.webp" width="728" height="392" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/outline-dark.webp" width="728" height="392" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/outline-card-light.webp" width="1100" height="552" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/outline-card-dark.webp" width="1100" height="552" alt="Three shapes drawn with Outline as you paint: a gray stone, a green bush whose stroke loops back over itself without an outline inside, and a thin orange vine, each with a 1-pixel border in a darker shade of its color." loading="lazy" />
   <figcaption>One stroke each. The bush's stroke loops back over itself, and covers its own outline.</figcaption>
 </figure>
 
 **Dithering.** Two more patterns, crosshatching and bricks. The patterns are now in a submenu, with a small sample of each in your two colors.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/dither-light.webp" width="1062" height="368" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/dither-dark.webp" width="1062" height="368" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/dither-card-light.webp" width="1100" height="486" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/dither-card-dark.webp" width="1100" height="486" alt="Two strokes on the canvas, one in crosshatching in two blues, one in bricks in dark brown and peach, beside the pencil's … menu with its Dithering submenu open: each pattern with a small sample in the two colors, Bricks ticked." loading="lazy" />
 </figure>
 
 ## Shapes, lines and skew
@@ -129,16 +129,16 @@ The frog's pond on the home page was made with it.
 **Grayscale.** View › Grayscale (<kbd>Shift</kbd>+<kbd>B</kbd>) shows the canvas in gray while you keep drawing in color. Two shades that looked different can turn out to be the same. Your pixels don't change.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/grayscale-light.webp" width="1552" height="432" alt="The frog's pond twice, in color, and in gray with View › Grayscale on." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/grayscale-dark.webp" width="1552" height="432" alt="The frog's pond twice, in color, and in gray with View › Grayscale on." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/grayscale-card-light.webp" width="1100" height="422" alt="The frog's pond twice, in color, and in gray with View › Grayscale on." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/grayscale-card-dark.webp" width="1100" height="422" alt="The frog's pond twice, in color, and in gray with View › Grayscale on." loading="lazy" />
   <figcaption>The same pond, in color and in gray.</figcaption>
 </figure>
 
 **Unique tiles.** With the grid on, the line under the canvas counts the drawing's different tiles. Repeated tiles count once. It's the number that matters if you make tiles for the Game Boy, GB Studio or the NES.
 
 <figure>
-  <img class="for-light" src="/blog/0-9/tiles-light.webp" width="808" height="532" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
-  <img class="for-dark" src="/blog/0-9/tiles-dark.webp" width="808" height="532" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
+  <img class="for-light" src="/blog/0-9/tiles-card-light.webp" width="1100" height="692" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
+  <img class="for-dark" src="/blog/0-9/tiles-card-dark.webp" width="1100" height="692" alt="The frog's pond with the grid on, and the line above the canvas: 64×36 px, 4 layers, 24 colors, 34 unique tiles (8×8)." loading="lazy" />
 </figure>
 
 ## Share a drawing as a link
