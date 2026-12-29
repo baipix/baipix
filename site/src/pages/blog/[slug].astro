@@ -198,6 +198,20 @@ const SHARE = [
       range.closest<HTMLElement>('.compare')!.style.setProperty('--pos', `${range.value}%`),
     );
 
+  // The viewer for websites gets the page's light or dark colors, and follows a switch.
+  const embeds = document.querySelectorAll<HTMLIFrameElement>('.post-body .embed iframe[data-src]');
+  const pageTheme = () =>
+    document.documentElement.dataset.theme ??
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const themeEmbeds = () => {
+    for (const frame of embeds)
+      frame.src = frame.dataset.src!.replace('?embed=1', `?embed=1&theme=${pageTheme()}`);
+  };
+  if (embeds.length) {
+    themeEmbeds();
+    new MutationObserver(themeEmbeds).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  }
+
   // A picture opens bigger on a click, over the page; a click anywhere or Escape closes it.
   const box = document.createElement('dialog');
   box.className = 'post-zoom';
@@ -522,6 +536,13 @@ const SHARE = [
   }
   /* Before and after: the second picture over the first, cut at the line, which a slider over the
      whole picture moves. */
+  .post-body :global(.embed iframe) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1100 / 640;
+    border: 0;
+    border-radius: 12px;
+  }
   .post-body :global(.compare-frame) {
     position: relative;
     border-radius: 12px;
