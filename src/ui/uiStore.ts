@@ -16,6 +16,7 @@ export type DialogState =
   | { type: 'export' }
   | { type: 'code' }
   | { type: 'canvasSize' }
+  | { type: 'sendToGallery'; name: string; size: string }
   | { type: 'confirm'; title: string; message: string; confirmLabel: string; onConfirm: () => void }
   | { type: 'output'; title: string; message: string; image?: string; text?: string }
   | {

@@ -23,6 +23,7 @@ import { SHORTCUT_GROUPS } from './shortcuts';
 import { ExportOptions } from '../panels/RightPanel';
 import { DOCS_URL } from '../links';
 import { CodeDialog } from './CodeDialog';
+import { SendToGalleryDialog } from './SendToGalleryDialog';
 
 /** The sizes of the files changed last, different ones only, newest first. */
 function recentSizes(files: { width: number; height: number; updatedAt: number }[], count = 3) {
@@ -357,6 +358,8 @@ export function Dialogs() {
       return <ExportDialog />;
     case 'code':
       return <CodeDialog />;
+    case 'sendToGallery':
+      return <SendToGalleryDialog name={dialog.name} size={dialog.size} />;
     case 'canvasSize':
       return <CanvasSizeDialog />;
     case 'upscaled':
