@@ -3654,8 +3654,14 @@ export class Editor {
   /** Adds the active layer's pixels inside the current selection to the library as a sprite or tile. */
   addLibraryItemFromSelection(kind: FlatLibraryKind, name?: string): LibraryItem | null {
     const layer = activeLayer(this.doc);
-    const fallback = layer?.name || this.doc.name;
-    const item = libraryItemFromSelection(this.doc, layer, this.active.selection, kind, name ?? fallback);
+    const { selection } = this.active;
+
+    // Without an explicit name, use the layer's name, then the document's
+    const defaultName = layer?.name || this.doc.name;
+    const itemName = name ?? defaultName;
+
+    const item = libraryItemFromSelection(this.doc, layer, selection, kind, itemName);
+
     return this.pushLibraryItem(item);
   }
 
