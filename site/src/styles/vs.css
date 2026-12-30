@@ -1,4 +1,4 @@
-/* The comparison pages (Piskel, Aseprite, Pixilart): the side-by-side table and what goes around it. */
+/* The comparison pages (Piskel, Aseprite, Pixilart, the iPad): the side-by-side table and what goes around it. */
 .vs-scroll {
   margin-top: 40px;
   overflow-x: auto;
@@ -82,6 +82,50 @@
   }
   .vs tbody tr:not(:last-child) td {
     border-bottom: 1px solid var(--line);
+  }
+}
+/* The iPad page puts two apps next to Baipix: three answers on each line. On a phone they go one under the
+   other below the label, each with its name, since three columns would not fit. */
+.vs-three {
+  min-width: 820px;
+}
+.vs-three tbody th {
+  width: 16%;
+}
+.vs-three td {
+  width: 28%;
+}
+@media (max-width: 700px) {
+  .vs-three {
+    min-width: 0;
+  }
+  .vs-three thead {
+    display: none;
+  }
+  .vs-three tr {
+    grid-template-columns: 1fr;
+  }
+  .vs-three tbody th,
+  .vs-three td {
+    width: auto;
+  }
+  .vs-three tbody td {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .vs-three tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .vs-three tbody tr:not(:last-child) td:not(:last-child) {
+    border-bottom: 0;
+  }
+  .vs-three tbody td:last-child {
+    padding-bottom: 12px;
   }
 }
 .sr-only {

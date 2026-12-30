@@ -48,6 +48,7 @@ Baipix is made for pixel artists, game developers and designers who want pixel a
 - [A free Pixilart alternative](${url('pixilart-alternative/')}): Baipix next to Pixilart, line by line, what each does well, and how to bring your drawings over.
 - [A Pixelorama alternative](${url('pixelorama-alternative/')}): Baipix next to Pixelorama, line by line, what each does well, and how to move a drawing between them.
 - [A Lospec Pixel Editor alternative](${url('lospec-pixel-editor-alternative/')}): Baipix next to the Lospec Pixel Editor, line by line, what it does well, and how to keep using Lospec palettes.
+- [Pixel art on an iPad](${url('pixel-art-on-ipad/')}): Baipix in Safari on an iPad with the Apple Pencil, next to Pixaki and Resprite, line by line, what each does well, and how to bring a drawing over.
 ${posts.length ? `- [Blog](${url('blog/')}): news and tutorials, the newest first.\n` : ''}- [Source code on GitHub](${REPO_URL}): README, how to run it locally, how to contribute.
 - [Release notes](${url('changelog/')}): what each version of the editor brought, newest first.
 - [Roadmap](${url('roadmap/')}): what's being worked on now, what comes next, and the road to 1.0.
