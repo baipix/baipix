@@ -26,6 +26,13 @@ const features = [
     icon: ['#######', '#.#...#', '#.#...#', '#.#...#', '#.#...#', '#.#...#', '#######'],
   },
   {
+    title: 'On phones and tablets',
+    tone: 'start',
+    href: 'pixel-art-on-ipad/',
+    text: 'A layout made for a finger on a phone or a tablet. With a pen, the pen draws and your fingers move and zoom the canvas, and pressing harder draws bigger. No app to install: it runs in the browser, Safari on iPad included.',
+    icon: ['.#####.', '.#...#.', '.#...#.', '.#...#.', '.#...#.', '.#.#.#.', '.#####.'],
+  },
+  {
     title: 'Clean vector export',
     tone: 'export',
     text: 'Every color becomes a single SVG path, and your layers stay layers. Copy as SVG and paste it straight into Figma or Illustrator, export a PNG from 1× to 32×, or an .aseprite file to keep working in Aseprite.',
@@ -36,6 +43,12 @@ const features = [
     tone: 'export',
     text: 'Space pixels apart for an LED or dot-matrix look, right on the canvas, and exported as real vector.',
     icon: ['#.#.#.#', '.......', '#.#.#.#', '.......', '#.#.#.#', '.......', '#.#.#.#'],
+  },
+  {
+    title: 'Share as a link',
+    tone: 'export',
+    text: 'File › Share link copies a link that holds the whole drawing, with nothing stored on a server: whoever opens it gets their own copy. The embed code shows it on a website, in a small viewer that plays the animation and goes through the boards.',
+    icon: ['...#...', '..###..', '.#.#.#.', '...#...', '#..#..#', '#.....#', '#######'],
   },
   {
     title: 'Colors that follow the palette',
@@ -52,7 +65,7 @@ const features = [
   {
     title: 'Drawing, pixel by pixel',
     tone: 'draw',
-    text: 'A pixel-perfect pencil with a stabilizer, a lasso fill, a spray, a gradient in palette colors, dithering patterns, shapes from lines to hearts, a lasso and a magic wand, and brushes made from your own selection.',
+    text: 'A pixel-perfect pencil with a stabilizer, Mix to blend within the palette, an outline as you paint, dithering, a gradient in palette colors, shapes from lines to hearts, the Stamp tool for grass and stones in your palette, and brushes from your own selection.',
     icon: ['...#...', '..###..', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'],
   },
   {
@@ -207,7 +220,7 @@ const features = [
           <article class="feature" data-tone={f.tone}>
             <PixelIcon rows={f.icon} size={24} />
             <h3>
-              <a href={`${base}draw/#${f.tone}`}>{f.title}</a>
+              <a href={`${base}${f.href ?? `draw/#${f.tone}`}`}>{f.title}</a>
             </h3>
             <p class="muted">{f.text}</p>
             <span class="feature-arrow" aria-hidden="true">
@@ -527,8 +540,9 @@ const features = [
     border-bottom: 1px solid var(--line);
   }
   /*
-   * Each card leads to its section of the Draw page, in that section's accent. The link is the
-   * title (a clear link text), stretched over the whole card so all of it is clickable.
+   * Each card leads to its section of the Draw page (or to a page of its own), in that section's
+   * accent. The link is the title (a clear link text), stretched over the whole card so all of it
+   * is clickable.
    */
   .feature {
     position: relative;
@@ -618,6 +632,13 @@ const features = [
   }
   .feature p {
     font-size: 15px;
+  }
+
+  /* In three columns, a last card alone with one other takes the rest of the row. */
+  @media (min-width: 861px) {
+    .feature:last-child:nth-child(3n + 2) {
+      grid-column: span 2;
+    }
   }
 
   /* ---- Small screens ---- */
