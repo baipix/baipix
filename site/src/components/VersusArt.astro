@@ -2,7 +2,7 @@
 /**
  * The top of a comparison page: a skater rolling by, a logo held up in each hand, the other
  * editor's behind and ours in front. It is a Baipix file (art/piskel-and-baipix.baipix,
- * aseprite-and-baipix, pixilart-and-baipix or pixelorama-and-baipix: four frames, four layers),
+ * aseprite-and-baipix, pixilart-and-baipix, pixelorama-and-baipix or lospec-and-baipix: four frames, four layers),
  * rendered at build time. Its ink follows the theme. With reduced motion, the first
  * frame stays.
  */
@@ -11,18 +11,19 @@ import { DEFAULT_DURATION, frameCount } from '../../../src/engine/frames';
 import { renderGeometry, toSvg } from '../../../src/engine/export/svg';
 import { fileFromJson } from '../../../src/storage/fileFormat';
 import aseprite from '../art/aseprite-and-baipix.baipix?raw';
+import lospec from '../art/lospec-and-baipix.baipix?raw';
 import pixelorama from '../art/pixelorama-and-baipix.baipix?raw';
 import piskel from '../art/piskel-and-baipix.baipix?raw';
 import pixilart from '../art/pixilart-and-baipix.baipix?raw';
 
 interface Props {
   /** The other editor, whose logo the skater holds. */
-  other: 'Piskel' | 'Aseprite' | 'Pixilart' | 'Pixelorama';
+  other: 'Piskel' | 'Aseprite' | 'Pixilart' | 'Pixelorama' | 'Lospec';
 }
 const { other } = Astro.props;
 
 const [doc] = fileFromJson(
-  { Piskel: piskel, Aseprite: aseprite, Pixilart: pixilart, Pixelorama: pixelorama }[other],
+  { Piskel: piskel, Aseprite: aseprite, Pixilart: pixilart, Pixelorama: pixelorama, Lospec: lospec }[other],
 );
 /** Each page has its own skater. */
 const outfit = {
@@ -30,6 +31,7 @@ const outfit = {
   Aseprite: 'a cap, an orange t-shirt and jean shorts',
   Pixilart: 'a beanie, a yellow t-shirt and jeans',
   Pixelorama: 'a red t-shirt and grey trousers',
+  Lospec: 'a purple beanie, a pink t-shirt and brown trousers',
 }[other];
 const frames = Array.from({ length: frameCount(doc) }, (_, f) => ({
   svg: toSvg(
