@@ -24,6 +24,9 @@ export const ko: Record<MessageKey, string> = {
   'default.brush': '브러시 {n}',
   'default.pastedImage': '붙여넣은 이미지',
   'default.image': '이미지',
+  'default.librarySprite': '스프라이트 {n}',
+  'default.libraryTile': '타일 {n}',
+  'default.libraryComponent': '컴포넌트 {n}',
 
   'panel.left': '파일 및 레이어',
   'panel.fold': '패널 접기',

@@ -24,6 +24,9 @@ export const zh: Record<MessageKey, string> = {
   'default.brush': '画笔 {n}',
   'default.pastedImage': '粘贴的图片',
   'default.image': '图片',
+  'default.librarySprite': '精灵 {n}',
+  'default.libraryTile': '图块 {n}',
+  'default.libraryComponent': '组件 {n}',
 
   'panel.left': '文件与图层',
   'panel.fold': '折叠面板',

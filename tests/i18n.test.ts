@@ -188,6 +188,9 @@ describe('t() bidi isolates (RTL prototype)', () => {
       'default.board',
       'default.myPalette',
       'default.brush',
+      'default.librarySprite',
+      'default.libraryTile',
+      'default.libraryComponent',
     ] as const) {
       expect(tPlain(key, { n: 2 })).not.toMatch(/[\u2068\u2069]/);
     }

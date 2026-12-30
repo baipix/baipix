@@ -314,6 +314,10 @@ export interface EditorLabels {
   palette: (n: number) => string;
   /** Name of a file's n-th board. */
   board: (n: number) => string;
+  /** Default names for library items. */
+  librarySprite: (n: number) => string;
+  libraryTile: (n: number) => string;
+  libraryComponent: (n: number) => string;
 }
 
 export type Notice =
@@ -416,6 +420,9 @@ const DEFAULT_LABELS: EditorLabels = {
   brush: (n) => `Brush ${n}`,
   palette: (n) => `My palette ${n}`,
   board: (n) => `Board ${n}`,
+  librarySprite: (n) => `Sprite ${n}`,
+  libraryTile: (n) => `Tile ${n}`,
+  libraryComponent: (n) => `Component ${n}`,
 };
 
 /** The palette a new file starts with, like its two colors: to pick from at once, changed anytime. */
@@ -3659,8 +3666,27 @@ export class Editor {
     }
   }
 
-  private defaultLibraryName(layer: Layer | undefined, name?: string): string {
-    return name ?? (layer?.name || this.doc.name);
+  private defaultLibraryName(kind: FlatLibraryKind | 'component', name?: string): string {
+    if (name !== undefined) return name;
+
+    // Name generator for each kind, e.g. number => "Sprite 1"
+    const nameGenerators = {
+      sprite: this.labels.librarySprite,
+      tile: this.labels.libraryTile,
+      component: this.labels.libraryComponent,
+    };
+    const getName = nameGenerators[kind];
+
+    const usedNames = new Set(this.library.map((item) => item.name));
+
+    // Find the first number whose name isn't taken
+    let number = 1;
+
+    while (usedNames.has(getName(number))) {
+      number++;
+    }
+
+    return getName(number);
   }
 
   /** Adds the active layer's pixels inside the current selection to the library as a sprite or tile. */
@@ -3668,7 +3694,7 @@ export class Editor {
     const layer = activeLayer(this.doc);
     const { selection } = this.active;
 
-    const itemName = this.defaultLibraryName(layer, name);
+    const itemName = this.defaultLibraryName(kind, name);
     const item = libraryItemFromSelection(this.doc, layer, selection, kind, itemName);
 
     return this.pushLibraryItem(item);
@@ -3681,7 +3707,7 @@ export class Editor {
     name?: string,
   ): LibraryItem | null {
     const layer = this.doc.layers[index];
-    const itemName = this.defaultLibraryName(layer, name);
+    const itemName = this.defaultLibraryName(kind, name);
     const item = libraryItemFromLayer(this.doc, layer, kind, itemName);
 
     return this.pushLibraryItem(item);
@@ -3690,7 +3716,7 @@ export class Editor {
   /** Adds a master component to the library, preserving its frame size, animation frames and durations. */
   addLibraryItemFromComponent(index = this.doc.activeLayer, name?: string): LibraryItem | null {
     const layer = this.doc.layers[index];
-    const itemName = this.defaultLibraryName(layer, name);
+    const itemName = this.defaultLibraryName('component', name);
     const item = libraryItemFromComponent(this.doc, layer, itemName);
 
     return this.pushLibraryItem(item);

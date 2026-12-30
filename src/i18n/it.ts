@@ -24,6 +24,9 @@ export const it: Record<MessageKey, string> = {
   'default.brush': 'Pennello {n}',
   'default.pastedImage': 'Immagine incollata',
   'default.image': 'Immagine',
+  'default.librarySprite': 'Sprite {n}',
+  'default.libraryTile': 'Tessera {n}',
+  'default.libraryComponent': 'Componente {n}',
 
   'panel.left': 'File e livelli',
   'panel.fold': 'Comprimi il pannello',

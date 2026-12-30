@@ -24,6 +24,9 @@ export const fr: Record<MessageKey, string> = {
   'default.brush': 'Pinceau {n}',
   'default.pastedImage': 'Image collée',
   'default.image': 'Image',
+  'default.librarySprite': 'Sprite {n}',
+  'default.libraryTile': 'Tuile {n}',
+  'default.libraryComponent': 'Composant {n}',
 
   'panel.left': 'Fichiers et calques',
   'panel.fold': 'Replier le panneau',

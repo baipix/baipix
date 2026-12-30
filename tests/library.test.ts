@@ -259,6 +259,45 @@ describe('engine library helpers', () => {
 });
 
 describe('editor library commands', () => {
+  it('generates unique default names and reuses available numbers', () => {
+    const editor = new Editor();
+
+    editor.loadDocuments([
+      (() => {
+        const doc = createDocument('Art', 4, 4);
+        doc.layers[0].pixels[0] = RED;
+        return doc;
+      })(),
+    ]);
+
+    // An existing name from another item type must not be duplicated.
+    const customTile = editor.addLibraryItemFromLayer('tile', 0, 'Sprite 1');
+    expect(customTile!.name).toBe('Sprite 1');
+
+    const sprite1 = editor.addLibraryItemFromLayer('sprite', 0);
+    expect(sprite1!.name).toBe('Sprite 2');
+
+    const sprite2 = editor.addLibraryItemFromLayer('sprite', 0);
+    expect(sprite2!.name).toBe('Sprite 3');
+
+    const tile = editor.addLibraryItemFromLayer('tile', 0);
+    expect(tile!.name).toBe('Tile 1');
+
+    expect(editor.createComponent()).toBe(true);
+
+    const component = editor.addLibraryItemFromComponent(0);
+    expect(component!.name).toBe('Component 1');
+
+    // Reuse the first available number after deletion.
+    expect(editor.deleteLibraryItem(customTile!.id)).toBe(true);
+
+    const reusedSprite = editor.addLibraryItemFromLayer('sprite', 0);
+    expect(reusedSprite!.name).toBe('Sprite 1');
+
+    const names = editor.getLibrary().map((item) => item.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it('adds from selection, layer and component, renames, deletes and notifies persistence', () => {
     const editor = new Editor();
     const persist = vi.fn();

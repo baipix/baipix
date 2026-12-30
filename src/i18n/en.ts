@@ -23,6 +23,9 @@ export const en = {
   'default.brush': 'Brush {n}',
   'default.pastedImage': 'Pasted image',
   'default.image': 'Image',
+  'default.librarySprite': 'Sprite {n}',
+  'default.libraryTile': 'Tile {n}',
+  'default.libraryComponent': 'Component {n}',
 
   'panel.left': 'Files and layers',
   'panel.fold': 'Fold the panel',

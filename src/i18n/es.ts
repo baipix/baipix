@@ -24,6 +24,9 @@ export const es: Record<MessageKey, string> = {
   'default.brush': 'Pincel {n}',
   'default.pastedImage': 'Imagen pegada',
   'default.image': 'Imagen',
+  'default.librarySprite': 'Sprite {n}',
+  'default.libraryTile': 'Baldosa {n}',
+  'default.libraryComponent': 'Componente {n}',
 
   'panel.left': 'Archivos y capas',
   'panel.fold': 'Plegar el panel',

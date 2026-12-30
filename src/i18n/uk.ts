@@ -24,6 +24,9 @@ export const uk: Record<MessageKey, string> = {
   'default.brush': 'Пензель {n}',
   'default.pastedImage': 'Вставлене зображення',
   'default.image': 'Зображення',
+  'default.librarySprite': 'Спрайт {n}',
+  'default.libraryTile': 'Тайл {n}',
+  'default.libraryComponent': 'Компонент {n}',
 
   'panel.left': 'Файли та шари',
   'panel.fold': 'Згорнути панель',

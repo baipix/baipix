@@ -24,6 +24,9 @@ export const ja: Record<MessageKey, string> = {
   'default.brush': 'ブラシ{n}',
   'default.pastedImage': '貼り付けた画像',
   'default.image': '画像',
+  'default.librarySprite': 'スプライト{n}',
+  'default.libraryTile': 'タイル{n}',
+  'default.libraryComponent': 'コンポーネント{n}',
 
   'panel.left': 'ファイルとレイヤー',
   'panel.fold': 'パネルを折りたたむ',

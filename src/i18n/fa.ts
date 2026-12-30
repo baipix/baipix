@@ -25,6 +25,9 @@ export const fa: Record<MessageKey, string> = {
   'default.brush': 'قلم‌مو {n}',
   'default.pastedImage': 'تصویر جای‌گذاری‌شده',
   'default.image': 'تصویر',
+  'default.librarySprite': 'اسپرایت {n}',
+  'default.libraryTile': 'کاشی {n}',
+  'default.libraryComponent': 'کامپوننت {n}',
 
   'panel.left': 'فایل‌ها و لایه‌ها',
   'panel.fold': 'جمع کردن پنل',

@@ -57,6 +57,9 @@ const editorLabels = () => ({
   palette: (n: number) => tPlain('default.myPalette', { n }),
   group: (n: number) => tPlain('default.group', { n }),
   board: (n: number) => tPlain('default.board', { n }),
+  librarySprite: (n: number) => tPlain('default.librarySprite', { n }),
+  libraryTile: (n: number) => tPlain('default.libraryTile', { n }),
+  libraryComponent: (n: number) => tPlain('default.libraryComponent', { n }),
 });
 
 /** The saved preview window, checked field by field (older saves don't have it). */
