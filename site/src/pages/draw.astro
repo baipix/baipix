@@ -40,6 +40,11 @@ const ICON_GUIDES = ['..#..#.', '..#..#.', '#######', '..#..#.', '..#..#.', '###
 /** A sun, for the light the drawing is shaded by. */
 const ICON_SUN = ['#..#..#', '.#...#.', '..###..', '#.###.#', '..###..', '.#...#.', '#..#..#'];
 const ICON_TILE = ['###.###', '###.###', '###.###', '.......', '###.###', '###.###', '###.###'];
+/** A stroke that thickens as the pen presses harder. */
+const ICON_PRESSURE = ['.......', '.....##', '...####', '#######', '...####', '.....##', '.......'];
+/** Half a disc filled: the drawing seen by lightness only. */
+const ICON_GRAY = ['..###..', '.#.###.', '#..####', '#..####', '#..####', '.#.###.', '..###..'];
+const ramen = gallery.find((p) => p.file === 'ramen-shop.baipix')!;
 
 /** The page's sections, for the bar that follows you down the page. */
 const SECTIONS = [
@@ -200,6 +205,26 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
             </div>
           </li>
           <li>
+            <span class="key icon" set:html={icon('tint')} />
+            <div>
+              <h3>Mix</h3>
+              <p>
+                A pencil tip that blends your color into the pixels under it, and lands on the closest color
+                of the palette. Go over again to blend a step further.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="key icon" set:html={icon('more')} />
+            <div>
+              <h3>Outline as you paint</h3>
+              <p>
+                In the pencil's … menu. The stroke gets a 1 px outline as you draw, in the next darker color
+                of the palette.
+              </p>
+            </div>
+          </li>
+          <li>
             <span class="key icon" set:html={icon('lassoFill')} />
             <div>
               <h3>Lasso fill</h3>
@@ -241,6 +266,17 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
             </div>
           </li>
           <li>
+            <span class="key icon" set:html={icon('stamp')} />
+            <div>
+              <h3>Stamp</h3>
+              <p>
+                Paints with ready-made pieces: 33 Nature stamps of grass, leaves, clouds and stones. Click to
+                place one, or drag to scatter them. With Palette colors on, each stamp takes the closest
+                colors of your palette.
+              </p>
+            </div>
+          </li>
+          <li>
             <span class="key icon" set:html={icon('eraser')} />
             <div>
               <h3>Eraser</h3>
@@ -248,12 +284,24 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
             </div>
           </li>
           <li>
+            <span class="key icon">
+              <PixelIcon rows={ICON_PRESSURE} size={20} />
+            </span>
+            <div>
+              <h3>Stylus pressure</h3>
+              <p>
+                With a pen that senses pressure, pressing harder draws bigger with the pencil, the eraser,
+                Shade, Lighten and Blur, and sprays denser. Turn it on in the tool's options.
+              </p>
+            </div>
+          </li>
+          <li>
             <span class="key icon" set:html={icon('select')} />
             <div>
               <h3>Brushes and dithering</h3>
               <p>
-                Turn a selection into a brush, in one color or with its own colors. Six dithering patterns mix
-                your two colors with the pencil, the lasso fill and the paint bucket.
+                Turn a selection into a brush, in one color or with its own colors. Eight dithering patterns
+                mix your two colors with the pencil, the lasso fill and the paint bucket.
               </p>
             </div>
           </li>
@@ -297,6 +345,31 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
             <div>
               <PixelPlay animation={anim.spray} label="The spray scattering stars along a curve." />
               <p class="cap">Spray</p>
+            </div>
+          </div>
+        </figure>
+        <figure class="frame">
+          <div class="pair trio">
+            <div>
+              <PixelPlay
+                animation={anim.stamp}
+                label="The Stamp tool placing two clouds, then a drag along the bottom scattering tufts of grass."
+              />
+              <p class="cap">Stamp</p>
+            </div>
+            <div>
+              <PixelPlay
+                animation={anim.outlinePaint}
+                label="A pencil stroke in orange getting a darker outline as it's drawn."
+              />
+              <p class="cap">Outline as you paint</p>
+            </div>
+            <div>
+              <PixelPlay
+                animation={anim.pressure}
+                label="A pencil stroke that starts thin, grows thicker as the pen presses, and thins out again."
+              />
+              <p class="cap">Pressure</p>
             </div>
           </div>
         </figure>
@@ -579,13 +652,14 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
       </figure>
     </section>
 
-    <!-- Symmetry, guides and tiles: three cards instead of text and pictures side by side. -->
+    <!-- Symmetry, guides, tiles and grayscale: cards instead of text and pictures side by side. -->
     <section class="cards container" id="symmetry" data-tone="symmetry">
       <SectionHead label="06 · The View menu" link={{ href: '#keys', text: 'Every shortcut →' }} />
       <div class="cards-title">
         <h2>Symmetry, guides and seamless tiles.</h2>
         <p class="muted intro">
-          Three views that make sprites and textures faster to draw. Turn them on and off as you go.
+          Views that make sprites and textures faster to draw, and easier to check. Turn them on and off as
+          you go.
         </p>
       </div>
       <div class="card-row">
@@ -644,10 +718,33 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
           <h3>Tile preview</h3>
           <p class="muted">
             Copies all around the drawing. A stroke that leaves one edge comes back on the other, so the
-            texture repeats without a seam.
+            texture repeats without a seam. With the pixel grid on, the line under the canvas counts the
+            unique tiles, for a console's tile budget.
           </p>
           <p class="card-where mono">
             View › Tile preview <kbd>Shift T</kbd>
+          </p>
+        </article>
+        <article class="card">
+          <figure class="frame card-art">
+            <div
+              class="gray-split"
+              role="img"
+              aria-label="A ramen shop in pixel art, its right half shown in grayscale."
+            >
+              <div class="pix" set:html={ramen.svg} />
+              <div class="pix gray-half" set:html={ramen.svg} />
+              <span class="gray-line" aria-hidden="true"></span>
+            </div>
+          </figure>
+          <PixelIcon rows={ICON_GRAY} size={20} />
+          <h3>Grayscale</h3>
+          <p class="muted">
+            The canvas and the preview by lightness alone, to see if the subject stands out and two colors are
+            too close. The pixels don't change.
+          </p>
+          <p class="card-where mono">
+            View › Grayscale <kbd>Shift B</kbd>
           </p>
         </article>
       </div>
@@ -668,7 +765,8 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
               <h3>Move</h3>
               <p>
                 Click a pixel to grab its layer. Drag the handles to resize it, or just outside a corner to
-                rotate it. The arrow keys nudge by 1 px, with Shift by 8.
+                rotate it. Cmd or Ctrl-drag a side to skew it, in whole pixels. The arrow keys nudge by 1 px,
+                with Shift by 8.
               </p>
             </div>
           </li>
@@ -703,6 +801,18 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
             <div>
               <h3>Hide, lock, solo</h3>
               <p>Alt-click an eye to see one layer alone. Merge down, merge visible, flatten.</p>
+            </div>
+          </li>
+          <li>
+            <span class="key icon">
+              <PixelIcon rows={ICON_GUIDES} size={20} />
+            </span>
+            <div>
+              <h3>Guide layers</h3>
+              <p>
+                In a layer's right-click menu. It stays on the canvas to draw against, a ground line or a few
+                notes, and no export includes it.
+              </p>
             </div>
           </li>
           <li>
@@ -1778,7 +1888,7 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
     color: var(--accent);
   }
 
-  /* ---- Cards: a row of three, to break the text-and-picture rhythm ---- */
+  /* ---- Cards: a row of four, to break the text-and-picture rhythm ---- */
   .cards {
     padding-top: 120px;
   }
@@ -1794,7 +1904,7 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
   }
   .card-row {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
     margin-top: 48px;
   }
@@ -2250,8 +2360,29 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
   }
 
   .mirror,
-  .tiles {
+  .tiles,
+  .gray-split {
     position: relative;
+  }
+  /* Grayscale: the same picture twice, the right half seen by lightness only. */
+  .gray-split {
+    /* The ramen shop is a little taller than wide: narrower, so it fits the square like the others. */
+    width: 96%;
+    justify-self: center;
+  }
+  .gray-half {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 50%);
+    filter: grayscale(1);
+  }
+  .gray-line {
+    position: absolute;
+    top: -8px;
+    bottom: -8px;
+    left: calc(50% - 1px);
+    width: 2px;
+    background: #ff4d8d;
   }
   .axis {
     position: absolute;
@@ -2511,6 +2642,13 @@ const key = (name: string) => ill.tools.find((t) => t.name === name)?.key ?? '';
     border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
     font-size: 15px;
+  }
+
+  @media (max-width: 1100px) {
+    .card-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 48px;
+    }
   }
 
   /* ---- Small screens ---- */

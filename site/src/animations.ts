@@ -7,7 +7,9 @@ import { renderGeometry, toSvg } from '../../src/engine/export/svg';
 import type { Point } from '../../src/engine/math';
 import { outlinePixels } from '../../src/engine/outline';
 import { gradientColor, gradientT, sortedStops } from '../../src/engine/gradient';
-import { isDoubledCorner, line } from '../../src/engine/raster';
+import { brush, isDoubledCorner, line } from '../../src/engine/raster';
+import { PaletteIndex } from '../../src/engine/palette';
+import { getNatureStampPreset, type NatureStampId } from '../../src/engine/stampBrushes';
 import { pack } from '../../src/engine/color';
 import { Editor } from '../../src/engine/editor';
 import type { ToolId, ToolOptions } from '../../src/engine/tools';
@@ -29,7 +31,7 @@ export interface PixelAnimation {
   /** The moment shown still, when the visitor asked for reduced motion. */
   still: number;
   /** The tool's cursor, drawn over the picture, and where it is: time (ms), x, y in art pixels. */
-  tool?: 'pencil' | 'bucket' | 'spray' | 'gradient';
+  tool?: 'pencil' | 'bucket' | 'spray' | 'gradient' | 'stamp';
   cursor?: number[];
 }
 
@@ -452,6 +454,132 @@ function spray(): PixelAnimation {
     time += 55;
   }
   return t.done(2000, 1);
+}
+
+/** Sweetie 16 for the engine: the palette the stamps and the outline pick their colors from. */
+const SWEETIE = new PaletteIndex(
+  Object.entries(S)
+    .filter(([name]) => name !== 'pink')
+    .map(([, hex]) => fromHex(hex)!),
+);
+
+/**
+ * The Stamp tool: two clouds clicked in the sky, then a drag along the bottom scatters grass. Each
+ * stamp lands whole, in the closest colors of the palette, like with Palette colors on.
+ */
+function stamp(): PixelAnimation {
+  const w = 16;
+  const h = 15;
+  const t = new Timeline(w, h);
+  t.tool = 'stamp';
+  /** Lays a stamp with its bottom middle at (x, y), the point under the cursor. */
+  const put = (time: number, id: NatureStampId, variant: number, x: number, y: number, flip = false) => {
+    const v = getNatureStampPreset(id)!.variants[variant];
+    const left = x - Math.floor(v.width / 2);
+    const top = y - v.height;
+    for (let dy = 0; dy < v.height; dy++)
+      for (let dx = 0; dx < v.width; dx++) {
+        const c = v.pixels[dy * v.width + (flip ? v.width - 1 - dx : dx)];
+        if (c >>> 24 === 0) continue;
+        const px = left + dx;
+        const py = top + dy;
+        if (px >= 0 && py >= 0 && px < w && py < h) t.at(time, px, py, toHex(SWEETIE.nearest(c)));
+      }
+    t.point(time, x, y);
+  };
+  t.point(150, 14, 12);
+  put(600, 'smallClouds', 0, 10, 5);
+  t.point(1100, 4, 8);
+  put(1300, 'smallClouds', 3, 4, 8);
+  t.point(1900, 1, 15);
+  const tufts: [number, number, boolean][] = [
+    [3, 0, false],
+    [8, 1, true],
+    [13, 2, false],
+  ];
+  tufts.forEach(([x, variant, flip], i) => put(2200 + i * 320, 'grassBlades', variant, x, 15, flip));
+  return t.done(2200, 0.6);
+}
+
+/** An arc drawn with a pen: the tip grows from 1 pixel as the pen presses, then thins as it lifts. */
+function pressure(): PixelAnimation {
+  const w = 16;
+  const h = 15;
+  const t = new Timeline(w, h);
+  t.tool = 'pencil';
+  const laid = new Set<number>();
+  t.point(150, 2, 12);
+  let time = 500;
+  const steps = 30;
+  for (let i = 0; i <= steps; i++) {
+    const k = i / steps;
+    const x = 1.5 + k * 12;
+    const y = 11 - Math.sin(k * Math.PI) * 6;
+    const size = 1 + Math.round(Math.sin(k * Math.PI) * 3);
+    t.point(time, x + 0.5, y + 0.5);
+    brush(
+      Math.round(x),
+      Math.round(y),
+      size,
+      (px, py) => {
+        const key = py * w + px;
+        if (px < 0 || py < 0 || px >= w || py >= h || laid.has(key)) return;
+        laid.add(key);
+        t.at(time, px, py, S.blue);
+      },
+      true,
+    );
+    time += 60;
+  }
+  return t.done(2400, 0.5);
+}
+
+/**
+ * Outline as you paint: the pencil lays its color, and the pixels beside the stroke take the next
+ * darker color of its ramp in the palette, covered again where the stroke comes back over them.
+ */
+function outlinePaint(): PixelAnimation {
+  const w = 16;
+  const h = 15;
+  const t = new Timeline(w, h);
+  t.tool = 'pencil';
+  const color = S.orange;
+  const edge = toHex(SWEETIE.shade(fromHex(color)!, -1, 'ramp') ?? fromHex(S.red)!);
+  const painted = new Set<number>();
+  t.point(150, 2, 12);
+  let time = 500;
+  const steps = 30;
+  for (let i = 0; i <= steps; i++) {
+    const k = i / steps;
+    const x = Math.round(2 + k * 11);
+    const y = Math.round(7 - Math.sin(k * Math.PI * 2) * 3);
+    t.point(time, x + 0.5, y + 0.5);
+    const fresh: number[] = [];
+    brush(x, y, 2, (px, py) => {
+      const key = py * w + px;
+      if (px < 0 || py < 0 || px >= w || py >= h || painted.has(key)) return;
+      painted.add(key);
+      fresh.push(key);
+      t.at(time, px, py, color);
+    });
+    for (const key of fresh) {
+      const px = key % w;
+      const py = (key - px) / w;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const nx = px + dx;
+        const ny = py + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h || painted.has(ny * w + nx)) continue;
+        t.at(time, nx, ny, edge);
+      }
+    }
+    time += 55;
+  }
+  return t.done(2400, 0.4);
 }
 
 // ---- Symmetry: one side drawn, the other follows ----------------------------------------------
@@ -1115,6 +1243,9 @@ export const animations = {
   pencil: pencil(),
   bucket: bucket(),
   spray: spray(),
+  stamp: stamp(),
+  pressure: pressure(),
+  outlinePaint: outlinePaint(),
   gradient: gradient(),
   components: components(),
   symmetry: symmetry(),
