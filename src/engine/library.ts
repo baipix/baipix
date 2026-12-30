@@ -174,10 +174,17 @@ export function libraryItemFromSelection(
   const selectedBlock = extractBlock(layer.pixels, doc.width, doc.height, rect);
   const maskedBlock = maskBlock(selectedBlock, rect);
 
-  // Trim the empty space around them
+  // Keep the full selection bounds for tiles, including transparent pixels.
   const bounds = pixelBounds(maskedBlock.pixels, maskedBlock.width, maskedBlock.height);
   if (!bounds) return null;
 
+  // Tiles keep their empty space, so they're not trimmed
+  if (kind === 'tile') {
+    const { width, height, pixels } = maskedBlock;
+    return createLibraryItem({ kind, name, width, height, pixels, updatedAt });
+  }
+
+  // Sprites are trimmed to their visible pixel bounds.
   const { pixels, width, height } = extractBlock(
     maskedBlock.pixels,
     maskedBlock.width,
@@ -198,10 +205,19 @@ export function libraryItemFromLayer(
 ): LibraryItem | null {
   if (!layer) return null;
 
-  // Trim the empty space around the drawing
+  // Keep empty layers out of the library.
   const bounds = pixelBounds(layer.pixels, doc.width, doc.height);
   if (!bounds) return null;
 
+  // Tiles keep the full canvas dimensions, including transparent pixels.
+  if (kind === 'tile') {
+    const { width, height } = doc;
+    const { pixels } = layer;
+
+    return createLibraryItem({ kind, name, width, height, pixels, updatedAt });
+  }
+
+  // Sprites are trimmed to their visible pixel bounds.
   const { pixels, width, height } = extractBlock(layer.pixels, doc.width, doc.height, bounds);
 
   return createLibraryItem({ kind, name, width, height, pixels, updatedAt });

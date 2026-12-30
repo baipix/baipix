@@ -71,18 +71,34 @@ describe('engine library helpers', () => {
     expect(empty).toBeNull();
   });
 
-  it('extracts a trimmed tile from a layer', () => {
+  it('preserves the full selection dimensions and transparent padding for a tile', () => {
+    const doc = createDocument('Tiles', 6, 6);
+    const layer = doc.layers[0];
+    layer.pixels[2 * 6 + 2] = GREEN;
+    layer.pixels[3 * 6 + 4] = GREEN;
+
+    const item = libraryItemFromSelection(doc, layer, { x: 1, y: 1, w: 4, h: 4 }, 'tile', 'Grass', 200);
+
+    expect(item).not.toBeNull();
+    expect(item!.kind).toBe('tile');
+    expect(item!.width).toBe(4);
+    expect(item!.height).toBe(4);
+    expect([...item!.pixels]).toEqual([0, 0, 0, 0, 0, GREEN, 0, 0, 0, 0, 0, GREEN, 0, 0, 0, 0]);
+  });
+
+  it('preserves the full canvas dimensions and transparent padding for a tile from a layer', () => {
     const doc = createDocument('Tiles', 4, 4);
     const layer = doc.layers[0];
     layer.pixels[1 * 4 + 1] = GREEN;
     layer.pixels[1 * 4 + 2] = GREEN;
 
     const item = libraryItemFromLayer(doc, layer, 'tile', 'Grass', 200);
+
     expect(item).not.toBeNull();
     expect(item!.kind).toBe('tile');
-    expect(item!.width).toBe(2);
-    expect(item!.height).toBe(1);
-    expect([...item!.pixels]).toEqual([GREEN, GREEN]);
+    expect(item!.width).toBe(4);
+    expect(item!.height).toBe(4);
+    expect([...item!.pixels]).toEqual([0, 0, 0, 0, 0, GREEN, GREEN, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
   });
 
   it('extracts a component at its exact frame size and preserves animation frames and durations', () => {
