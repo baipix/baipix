@@ -1,0 +1,292 @@
+---
+import Cta from '../components/Cta.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import GuideHero from '../components/GuideHero.astro';
+import Logo from '../components/Logo.astro';
+import Nav from '../components/Nav.astro';
+import SectionHead from '../components/SectionHead.astro';
+import VersusArt from '../components/VersusArt.astro';
+import Base from '../layouts/Base.astro';
+import '../styles/guide.css';
+import '../styles/vs.css';
+
+const base = import.meta.env.BASE_URL;
+
+/** The Lospec Pixel Editor's icon, simplified: a pencil that turns into an L, light on a dark square. */
+const lospecLogo = [
+  'dddddddd',
+  'ddlddddd',
+  'dllldddd',
+  'dllldddd',
+  'dllldddd',
+  'dllldddd',
+  'dlllllld',
+  'dddddddd',
+];
+const lospecColors: Record<string, string> = { d: '#332f35', l: '#eaeaea' };
+
+/** The Lospec Pixel Editor's side comes from its own website (lospec.com/pixel-editor) and repository (github.com/lospec/pixel-editor), read in December 2026. */
+const rows: [string, string, string][] = [
+  ['Price', 'Free', 'Free, no ads'],
+  ['License', 'Open source (GPL-3.0)', 'Open source (MIT)'],
+  [
+    'Updates',
+    'No longer developed, still online as it is',
+    'Still developed, version 0.9 came out in December 2026',
+  ],
+  [
+    'Runs in',
+    'Desktop browsers, the latest Firefox or Chrome',
+    'The browser, offline once opened, installs as an app',
+  ],
+  [
+    'Phones and tablets',
+    'Desktop browsers only',
+    'A layout for phones and tablets, a stylus mode where the pen draws and fingers move the canvas, and pen pressure',
+  ],
+  [
+    'Tools',
+    'Pencil, eraser, fill, eyedropper, pan, zoom',
+    'The same, plus shapes, spray, stamps, gradients, dithering and selections',
+  ],
+  ['Symmetry', 'Was being worked on', 'Axes you drag anywhere, for every tool'],
+  ['Layers', 'A layers panel', 'Groups, blend modes, plus outline, shadow and glow'],
+  [
+    'Palettes',
+    'Any palette from the Lospec Palette List, opened in one click, and its colors can be changed',
+    'Presets like Sweetie 16, PICO-8, Endesga 32 and Lospec500, and any Lospec palette from a .hex file',
+  ],
+  ['Animation', 'Not on its site', 'Frames with their own duration, onion skin'],
+  [
+    'Exports',
+    'Not on its site',
+    'PNG, GIF, PNG sequence, sprite sheet with JSON, SVG, Aseprite, tilesets, code',
+  ],
+];
+
+const faq = [
+  {
+    q: 'Is the Lospec Pixel Editor still maintained?',
+    a: 'No. Its page says it is no longer being developed, and its repository no longer takes contributions. It is still online as it is, so you can keep using it, but it may have bugs that will not be fixed.',
+  },
+  {
+    q: 'Is Baipix a Lospec Pixel Editor alternative?',
+    a: "Yes, if you liked drawing in the browser for free with open source code. Baipix is the same kind of editor, and it is still developed. It does more (animation, layer groups, phones and tablets), so it's a little less bare. If the Lospec editor still does all you need, there is no rush to change.",
+  },
+  {
+    q: 'Can I use Lospec palettes in Baipix?',
+    a: "Yes. Download a palette from Lospec as a .hex file and open it from the palette's … menu, or copy its colors and paste them. Some Lospec favorites are already in the presets: Sweetie 16, PICO-8, Endesga 32 and 64, Resurrect 64, AAP-64, Lospec500 and more.",
+  },
+  {
+    q: 'Does Baipix work on a tablet?',
+    a: 'Yes, in the browser, with no app to install, Safari on iPad included. It takes touch gestures (two fingers to pan and zoom, a long press to pick a color), and with a pen the pen draws while fingers move the canvas, with pressure for the size.',
+  },
+  {
+    q: 'Is Baipix free?',
+    a: 'Yes, free and open source under the MIT license, with no ads and no account. Your drawings are saved in your browser and never sent anywhere.',
+  },
+];
+---
+
+<Base
+  title="A Lospec Pixel Editor alternative, free and in the browser · Baipix"
+  description="The Lospec Pixel Editor is no longer developed. Baipix next to it, line by line: what it does well, what Baipix adds, and how to keep using Lospec palettes."
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }}
+>
+  <Nav />
+
+  <main class="guide" data-tone="start">
+    <GuideHero
+      eyebrow="Baipix and Lospec"
+      title="A Lospec Pixel Editor alternative"
+      more={{ href: '#compare', text: 'Side by side' }}
+    >
+      Lospec's palette list is where a lot of us pick our colors, and we're grateful for it. Its Pixel Editor
+      is no longer developed, but it's still online as it is. If you're looking for a place to go on, Baipix
+      is free, in the browser, and takes Lospec palettes.
+      <VersusArt slot="art" other="Lospec" />
+    </GuideHero>
+
+    <section id="lospec" class="cards container">
+      <SectionHead label="Lospec" />
+      <h2>What the Lospec Pixel Editor does well.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Simple</h3>
+          <p class="muted">
+            A handful of tools and nothing in the way. Its page says it plainly: it doesn't try to do all that
+            desktop editors do.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Free and open source</h3>
+          <p class="muted">Free to use, and its code is on GitHub under the GPL-3.0, for anyone to read.</p>
+        </article>
+        <article class="card">
+          <h3>In the browser</h3>
+          <p class="muted">Nothing to install: open the page and draw.</p>
+        </article>
+        <article class="card">
+          <h3>Straight from the palette list</h3>
+          <p class="muted">
+            Click the pencil next to a palette in the Lospec Palette List and you draw with it right away.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="compare" class="cards container">
+      <SectionHead label="Side by side" />
+      <h2>The Lospec Pixel Editor and Baipix, line by line.</h2>
+      <div class="vs-scroll">
+        <table class="vs">
+          <thead>
+            <tr>
+              <th scope="col">
+                <span class="sr-only">What</span>
+              </th>
+              <th scope="col">
+                <span class="vs-name">
+                  <svg
+                    viewBox="0 0 8 8"
+                    width="20"
+                    height="20"
+                    shape-rendering="crispEdges"
+                    aria-hidden="true"
+                  >
+                    {lospecLogo.map((row, y) =>
+                      [...row].map((c, x) => (
+                        <rect x={x} y={y} width="1" height="1" fill={lospecColors[c]} />
+                      )),
+                    )}
+                  </svg>
+                  Lospec
+                </span>
+              </th>
+              <th scope="col">
+                <span class="vs-name">
+                  <Logo size={20} />
+                  Baipix
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([what, lospec, baipix]) => (
+              <tr>
+                <th scope="row">{what}</th>
+                <td>{lospec}</td>
+                <td>{baipix}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted guide-more">
+        Lospec's column comes from <a href="https://lospec.com/pixel-editor">the Pixel Editor's page</a> and{' '}
+        <a href="https://github.com/lospec/pixel-editor">its repository</a>, read in December 2026. "Not on
+        its site" means we didn't find it written there. If a line is wrong or out of date,{' '}
+        <a href="https://github.com/baipix/baipix/issues">tell us</a> and we fix it.
+      </p>
+    </section>
+
+    <section id="more" class="cards container">
+      <SectionHead label="Baipix" />
+      <h2>What Baipix adds.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Still growing</h3>
+          <p class="muted">
+            It's still developed, and the <a href={`${base}roadmap/`}>roadmap</a> is public. Ideas and bug
+            reports are welcome on GitHub.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Phones and tablets</h3>
+          <p class="muted">
+            Touch gestures, and a stylus mode where the pen draws with pressure while fingers move the canvas.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Animation</h3>
+          <p class="muted">
+            Frames with their own duration, onion skin, and GIF or sprite sheet export. See{' '}
+            <a href={`${base}pixel-art-animation/`}>Pixel art animation</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Tools for palettes</h3>
+          <p class="muted">
+            Gradients that dither in your palette's colors, shading along a color ramp, and a drawing remapped
+            to another palette in one go. See <a href={`${base}draw/`}>Draw</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Clean SVG</h3>
+          <p class="muted">
+            One path per color, pasted straight into Figma or Illustrator. See{' '}
+            <a href={`${base}pixel-art-to-svg/`}>Pixel art to SVG</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Isometric</h3>
+          <p class="muted">
+            A 2:1 grid, and boxes, cylinders, stairs and ramps drawn in one drag, already shaded. See{' '}
+            <a href={`${base}isometric-pixel-art/`}>Isometric pixel art</a>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="both" class="steps container">
+      <SectionHead label="Using both" />
+      <h2>Bring a Lospec palette over.</h2>
+      <ol class="step-list">
+        <li>
+          <span class="step-n">1</span>
+          <div>
+            <h3>Pick it on Lospec</h3>
+            <p class="muted">
+              Find a palette in the Lospec Palette List and download it as a .hex file, or copy its colors.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">2</span>
+          <div>
+            <h3>Open it in Baipix</h3>
+            <p class="muted">
+              In the palette's … menu, open the .hex file, or paste the colors. The drawing can then be
+              remapped to it in one go.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">3</span>
+          <div>
+            <h3>Keep it</h3>
+            <p class="muted">
+              In Manage palettes, save it as one of your palettes, and it's there in every file. See{' '}
+              <a href={`${base}docs/colors/colors-and-palettes/`}>Colors and palettes</a>.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <Faq items={faq} />
+
+    <Cta />
+  </main>
+
+  <Footer />
+</Base>
