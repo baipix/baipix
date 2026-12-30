@@ -8,6 +8,8 @@ export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 export const WIKIDATA_URL = 'https://www.wikidata.org/wiki/Q142070866';
 /** Baipix on Bluesky, as @baipix.app. */
 export const BLUESKY_URL = 'https://bsky.app/profile/baipix.app';
+/** Baipix on X, as @baipixapp. */
+export const X_URL = 'https://x.com/baipixapp';
 /** The Baipix channel on YouTube, @baipixapp. */
 export const YOUTUBE_URL = 'https://www.youtube.com/@baipixapp';
 /** Tally form for submitting a drawing to the community gallery (e.g. https://tally.so/r/<id>). */

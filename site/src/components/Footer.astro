@@ -1,7 +1,7 @@
 ---
 /** Site footer, shared by every page. */
 import { posts } from '../blog';
-import { APP_URL, BLUESKY_URL, DESIGN_URL, LICENSE_URL, REPO_URL, YOUTUBE_URL } from '../links';
+import { APP_URL, BLUESKY_URL, DESIGN_URL, LICENSE_URL, REPO_URL, X_URL, YOUTUBE_URL } from '../links';
 import Logo from './Logo.astro';
 import PixelIcon from './PixelIcon.astro';
 import ThemeToggle from './ThemeToggle.astro';
@@ -54,6 +54,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     links: [
       [REPO_URL, 'GitHub'],
       [BLUESKY_URL, 'Bluesky'],
+      [X_URL, 'X'],
       [YOUTUBE_URL, 'YouTube'],
       [DESIGN_URL, 'Design system'],
       [`${DESIGN_URL}#logo`, 'Logo'],
