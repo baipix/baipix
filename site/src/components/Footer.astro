@@ -1,6 +1,7 @@
 ---
 /** Site footer, shared by every page. */
 import { posts } from '../blog';
+import { BRAND_ICONS, type Brand } from '../brandIcons';
 import { APP_URL, BLUESKY_URL, DESIGN_URL, LICENSE_URL, REPO_URL, X_URL, YOUTUBE_URL } from '../links';
 import Logo from './Logo.astro';
 import PixelIcon from './PixelIcon.astro';
@@ -21,7 +22,10 @@ const WORDMARK = [
   '####..#...#.#####.#.....#####.#...#..',
 ];
 
-const COLUMNS: { title: string; links: [string, string][] }[] = [
+/** A link: where it goes, its text, and for a network, its mark next to the text. */
+type Link = [string, string] | [string, string, Brand];
+
+const COLUMNS: { title: string; links: Link[] }[] = [
   {
     title: 'Baipix',
     links: [
@@ -52,10 +56,10 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
   {
     title: 'Project',
     links: [
-      [REPO_URL, 'GitHub'],
-      [BLUESKY_URL, 'Bluesky'],
-      [X_URL, 'X'],
-      [YOUTUBE_URL, 'YouTube'],
+      [REPO_URL, 'GitHub', 'GitHub'],
+      [BLUESKY_URL, 'Bluesky', 'Bluesky'],
+      [X_URL, 'X', 'X'],
+      [YOUTUBE_URL, 'YouTube', 'YouTube'],
       [DESIGN_URL, 'Design system'],
       [`${DESIGN_URL}#logo`, 'Logo'],
       [LICENSE_URL, 'MIT License'],
@@ -82,9 +86,16 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       <div class="footer-column">
         <p class="footer-title">{column.title}</p>
         <ul>
-          {column.links.map(([href, text]) => (
+          {column.links.map(([href, text, brand]) => (
             <li>
-              <a href={href}>{text}</a>
+              <a href={href} class:list={{ 'footer-brand': brand }}>
+                {brand && (
+                  <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                    <path d={BRAND_ICONS[brand]} fill="currentColor" />
+                  </svg>
+                )}
+                {text}
+              </a>
             </li>
           ))}
         </ul>
@@ -134,6 +145,11 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       var(--mono);
     color: var(--muted);
     text-transform: uppercase;
+  }
+  /* A network's link: its mark, then its name. */
+  .footer-brand svg {
+    margin-right: 8px;
+    vertical-align: -2px;
   }
   .footer-column ul {
     display: grid;
