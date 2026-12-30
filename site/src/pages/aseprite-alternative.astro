@@ -39,7 +39,11 @@ const rows: [string, string, string][] = [
     'Source available under its own license: you may build it for yourself, not share the build',
     'Open source (MIT)',
   ],
-  ['Phones and tablets', 'Desktop only', 'Touch gestures, and a stylus mode on tablets'],
+  [
+    'Phones and tablets',
+    'Desktop only',
+    'A layout for phones and tablets, a stylus mode where the pen draws and fingers move the canvas, and pen pressure',
+  ],
   ['Color modes', 'RGB, indexed and grayscale', 'RGB, with tools that keep to the palette'],
   ['Layers', 'Groups, blend modes, reference layers', 'Groups, blend modes, plus outline, shadow and glow'],
   ['Frame timing', 'A duration for each frame', 'A duration for each frame'],
@@ -79,7 +83,7 @@ const faq = [
   },
   {
     q: 'Does Baipix work on a tablet?',
-    a: 'Yes. It takes touch gestures (two fingers to pan and zoom, a long press to pick a color), and with a pen the pen draws while fingers move the canvas. Aseprite runs on Windows, macOS and Linux.',
+    a: 'Yes. It has a layout for phones and tablets and takes touch gestures (two fingers to pan and zoom, a long press to pick a color). With a pen, the pen draws while fingers move the canvas, and pressure can change the brush size. Aseprite runs on Windows, macOS and Linux.',
   },
 ];
 ---
@@ -209,8 +213,8 @@ const faq = [
         <article class="card">
           <h3>On a tablet</h3>
           <p class="muted">
-            Two fingers to pan and zoom, a long press to pick a color, and a stylus mode where the pen draws
-            and fingers move the canvas.
+            A layout made for touch, two fingers to pan and zoom, and a stylus mode where the pen draws, with
+            pressure, while fingers move the canvas.
           </p>
         </article>
         <article class="card">
