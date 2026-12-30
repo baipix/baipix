@@ -334,6 +334,7 @@ export const fa: Record<MessageKey, string> = {
   'menu.language': 'زبان',
   'menu.github': 'کد منبع در GitHub',
   'menu.bluesky': 'Baipix در Bluesky',
+  'menu.x': 'Baipix در X',
   'menu.reportBug': 'گزارش باگ…',
   'menu.suggestIdea': 'پیشنهاد ایده…',
 
