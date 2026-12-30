@@ -16,6 +16,7 @@ export type DialogState =
   | { type: 'export' }
   | { type: 'code' }
   | { type: 'canvasSize' }
+  | { type: 'sendToGallery'; name: string; size: string }
   | { type: 'confirm'; title: string; message: string; confirmLabel: string; onConfirm: () => void }
   | { type: 'output'; title: string; message: string; image?: string; text?: string }
   | {
@@ -88,7 +89,17 @@ export interface UiState {
   stylusMode: 'auto' | 'on' | 'off';
   /** A pen has reported variable pressure, so pressure controls can be shown. */
   stylusPressureDetected: boolean;
-  exportFormat: 'png' | 'gif' | 'lottie' | 'sequence' | 'frames' | 'svg' | 'aseprite' | 'tileset' | 'layers';
+  exportFormat:
+    | 'png'
+    | 'gif'
+    | 'lottie'
+    | 'animated-svg'
+    | 'sequence'
+    | 'frames'
+    | 'svg'
+    | 'aseprite'
+    | 'tileset'
+    | 'layers';
   /** The language picked in the Code dialog. */
   exportCode: CodeLanguage;
   exportActiveLayer: boolean;

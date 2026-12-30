@@ -274,6 +274,14 @@ export const fr: Record<MessageKey, string> = {
   'file.shareLink': 'Partager le lien',
   'file.shareEmbedLink': 'Copier le lien intégré',
   'file.shareEmbedCode': 'Copier le code d’intégration',
+  'file.sendToGallery': 'Envoyer à la galerie',
+  'gallery.title': 'Envoyer à la galerie',
+  'gallery.downloaded':
+    'Votre dessin « {name} » ({size}) a été téléchargé en .baipix. Joignez-le ci-dessous.',
+  'gallery.downloadAgain': 'Télécharger le .baipix',
+  'gallery.openInTab': 'Ouvrir le formulaire dans un nouvel onglet',
+  'gallery.notConfigured':
+    'Le formulaire de soumission à la galerie n’est pas encore configuré. Vous pouvez ouvrir une pull request :',
   'file.rename': 'Renommer',
 
   'group.create': 'Grouper la sélection',
@@ -696,6 +704,9 @@ export const fr: Record<MessageKey, string> = {
   'export.format': 'Format',
   'export.asepriteHint': 'Calques, groupes, modes de fusion, palette, et chaque image avec sa durée.',
   'export.sequence': 'Suite de PNG (ZIP)',
+  'export.animatedSvg': 'SVG animé',
+  'export.animatedSvgHint':
+    'Un .svg qui joue chaque image avec des keyframes CSS. Net à toute taille et s’arrête si les animations sont réduites. Les outils comme Figma n’affichent que la première image.',
   'export.sequenceHint': 'Un PNG par image, numérotés dans l’ordre, dans un .zip.',
   'export.allBoards': 'Les {count} plans dans un .zip',
   'export.layers': 'Calques + planche de sprites (ZIP)',

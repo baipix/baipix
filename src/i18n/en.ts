@@ -273,6 +273,13 @@ export const en = {
   'file.shareLink': 'Share link',
   'file.shareEmbedLink': 'Copy embed link',
   'file.shareEmbedCode': 'Copy embed code',
+  'file.sendToGallery': 'Send to the gallery',
+  'gallery.title': 'Send to the gallery',
+  'gallery.downloaded': 'Your drawing “{name}” ({size}) was downloaded as a .baipix file. Attach it below.',
+  'gallery.downloadAgain': 'Download .baipix again',
+  'gallery.openInTab': 'Open form in a new tab',
+  'gallery.notConfigured':
+    'The gallery submission form is not configured yet. You can submit a pull request instead:',
   'file.rename': 'Rename',
 
   'group.create': 'Group selection',
@@ -690,6 +697,9 @@ export const en = {
   'export.format': 'Format',
   'export.asepriteHint': 'Layers, groups, blend modes, the palette, and every frame with its duration.',
   'export.sequence': 'PNG sequence (ZIP)',
+  'export.animatedSvg': 'Animated SVG',
+  'export.animatedSvgHint':
+    'One .svg playing every frame with CSS keyframes. Sharp at any size and stops with reduced motion. Design tools like Figma show the first frame only.',
   'export.sequenceHint': 'One PNG per frame, named in order, in a .zip.',
   'export.allBoards': 'All {count} boards, in a .zip',
   'export.layers': 'Layers + sprite sheet (ZIP)',

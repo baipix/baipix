@@ -270,6 +270,12 @@ export const zh: Record<MessageKey, string> = {
   'file.shareLink': '分享链接',
   'file.shareEmbedLink': '复制嵌入链接',
   'file.shareEmbedCode': '复制嵌入代码',
+  'file.sendToGallery': '发送到画廊',
+  'gallery.title': '发送到画廊',
+  'gallery.downloaded': '你的作品“{name}”（{size}）已下载为 .baipix 文件，请在下方附加。',
+  'gallery.downloadAgain': '重新下载 .baipix',
+  'gallery.openInTab': '在新标签页中打开表单',
+  'gallery.notConfigured': '画廊提交表单尚未配置。你可以改为提交拉取请求：',
 
   'file.rename': '重命名',
   'group.create': '组合选区',
@@ -676,6 +682,9 @@ export const zh: Record<MessageKey, string> = {
   'export.format': '格式',
   'export.asepriteHint': '图层、组、混合模式、调色板，以及每一帧及其时长。',
   'export.sequence': 'PNG 序列（ZIP）',
+  'export.animatedSvg': '动态 SVG',
+  'export.animatedSvgHint':
+    '使用 CSS keyframes 播放每一帧的单个 .svg 文件。任意尺寸都清晰，开启减少动态效果时会停在第一帧。Figma 等设计工具只会显示第一帧。',
   'export.sequenceHint': '每帧一张 PNG，按顺序命名，打包为 .zip。',
   'export.allBoards': '全部 {count} 个画板，打包为 .zip',
   'export.layers': '图层 + 精灵表（ZIP）',

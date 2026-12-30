@@ -274,6 +274,12 @@ export const uk: Record<MessageKey, string> = {
   'file.shareLink': 'Поділитися посиланням',
   'file.shareEmbedLink': 'Копіювати посилання для вбудовування',
   'file.shareEmbedCode': 'Копіювати код для вбудовування',
+  'file.sendToGallery': 'Надіслати в галерею',
+  'gallery.title': 'Надіслати в галерею',
+  'gallery.downloaded': 'Ваш малюнок «{name}» ({size}) завантажено як файл .baipix. Прикріпіть його нижче.',
+  'gallery.downloadAgain': 'Завантажити .baipix ще раз',
+  'gallery.openInTab': 'Відкрити форму в новій вкладці',
+  'gallery.notConfigured': 'Форму надсилання до галереї ще не налаштовано. Ви можете відкрити pull request:',
   'file.rename': 'Перейменувати',
 
   'group.create': 'Згрупувати виділення',
@@ -695,6 +701,9 @@ export const uk: Record<MessageKey, string> = {
   'export.format': 'Формат',
   'export.asepriteHint': 'Шари, групи, режими змішування, палітра й кожен кадр із його тривалістю.',
   'export.sequence': 'Послідовність PNG (ZIP)',
+  'export.animatedSvg': 'Анімований SVG',
+  'export.animatedSvgHint':
+    'Один файл .svg, що програє всі кадри через CSS keyframes. Чіткий у будь-якому розмірі та зупиняється при зменшеному русі. Дизайн-інструменти на кшталт Figma показують лише перший кадр.',
   'export.sequenceHint': 'Окремий PNG для кожного кадру, пронумерований по порядку, у ZIP-файлі.',
   'export.allBoards': 'Усі артборди ({count}) у ZIP-файлі',
   'export.layers': 'Шари та спрайт-лист (ZIP)',

@@ -303,6 +303,13 @@ export const ko: Record<MessageKey, string> = {
   'file.shareLink': '링크 공유',
   'file.shareEmbedLink': '임베드 링크 복사',
   'file.shareEmbedCode': '임베드 코드 복사',
+  'file.sendToGallery': '갤러리에 보내기',
+  'gallery.title': '갤러리에 보내기',
+  'gallery.downloaded': '"{name}" ({size}) 그림을 .baipix 파일로 다운로드했습니다. 아래에 첨부해 주세요.',
+  'gallery.downloadAgain': '.baipix 다시 다운로드',
+  'gallery.openInTab': '새 탭에서 양식 열기',
+  'gallery.notConfigured':
+    '갤러리 제출 양식이 아직 설정되지 않았습니다. 대신 풀 리퀘스트를 보낼 수 있습니다:',
   'file.rename': '이름 바꾸기',
 
   'group.create': '선택 항목 그룹화',
@@ -758,6 +765,9 @@ export const ko: Record<MessageKey, string> = {
   'export.format': '형식',
   'export.asepriteHint': '레이어, 그룹, 혼합 모드, 팔레트 및 각 프레임의 지속 시간을 보존합니다.',
   'export.sequence': 'PNG 시퀀스 (ZIP)',
+  'export.animatedSvg': '애니메이션 SVG',
+  'export.animatedSvgHint':
+    'CSS keyframes로 모든 프레임을 재생하는 하나의 .svg 파일입니다. 어떤 크기에서도 선명하며 동작 줄이기 설정 시 정지합니다. Figma 같은 디자인 도구에서는 첫 프레임만 표시됩니다.',
   'export.sequenceHint': '프레임당 하나의 PNG로 순서대로 이름을 지정하여 .zip으로 압축합니다.',
   'export.allBoards': '모든 {count}개 보드 (.zip)',
   'export.layers': '레이어 + 스프라이트 시트 (ZIP)',

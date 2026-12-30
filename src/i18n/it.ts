@@ -274,6 +274,14 @@ export const it: Record<MessageKey, string> = {
   'file.shareLink': 'Condividi link',
   'file.shareEmbedLink': 'Copia link incorporato',
   'file.shareEmbedCode': 'Copia codice da incorporare',
+  'file.sendToGallery': 'Invia alla galleria',
+  'gallery.title': 'Invia alla galleria',
+  'gallery.downloaded':
+    'Il disegno «{name}» ({size}) è stato scaricato come file .baipix. Allegalo qui sotto.',
+  'gallery.downloadAgain': 'Scarica di nuovo .baipix',
+  'gallery.openInTab': 'Apri il modulo in una nuova scheda',
+  'gallery.notConfigured':
+    'Il modulo della galleria non è ancora configurato. Puoi inviare una pull request:',
   'file.rename': 'Rinomina',
 
   'group.create': 'Raggruppa la selezione',
@@ -694,6 +702,9 @@ export const it: Record<MessageKey, string> = {
   'export.format': 'Formato',
   'export.asepriteHint': 'Livelli, gruppi, metodi di fusione, palette e ogni fotogramma con la sua durata.',
   'export.sequence': 'Sequenza PNG (ZIP)',
+  'export.animatedSvg': 'SVG animato',
+  'export.animatedSvgHint':
+    'Un file .svg che riproduce ogni fotogramma con CSS keyframes. Nitido a qualsiasi dimensione e si ferma con movimento ridotto. Strumenti come Figma mostrano solo il primo fotogramma.',
   'export.sequenceHint': 'Un PNG per fotogramma, numerati in ordine, in un .zip.',
   'export.allBoards': 'Tutte le {count} tavole, in un .zip',
   'export.layers': 'Livelli + sprite sheet (ZIP)',

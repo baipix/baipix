@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- The 0.9 post's cover, 1200 × 630, rendered at 2× by blog-shots-0-9.mjs (ONLY=cover): the title
+     in its black box like the 0.8 cover, and the tablet with its pen, on a soft violet background
+     with a few pixels here and there. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&display=block" rel="stylesheet" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        font-family: 'Geist', sans-serif;
+      }
+      body {
+        position: relative;
+        background: linear-gradient(135deg, #e6defd 0%, #dfe2fc 50%, #d8e8fb 100%);
+      }
+      .px {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+      }
+      .title {
+        position: absolute;
+        left: 75px;
+        top: 48px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 18px 26px 18px 22px;
+        background: #0e0e10;
+        color: #fff;
+        font-size: 44px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        box-shadow: 5px 8px 0 #5b5b63;
+      }
+      .title svg {
+        width: 40px;
+        height: 40px;
+      }
+      .sub {
+        position: absolute;
+        left: 79px;
+        top: 160px;
+        font-size: 28px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        color: #2a2347;
+      }
+      .tablet {
+        position: absolute;
+        left: 520px;
+        top: 235px;
+        width: 760px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="title">
+      <svg viewBox="0 0 8 8" shape-rendering="crispEdges">
+        <path fill="#fff" d="M0 2h3v6H0zM3 5h3v3H3zM5 0h3v3H5z" />
+      </svg>
+      Introducing Baipix 0.9
+    </div>
+    <div class="sub">Drawing, and tablets</div>
+    <img class="tablet" src="../../site/public/blog/0-9/tablet-light.webp" alt="" />
+    <script>
+      // A few pixels here and there, in the background's colors, kept off the title.
+      const colors = ['#c9bdfa', '#b9c6f7', '#ffffff', '#a996f2', '#cfe0fb'];
+      const spots = [
+        [40, 300],
+        [64, 312],
+        [52, 324],
+        [180, 420],
+        [192, 420],
+        [192, 432],
+        [96, 520],
+        [330, 560],
+        [342, 548],
+        [300, 250],
+        [700, 40],
+        [712, 52],
+        [860, 90],
+        [1080, 36],
+        [1092, 48],
+        [1140, 120],
+        [1152, 120],
+        [980, 70],
+        [250, 470],
+        [140, 590],
+        [600, 110],
+        [380, 380],
+        [392, 392],
+        [60, 450],
+      ];
+      spots.forEach(([x, y], i) => {
+        const d = document.createElement('i');
+        d.className = 'px';
+        d.style.left = x + 'px';
+        d.style.top = y + 'px';
+        d.style.background = colors[i % colors.length];
+        document.body.prepend(d);
+      });
+    </script>
+  </body>
+</html>

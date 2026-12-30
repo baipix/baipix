@@ -275,6 +275,13 @@ export const pt: Record<MessageKey, string> = {
   'file.shareLink': 'Compartilhar link',
   'file.shareEmbedLink': 'Copiar link de incorporação',
   'file.shareEmbedCode': 'Copiar código de incorporação',
+  'file.sendToGallery': 'Enviar para a galeria',
+  'gallery.title': 'Enviar para a galeria',
+  'gallery.downloaded': 'Seu desenho “{name}” ({size}) foi baixado como arquivo .baipix. Anexe-o abaixo.',
+  'gallery.downloadAgain': 'Baixar .baipix novamente',
+  'gallery.openInTab': 'Abrir formulário em nova aba',
+  'gallery.notConfigured':
+    'O formulário da galeria ainda não foi configurado. Você pode abrir um pull request:',
   'file.rename': 'Renomear',
 
   'group.create': 'Agrupar seleção',
@@ -694,6 +701,9 @@ export const pt: Record<MessageKey, string> = {
   'export.format': 'Formato',
   'export.asepriteHint': 'Camadas, grupos, modos de mesclagem, a paleta e todos os quadros com sua duração.',
   'export.sequence': 'Sequência de PNG (ZIP)',
+  'export.animatedSvg': 'SVG animado',
+  'export.animatedSvgHint':
+    'Um .svg que reproduz cada quadro com CSS keyframes. Nítido em qualquer tamanho e para com movimento reduzido. Ferramentas como o Figma mostram apenas o primeiro quadro.',
   'export.sequenceHint': 'Um PNG por quadro, nomeados em ordem, em um .zip.',
   'export.allBoards': 'Todas as {count} pranchetas, em um .zip',
   'export.layers': 'Camadas + sprite sheet (ZIP)',
