@@ -681,6 +681,9 @@ export const es: Record<MessageKey, string> = {
   'display.isoVertical': 'Líneas verticales',
 
   'export.button': 'Exportar',
+  'export.multipleSizes': 'Varios tamaños',
+  'export.multipleSizesHint':
+    'Se exporta un PNG cuadrado por cada tamaño seleccionado en un único archivo ZIP.',
   'export.format': 'Formato',
   'export.asepriteHint':
     'Las capas, los grupos, los modos de fusión, la paleta y cada fotograma con su duración.',

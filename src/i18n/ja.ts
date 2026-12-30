@@ -674,6 +674,9 @@ export const ja: Record<MessageKey, string> = {
   'display.isoVertical': '縦線',
 
   'export.button': '書き出し',
+  'export.multipleSizes': '複数のサイズ',
+  'export.multipleSizesHint':
+    '選択したサイズごとに正方形の PNG を書き出し、1 つの ZIP ファイルにまとめます。',
   'export.format': '形式',
   'export.asepriteHint':
     'レイヤー、グループ、合成モード、パレット、そして各フレームとその表示時間を書き出します。',

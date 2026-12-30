@@ -43,7 +43,7 @@ import { leaveHome, showEmptyHome } from './home';
 import { HomeScreen } from './panels/HomeScreen';
 import { LeftPanel } from './panels/LeftPanel';
 import { RightPanel } from './panels/RightPanel';
-import { PANEL_LIMITS, toast, uiStore, type PreviewWindow, type UiState } from './uiStore';
+import { PANEL_LIMITS, PNG_EXPORT_SIZES, toast, uiStore, type PreviewWindow, type UiState } from './uiStore';
 import { PHONE_QUERY, TABLET_QUERY } from './layout';
 
 // Default names are persisted in the drawing, so they must never carry bidi
@@ -141,10 +141,16 @@ function useRestore(editor: Editor, storage: StorageAdapter): { ready: boolean; 
           applyLocaleSelection(ui.locale, ui.localePreference);
           const widths = ui.panelWidths;
 
+          const savedPngSizes = Array.isArray(ui.exportPngSizes) ? ui.exportPngSizes : [];
+          // Keep only supported sizes, in their standard order
+          const restoredPngSizes = PNG_EXPORT_SIZES.filter((size) => savedPngSizes.includes(size));
+
           uiStore.set({
             exportFormat: EXPORT_FORMATS.includes(ui.exportFormat as ExportFormat)
               ? (ui.exportFormat as ExportFormat)
               : 'png',
+            exportPngMultipleSizes: ui.exportPngMultipleSizes === true,
+            exportPngSizes: restoredPngSizes.length ? restoredPngSizes : [...PNG_EXPORT_SIZES],
             exportCode: CODE_LANGUAGES.includes(ui.exportCode as CodeLanguage)
               ? (ui.exportCode as CodeLanguage)
               : 'react',

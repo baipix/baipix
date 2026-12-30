@@ -24,7 +24,15 @@ import { Icon } from '../components/Icon';
 import { NumberField } from '../components/NumberField';
 import { PaletteGrid } from '../components/PaletteGrid';
 import { openSection, Row, Section } from '../components/Section';
-import { openAdjust, openDialog, toast, uiStore, type UiState } from '../uiStore';
+import {
+  openAdjust,
+  openDialog,
+  PNG_EXPORT_SIZES,
+  toast,
+  uiStore,
+  type PngExportSize,
+  type UiState,
+} from '../uiStore';
 import type { ExportFormat } from '../actions';
 import { copyText } from '../../io/clipboard';
 import { ExportPreview } from './ExportPreview';
@@ -829,6 +837,24 @@ function exportExtension(format: ExportFormat, everyBoard: boolean): string {
   return format;
 }
 
+function togglePngExportSize(size: PngExportSize, checked: boolean): void {
+  uiStore.set((state) => {
+    const { exportPngSizes } = state;
+
+    const sizes = checked
+      ? [...exportPngSizes, size]
+      : exportPngSizes.filter((selectedSize) => selectedSize !== size);
+
+    // At least one size must stay selected
+    if (!sizes.length) return {};
+
+    // Smallest first
+    sizes.sort((a, b) => a - b);
+
+    return { exportPngSizes: sizes };
+  });
+}
+
 /** The export's options and buttons, in the Export dialog (the top bar's Export button). */
 export function ExportOptions() {
   const t = useT();
@@ -836,18 +862,26 @@ export function ExportOptions() {
   const doc = useEditorState((s) => s.doc);
   useEditorState((s) => s.revision);
   const format = uiStore.use((s) => s.exportFormat);
+  const multiplePngSizes = uiStore.use((s) => s.exportPngMultipleSizes);
+  const pngSizes = uiStore.use((s) => s.exportPngSizes);
+  const exportingMultiplePngSizes = format === 'png' && multiplePngSizes;
   const onlyLayer = uiStore.use((s) => s.exportActiveLayer && s.exportFormat !== 'layers');
   const includeBackground = uiStore.use((s) => s.exportBackground);
   const boardCount = useEditorState((s) => s.boards.length);
   const allBoards = uiStore.use((s) => s.exportAllBoards);
-  const everyBoard = allBoards && boardCount > 1 && format !== 'layers';
+  const everyBoard = allBoards && boardCount > 1 && format !== 'layers' && !exportingMultiplePngSizes;
   const editor = useEditor();
   return (
     // Like Figma's: the file's preview, its pixel size, format and buttons.
     <div className="export-options">
-      <ExportPreview />
+      {exportingMultiplePngSizes ? (
+        <p className="hint">{t('export.multipleSizesHint')}</p>
+      ) : (
+        <ExportPreview />
+      )}
       {/* Tiles are always at 1×: a game engine scales them itself. */}
-      {format !== 'tileset' && <PixelSizes />}
+      {format !== 'tileset' && !exportingMultiplePngSizes && <PixelSizes />}
+
       <Row label={t('export.name')}>
         <label className="field">
           <input
@@ -865,7 +899,9 @@ export function ExportOptions() {
               }
             }}
           />
-          <span className="field-suffix">{exportExtension(format, everyBoard)}</span>
+          <span className="field-suffix">
+            {exportExtension(format, everyBoard || exportingMultiplePngSizes)}
+          </span>
         </label>
       </Row>
       <Row label={t('export.format')}>
@@ -887,8 +923,32 @@ export function ExportOptions() {
           onChange={(v: ExportFormat) => uiStore.set({ exportFormat: v })}
         />
       </Row>
+
+      {format === 'png' && (
+        <>
+          <Checkbox
+            checked={multiplePngSizes}
+            onChange={(v) => uiStore.set({ exportPngMultipleSizes: v })}
+            label={t('export.multipleSizes')}
+          />
+
+          {multiplePngSizes && (
+            <div className="two-columns" role="group" aria-label={t('export.multipleSizes')}>
+              {PNG_EXPORT_SIZES.map((size) => (
+                <Checkbox
+                  key={size}
+                  checked={pngSizes.includes(size)}
+                  onChange={(checked) => togglePngExportSize(size, checked)}
+                  label={`${size} × ${size}`}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
       {/* A file of several boards: every board at once, one file each in a .zip. */}
-      {boardCount > 1 && format !== 'tileset' && format !== 'layers' && (
+      {boardCount > 1 && format !== 'tileset' && format !== 'layers' && !exportingMultiplePngSizes && (
         <Checkbox
           checked={allBoards}
           onChange={(v) => uiStore.set({ exportAllBoards: v })}
@@ -927,7 +987,8 @@ export function ExportOptions() {
         type="button"
         className="btn btn-primary btn-wide"
         onClick={() => {
-          if (format === 'layers') void actions.exportLayers();
+          if (exportingMultiplePngSizes) void actions.exportPngAtSizes(pngSizes, onlyLayer);
+          else if (format === 'layers') void actions.exportLayers();
           else if (everyBoard && format !== 'tileset') void actions.exportAllBoards(format);
           else void actions.exportImage(format, onlyLayer && format !== 'aseprite');
         }}

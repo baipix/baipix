@@ -35,6 +35,37 @@ export function renderToCanvas(
   return canvas;
 }
 
+/** Fits an image into a square canvas without changing its proportions. */
+export function fitCanvasToSquare(
+  source: HTMLCanvasElement,
+  size: number,
+  background: Color = 0,
+): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+
+  const ctx = canvas.getContext('2d');
+
+  if (!ctx) {
+    throw new Error('Unable to create export canvas.');
+  }
+
+  if (alpha(background)) {
+    ctx.fillStyle = toCss(background);
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  const scale = Math.min(size / source.width, size / source.height);
+  const width = Math.max(1, Math.round(source.width * scale));
+  const height = Math.max(1, Math.round(source.height * scale));
+
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(source, Math.floor((size - width) / 2), Math.floor((size - height) / 2), width, height);
+
+  return canvas;
+}
+
 /** Add transparent space without rescaling the rendered image. */
 export function padCanvas(source: HTMLCanvasElement, width: number, height: number): HTMLCanvasElement {
   if (source.width === width && source.height === height) return source;

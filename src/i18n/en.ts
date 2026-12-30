@@ -673,6 +673,8 @@ export const en = {
   'display.isoVertical': 'Vertical lines',
 
   'export.button': 'Export',
+  'export.multipleSizes': 'Several sizes',
+  'export.multipleSizesHint': 'Export one square PNG for each selected size in a single ZIP file.',
   'export.format': 'Format',
   'export.asepriteHint': 'Layers, groups, blend modes, the palette, and every frame with its duration.',
   'export.sequence': 'PNG sequence (ZIP)',
