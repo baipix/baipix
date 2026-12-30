@@ -1,0 +1,349 @@
+---
+import Cta from '../components/Cta.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import GuideHero from '../components/GuideHero.astro';
+import Logo from '../components/Logo.astro';
+import Nav from '../components/Nav.astro';
+import SectionHead from '../components/SectionHead.astro';
+import VersusArt from '../components/VersusArt.astro';
+import Base from '../layouts/Base.astro';
+import '../styles/guide.css';
+import '../styles/vs.css';
+
+const base = import.meta.env.BASE_URL;
+
+/**
+ * Pixaki's side comes from its own website (rizer.co/pixaki) and its App Store pages (Pixaki 4 Pro and
+ * Pixaki 4 Intro, version 4.6), Resprite's from its own website (resprite.fengeon.com) and its App Store page
+ * (version 1.64), read in December 2026.
+ */
+const rows: [string, string, string, string][] = [
+  [
+    'Price',
+    'Pro is a one-time purchase, $20 on the US App Store. Intro is free, with limits',
+    'Free with in-app purchases. Premium removes the export limits and unlocks some tools',
+    'Free, all of it',
+  ],
+  [
+    'Runs on',
+    'iPad only (iPadOS 12 or later)',
+    'iPhone and iPad, Android, and Windows or Linux through Steam',
+    'Safari on the iPad, and any browser on a computer, a phone or a tablet',
+  ],
+  [
+    'Install',
+    'An app from the App Store',
+    'An app from the App Store',
+    'Nothing to install, no App Store app. It can be added to the Home Screen',
+  ],
+  [
+    'Apple Pencil',
+    'Draws, with actions on a double tap (Pencil 2) and a squeeze',
+    'Draws, with gestures for a low tilt or a heavy press, and double-tap actions',
+    'Draws while your fingers move the canvas. Pressure sets the brush size',
+  ],
+  [
+    'Fingers',
+    'Not detailed on its site',
+    'Two- and three-finger taps undo and redo, one-finger gestures go through the frames',
+    'Two fingers pan and zoom, a long press picks a color, two- and three-finger taps undo and redo',
+  ],
+  [
+    'Canvas size',
+    'Up to 2 megapixels with Pro, 160 × 160 with Intro',
+    'Not on its site',
+    'Up to 512 × 512, and several boards in a file',
+  ],
+  [
+    'Layers',
+    'Groups, alpha lock, 18 blend modes, reference layers. Intro: 3 layers and 1 reference',
+    'Groups, opacity, blend modes, clipping masks, stroke and shadow styles',
+    'Groups, blend modes, outline, shadow and glow, guide layers',
+  ],
+  [
+    'Animation',
+    'A timeline you scrub through, onion skin up to ten frames with three tints. Intro: 8 frames',
+    'A timeline with clips, onion skin, frame durations in milliseconds',
+    'Frames with their own duration, onion skin, loop length',
+  ],
+  [
+    'Tiles',
+    'Not on its site',
+    'Tilemap layers (square, isometric, hexagonal) with terrain rules',
+    'A tile preview and tilesets for Godot and Tiled, but no tilemap layers',
+  ],
+  [
+    'Pixel tools',
+    'Pixel-perfect lines, an isometric line tool, a dither brush with 13 patterns, symmetry',
+    'Dithering, symmetry (45° with Premium), custom brushes, a text tool',
+    'Pixel-perfect pencil, gradients dithered in your palette, symmetry, isometric boxes and stairs in one drag',
+  ],
+  [
+    'Opens',
+    'Images, GIFs, and Aseprite and PSD files with Pro',
+    'Aseprite, PSD, GIF, APNG, WebP, sprite sheets, Tiled maps, GPL palettes',
+    'Images, GIFs, sprite sheets, Aseprite and Piskel files',
+  ],
+  [
+    'Exports',
+    'PNG, TIFF, JPEG-2000, GIF, APNG, sprite sheet, Aseprite, layered PSD, video with Pro',
+    'GIF, APNG, sprite sheets, layered PSD, Aseprite, Godot scenes, Tiled maps, bead patterns, timelapse video',
+    'PNG, GIF, PNG sequence, sprite sheet with JSON, SVG, Aseprite, tilesets, code',
+  ],
+  [
+    'Your drawings',
+    'In iCloud Drive and the Files app',
+    'Not on its site',
+    "In Safari's storage on the iPad. Download a .baipix file to keep a copy",
+  ],
+  [
+    'On a computer',
+    'No, it is made for the iPad',
+    'Yes, on Windows and Linux through Steam',
+    'Yes, the same drawing in a browser, through a .baipix file or a share link',
+  ],
+];
+
+const names = ['Pixaki', 'Resprite', 'Baipix'];
+
+const faq = [
+  {
+    q: 'Is there a free pixel art app for the iPad?',
+    a: "Pixaki has a free Intro version and Resprite is free with in-app purchases, both with limits. Baipix is free with no limits, but it isn't an app from the App Store: it's a web editor that you open in Safari, and you can add it to the Home Screen.",
+  },
+  {
+    q: 'Does Baipix work with the Apple Pencil?',
+    a: 'Yes. When it sees a pen, the pen draws and your fingers pan and zoom. Turn on Stylus pressure in the pencil options and pressing harder makes the brush bigger. There are no Pencil double-tap or squeeze actions.',
+  },
+  {
+    q: 'Do I need to install anything?',
+    a: 'No. Open baipix.app in Safari and draw, with no account. If you like, Share › Add to Home Screen puts it on the Home Screen, where it opens full screen like an app.',
+  },
+  {
+    q: 'Can I move a drawing from Pixaki or Resprite to Baipix?',
+    a: 'Yes, through an Aseprite file: both export one (in Pixaki it takes Pro). Open it in Baipix and the layers, groups, palette and frames with their durations come in. Tilemaps and clips are left out.',
+  },
+  {
+    q: 'Does Baipix work offline on the iPad?',
+    a: "Yes, once it has been opened. Your drawings are saved in Safari's storage on the iPad as you draw. That isn't a backup, so download a .baipix file now and then to keep a copy in Files or iCloud Drive.",
+  },
+];
+---
+
+<Base
+  title="Pixel art on iPad: a free editor in Safari, next to Pixaki and Resprite · Baipix"
+  description="Drawing pixel art on an iPad: Baipix, free in Safari with the Apple Pencil, next to Pixaki and Resprite, line by line. What each one does well, and how to bring a drawing over."
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }}
+>
+  <Nav />
+
+  <main class="guide" data-tone="start">
+    <GuideHero
+      eyebrow="Baipix on an iPad"
+      title="Pixel art on an iPad"
+      more={{ href: '#compare', text: 'Side by side' }}
+    >
+      Pixaki and Resprite are two well-loved pixel art apps for the iPad. Baipix isn't an app: it's a free
+      editor that runs in Safari, and since 0.9 it works well on an iPad, with the Apple Pencil drawing and
+      your fingers moving the canvas.
+      <VersusArt slot="art" other="iPad" />
+    </GuideHero>
+
+    <section id="pixaki" class="cards container">
+      <SectionHead label="Pixaki" />
+      <h2>What Pixaki does well.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Made for the iPad</h3>
+          <p class="muted">
+            A polished app built only for the iPad, with actions on the Pencil's double tap and squeeze.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Animation</h3>
+          <p class="muted">
+            A timeline you scrub through, and onion skin up to ten frames with three ways to tint them.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Exports</h3>
+          <p class="muted">
+            Video in H.264 or HEVC, APNG, layered PSD and Aseprite files, to take your work to other tools.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Pay once</h3>
+          <p class="muted">
+            Pro is a one-time purchase, and the free Intro version lets you try it first. It collects no data.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="resprite" class="cards container">
+      <SectionHead label="Resprite" />
+      <h2>What Resprite does well.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Very complete</h3>
+          <p class="muted">
+            Layers with clipping masks and styles, custom brushes, a text tool, reference images, and Pencil
+            gestures for tilt and pressure.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Tilemaps</h3>
+          <p class="muted">Tilemap layers, square, isometric or hexagonal, with terrain rules.</p>
+        </article>
+        <article class="card">
+          <h3>For games</h3>
+          <p class="muted">Exports Godot scenes, Tiled maps and sprite sheets, and opens Tiled maps too.</p>
+        </article>
+        <article class="card">
+          <h3>On every device</h3>
+          <p class="muted">On the iPhone as well as the iPad, on Android, and on a computer through Steam.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="compare" class="cards container">
+      <SectionHead label="Side by side" />
+      <h2>Pixaki, Resprite and Baipix, line by line.</h2>
+      <div class="vs-scroll">
+        <table class="vs vs-three">
+          <thead>
+            <tr>
+              <th scope="col">
+                <span class="sr-only">What</span>
+              </th>
+              <th scope="col">Pixaki</th>
+              <th scope="col">Resprite</th>
+              <th scope="col">
+                <span class="vs-name">
+                  <Logo size={20} />
+                  Baipix
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([what, ...answers]) => (
+              <tr>
+                <th scope="row">{what}</th>
+                {answers.map((answer, i) => (
+                  <td data-label={names[i]}>{answer}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted guide-more">
+        Pixaki's column comes from <a href="https://rizer.co/pixaki/">its website</a> and its App Store pages
+        (version 4.6), Resprite's from <a href="https://resprite.fengeon.com/">its website</a> and its App
+        Store page (version 1.64), read in December 2026. If you want a native app, video export or tilemaps,
+        one of them is the better choice. If a line is wrong or out of date,{' '}
+        <a href="https://github.com/baipix/baipix/issues">tell us</a> and we fix it.
+      </p>
+    </section>
+
+    <section id="more" class="cards container">
+      <SectionHead label="Baipix" />
+      <h2>What Baipix adds.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Free, nothing to install</h3>
+          <p class="muted">
+            Open baipix.app in Safari and draw, with no account. Add it to the Home Screen if you like: it
+            opens full screen and works offline.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Pencil and fingers</h3>
+          <p class="muted">
+            The Pencil draws, two fingers pan and zoom, a long press picks a color. Pressure sets the brush
+            size.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Laid out for a tablet</h3>
+          <p class="muted">
+            The tools in a rail under your thumb, and held upright, the palette in a strip along the bottom.
+            See the <a href={`${base}docs/getting-started/interface/`}>interface</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>The same drawing on a computer</h3>
+          <p class="muted">
+            Start on the couch and finish at a desk: download a .baipix file, or send yourself a share link.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Boards, components, SVG</h3>
+          <p class="muted">
+            Several boards in one file, sprites drawn once and placed many times, and clean SVG with one path
+            per color. See <a href={`${base}pixel-art-to-svg/`}>Pixel art to SVG</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Isometric</h3>
+          <p class="muted">
+            A 2:1 grid, and boxes, cylinders, stairs and ramps drawn in one drag, already shaded. See{' '}
+            <a href={`${base}isometric-pixel-art/`}>Isometric pixel art</a>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="both" class="steps container">
+      <SectionHead label="Using both" />
+      <h2>Bring a drawing over.</h2>
+      <ol class="step-list">
+        <li>
+          <span class="step-n">1</span>
+          <div>
+            <h3>Export it as an Aseprite file</h3>
+            <p class="muted">
+              Pixaki (with Pro) and Resprite both export .aseprite files. Save it to Files or iCloud Drive.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">2</span>
+          <div>
+            <h3>Open it in Baipix</h3>
+            <p class="muted">
+              In Safari, open baipix.app and pick the file with Import on the files screen. The layers,
+              groups, the palette and every frame with its duration come in. Tilemaps and clips are left out.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">3</span>
+          <div>
+            <h3>Keep a copy</h3>
+            <p class="muted">
+              Baipix saves as you draw, in Safari's storage. Now and then, File › Download as .baipix puts a
+              copy in Files, and Export as Aseprite takes it back to the app.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <Faq items={faq} />
+
+    <Cta />
+  </main>
+
+  <Footer />
+</Base>

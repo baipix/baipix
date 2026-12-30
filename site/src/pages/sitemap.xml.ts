@@ -17,6 +17,7 @@ export const GET: APIRoute = ({ site }) => {
     `${base}pixilart-alternative/`,
     `${base}pixelorama-alternative/`,
     `${base}lospec-pixel-editor-alternative/`,
+    `${base}pixel-art-on-ipad/`,
     `${base}docs/`,
     ...DOC_PAGES.map((p) => `${base}docs/${p.slug}/`),
     ...(posts.length ? [`${base}blog/`, ...posts.map((p) => p.url)] : []),
