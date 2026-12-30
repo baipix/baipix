@@ -146,6 +146,31 @@ function setupAutosave(
     }
   };
 
+  // The shared library saves separately so workspace/board edits never rewrite it.
+  let librarySaveTimer = 0;
+
+  const saveLibrary = async (): Promise<boolean> => {
+    clearTimeout(librarySaveTimer);
+
+    if (!storage.saveLibrary) {
+      return true;
+    }
+
+    const items = editor.getLibrary();
+    const deletions = editor.getLibraryDeletions();
+    const hasNewLibraryItem = items.some((item) => item.updatedAt > openedAt);
+
+    try {
+      await storage.saveLibrary(items, deletions);
+      if (hasNewLibraryItem) void keepStorage();
+      return true;
+    } catch {
+      if (!hasShownSaveFailureToast) toast(t('toast.saveFailed'));
+      hasShownSaveFailureToast = true;
+      return false;
+    }
+  };
+
   // Coalesce frequent workspace changes into one delayed save.
   const scheduleWorkspaceSave = () => {
     clearTimeout(workspaceSaveTimer);
@@ -158,6 +183,11 @@ function setupAutosave(
     historySaveTimer = window.setTimeout(saveHistory, HISTORY_SAVE_DEBOUNCE_MS);
   };
 
+  const scheduleLibrarySave = () => {
+    clearTimeout(librarySaveTimer);
+    librarySaveTimer = window.setTimeout(saveLibrary, AUTOSAVE_DEBOUNCE_MS);
+  };
+
   // Every observed change postpones both independent persistence operations.
   const scheduleSaves = () => {
     scheduleWorkspaceSave();
@@ -167,8 +197,13 @@ function setupAutosave(
   const flushSaves: FlushAutosave = async () => {
     clearTimeout(workspaceSaveTimer);
     clearTimeout(historySaveTimer);
-    const [workspaceSaved, historySaved] = await Promise.all([saveWorkspace(), saveHistory()]);
-    return workspaceSaved && historySaved;
+    clearTimeout(librarySaveTimer);
+    const [workspaceSaved, historySaved, librarySaved] = await Promise.all([
+      saveWorkspace(),
+      saveHistory(),
+      saveLibrary(),
+    ]);
+    return workspaceSaved && historySaved && librarySaved;
   };
 
   setFlush(flushSaves);
@@ -178,27 +213,43 @@ function setupAutosave(
     void flushSaves();
   };
 
-  // When this tab becomes active, adopt documents changed by another tab.
+  // When this tab becomes active, adopt documents and library changes made in another tab.
   const syncDocumentsFromOtherTabs = () => {
-    if (document.visibilityState === 'hidden' || !storage.changedElsewhere) {
+    if (document.visibilityState === 'hidden') {
       return;
     }
 
-    storage
-      .changedElsewhere()
-      .then((docs) => {
-        if (docs.length) {
-          editor.adoptDocuments(docs);
-        }
-      })
-      .catch(() => {
-        /* storage unavailable: nothing to take in */
-      });
+    if (storage.changedElsewhere) {
+      storage
+        .changedElsewhere()
+        .then((docs) => {
+          if (docs.length) {
+            editor.adoptDocuments(docs);
+          }
+        })
+        .catch(() => {
+          /* storage unavailable: nothing to take in */
+        });
+    }
+
+    if (storage.libraryChangedElsewhere) {
+      storage
+        .libraryChangedElsewhere()
+        .then((changes) => {
+          if (changes.upserted.length || changes.removed.length) {
+            editor.adoptLibraryChanges(changes);
+          }
+        })
+        .catch(() => {
+          /* storage unavailable: nothing to take in */
+        });
+    }
   };
 
   // Subscriptions and cleanup.
   const unsubscribe = [
     editor.onPersist(scheduleSaves),
+    editor.onLibraryPersist(scheduleLibrarySave),
     editor.subscribe(scheduleSaves),
     uiStore.subscribe(scheduleSaves),
     subscribeLocale(scheduleSaves),
@@ -213,6 +264,7 @@ function setupAutosave(
   return () => {
     clearTimeout(workspaceSaveTimer);
     clearTimeout(historySaveTimer);
+    clearTimeout(librarySaveTimer);
     setFlush(successfulFlush);
 
     unsubscribe.forEach((removeSubscription) => removeSubscription());

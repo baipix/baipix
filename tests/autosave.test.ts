@@ -105,19 +105,24 @@ interface TestEditor {
   historyData: { id: string; undo: unknown[]; redo: unknown[] }[];
 
   onPersist: (listener: () => void) => () => void;
+  onLibraryPersist: (listener: () => void) => () => void;
   subscribe: (listener: () => void) => () => void;
   getState: () => { doc: TestDocument };
   getDocuments: () => TestDocument[];
+  getLibrary: () => unknown[];
+  getLibraryDeletions: () => unknown[];
   isFresh: (id: string) => boolean;
   getPreferences: () => Record<string, unknown>;
   histories: () => TestEditor['historyData'];
   adoptDocuments: (documents: TestDocument[]) => void;
+  adoptLibraryChanges: (changes: unknown) => void;
 }
 
 function makeEditor(overrides: Partial<TestEditor> = {}): TestEditor {
   const first = { id: 'first', name: 'First', updatedAt: 1 };
   const listeners = new Set<() => void>();
   const persistListeners = new Set<() => void>();
+  const libraryPersistListeners = new Set<() => void>();
 
   const editor: TestEditor = {
     active: first,
@@ -129,16 +134,23 @@ function makeEditor(overrides: Partial<TestEditor> = {}): TestEditor {
       persistListeners.add(listener);
       return () => persistListeners.delete(listener);
     },
+    onLibraryPersist: (listener) => {
+      libraryPersistListeners.add(listener);
+      return () => libraryPersistListeners.delete(listener);
+    },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
     getState: () => ({ doc: editor.active }),
     getDocuments: () => editor.documents,
+    getLibrary: () => [],
+    getLibraryDeletions: () => [],
     isFresh: (id) => editor.fresh.has(id),
     getPreferences: () => editor.preferences,
     histories: () => editor.historyData,
     adoptDocuments: vi.fn(),
+    adoptLibraryChanges: vi.fn(),
     ...overrides,
   };
   return editor;
@@ -455,6 +467,30 @@ describe('useAutosave', () => {
     await expect(secondSave).resolves.toBe(true);
     // That second save carries B, back with A after the undo.
     expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ documents: [a, b], activeId: 'a' }));
+  });
+
+  it('asks the browser to keep storage after saving a new library item even without drawing', async () => {
+    const libraryItems: { id: string; updatedAt: number }[] = [];
+    const libraryListeners = new Set<() => void>();
+    const editor = makeEditor({
+      getLibrary: () => libraryItems,
+      onLibraryPersist: (listener) => {
+        libraryListeners.add(listener);
+        return () => libraryListeners.delete(listener);
+      },
+    });
+    const saveLibrary = vi.fn(async () => undefined);
+    const storage = makeStorage({ saveLibrary });
+
+    const cleanup = useAutosaveForTest(editor, storage);
+    libraryItems.push({ id: 'lib_1', updatedAt: Date.now() + 1 });
+    libraryListeners.forEach((listener) => listener());
+
+    await vi.advanceTimersByTimeAsync(600);
+    expect(saveLibrary).toHaveBeenCalledTimes(1);
+    expect(harness.keepStorage).toHaveBeenCalledTimes(1);
+
+    cleanup();
   });
 
   it('cleans up timers and event subscriptions on unmount', () => {

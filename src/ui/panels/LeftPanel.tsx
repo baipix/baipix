@@ -22,6 +22,7 @@ import { Section } from '../components/Section';
 import { Thumbnail } from '../components/Thumbnail';
 import { COMPONENT_MIME } from '../dragTypes';
 import { toggleLayersPanel, uiStore } from '../uiStore';
+import { LibrarySection } from './LibrarySection';
 
 /** A row of the Layers panel: a layer or a group, at a depth (0: top level). */
 type LayerRow =
@@ -652,6 +653,7 @@ export function LeftPanel() {
         <>
           <ComponentsSection />
           <LayersSection />
+          <LibrarySection />
         </>
       )}
     </aside>

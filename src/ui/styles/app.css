@@ -998,6 +998,27 @@ body.is-resizing * {
   cursor: grabbing;
 }
 
+.library-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 8px;
+}
+
+.library-kind-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-left: -4px;
+  color: var(--muted);
+}
+
+.library-meta {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .item.is-active,
 .item.is-selected {
   background: var(--selected);
