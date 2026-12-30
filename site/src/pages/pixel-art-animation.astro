@@ -67,7 +67,7 @@ const ONION_START = 4;
 const faq = [
   {
     q: 'Can I make pixel art animations in the browser?',
-    a: 'Yes. Baipix has a timeline under the canvas: add frames, set how long each one shows, play it back, then export an animated GIF. It runs in your browser, with nothing to install.',
+    a: 'Yes. Baipix has a timeline under the canvas: add frames, set how long each one shows, play it back, then export an animated GIF or a Lottie file. It runs in your browser, with nothing to install.',
   },
   {
     q: 'How many frames does a pixel art animation need?',
@@ -75,15 +75,19 @@ const faq = [
   },
   {
     q: 'Can each frame have its own duration?',
-    a: 'Yes. Every frame has its own duration in milliseconds, so a pose can hold while the fast moves flash by. The GIF, the sprite sheet and the .aseprite file keep them.',
+    a: 'Yes. Every frame has its own duration in milliseconds, so a pose can hold while the fast moves flash by. Speed makes the picked frames twice as fast or twice as slow, keeping their rhythm. The GIF, the Lottie file, the sprite sheet and the .aseprite file keep the durations.',
   },
   {
     q: 'What is onion skinning?',
-    a: 'Showing the frames before and after the one you draw, faded under it, so you can see where things come from and where they go. Baipix tints them red before and blue after.',
+    a: 'Showing the frames before and after the one you draw, faded under it, so you can see where things come from and where they go. Baipix tints them red before and blue after, or leaves them in their own colors with Tint off.',
   },
   {
     q: 'Can I use the animation in a game?',
-    a: "Frames + sprite sheet puts every frame on one PNG, with a JSON giving each one's place and duration, which Phaser, Unity or Godot read. A PNG sequence exports every frame as its own PNG, in a .zip. An .aseprite file keeps every frame with its duration, to finish it in Aseprite.",
+    a: "Frames + sprite sheet puts every frame on one PNG, with a JSON giving each one's place and duration, which Phaser, Unity or Godot read, with space between the cells and a power-of-two size if the engine wants it. A PNG sequence exports every frame as its own PNG, in a .zip. An .aseprite file keeps every frame with its duration, to finish it in Aseprite.",
+  },
+  {
+    q: 'Can I put the animation on a website or in an app?',
+    a: 'Yes. Export it as Lottie: a vector .json, each frame with its duration, that websites and apps play with a Lottie player. Or as an animated GIF, which plays anywhere.',
   },
   {
     q: 'Is it free?',
@@ -94,7 +98,7 @@ const faq = [
 
 <Base
   title="Pixel art animation: frames, onion skin and GIF export · Baipix"
-  description="Animate pixel art in your browser, for free: a timeline of frames, a duration for each one, onion skin to see the frames around, playback, and export as GIF, sprite sheet, PNG sequence or Aseprite."
+  description="Animate pixel art in your browser, for free: a timeline of frames, a duration for each one, onion skin to see the frames around, playback, and export as GIF, Lottie, sprite sheet, PNG sequence or Aseprite."
   jsonLd={{
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -115,7 +119,7 @@ const faq = [
       more={{ href: '#timeline', text: 'The tools' }}
     >
       Baipix has a timeline under the canvas: frames you add, reorder and time one by one, onion skin to see
-      the frames around, and playback as you draw. Then export it as an animated GIF.
+      the frames around, and playback as you draw. Then export it as an animated GIF or a Lottie file.
     </GuideHero>
 
     <section class="showcase container" aria-label="A car driving, frame by frame">
@@ -150,14 +154,15 @@ const faq = [
           <h3>A duration per frame</h3>
           <p class="muted">
             Each frame shows for as long as you set, from 10 ms to 10 s. Hold the key poses, flash the fast
-            ones.
+            ones. Speed, in the frame menu, makes the picked frames twice as fast or twice as slow, keeping
+            their rhythm.
           </p>
         </article>
         <article class="card">
           <h3>Play as you draw</h3>
           <p class="muted">
-            Enter or a tap on Space plays and pauses, comma and period step through the frames. The preview
-            panel plays along, at its own size.
+            Enter or a tap on Space plays and pauses, comma and period step through the frames. The timeline
+            shows how long the loop lasts, and the preview panel plays along, at its own size.
           </p>
         </article>
       </div>
@@ -177,6 +182,7 @@ const faq = [
               <>
                 <div class="pix" data-ghost="before" data-of={i} hidden set:html={f.before} />
                 <div class="pix" data-ghost="after" data-of={i} hidden set:html={f.after} />
+                <div class="pix" data-ghost="plain" data-of={i} hidden set:html={f.shown} />
                 <div class="pix" data-shown={i} hidden={i !== ONION_START} set:html={f.shown} />
               </>
             ))}
@@ -205,13 +211,18 @@ const faq = [
               Opacity
               <input type="range" min="0" max="100" value="40" data-opacity />
             </label>
+            <label class="onion-field">
+              <input type="checkbox" checked data-tint />
+              Tint
+            </label>
           </div>
         </figure>
         <div class="onion-text">
           <p class="muted">
             The onion skin shows the frames around the one you draw, faded under it: red for the ones before,
             blue for the ones after. Up to five on each side, fainter the further they are, with the opacity
-            you pick.
+            you pick. Turn Tint off to keep their own colors, or Active layer only to see just the layer
+            you're on. Loop shows the last frames before the first one.
           </p>
           <p class="muted">
             Step through the frog's jump here: the red shows where it's coming from, the blue where it's
@@ -227,7 +238,7 @@ const faq = [
 
     <section id="gif" class="cards container">
       <SectionHead label="Export" />
-      <h2>An animated GIF, ready to share.</h2>
+      <h2>A GIF or a Lottie, ready to share.</h2>
       <div class="card-grid">
         <article class="card">
           <h3>Every frame, its timing</h3>
@@ -246,10 +257,23 @@ const faq = [
           <p class="muted">With the board's background, or without it, for a sprite on any page.</p>
         </article>
         <article class="card">
+          <h3>Lottie, for the web</h3>
+          <p class="muted">
+            A vector .json that websites and apps play with a Lottie player, each frame with its duration, at
+            the pixel size you pick.
+          </p>
+        </article>
+        <article class="card">
+          <h3>A sprite sheet for a game</h3>
+          <p class="muted">
+            Every frame on one PNG, with its JSON for a game engine. Add space between the cells, a margin
+            around the sheet, and round the size up to a power of two.
+          </p>
+        </article>
+        <article class="card">
           <h3>Or frame by frame</h3>
           <p class="muted">
-            A sprite sheet with its JSON for a game engine, a PNG sequence, one file per frame, or an
-            .aseprite file with every frame, to finish it there.
+            A PNG sequence, one file per frame, or an .aseprite file with every frame, to finish it there.
           </p>
         </article>
       </div>
@@ -284,7 +308,8 @@ const faq = [
           <div>
             <h3>Time it and export</h3>
             <p class="muted">
-              Press Enter to watch it loop, adjust the durations until it feels right, then export a GIF.
+              Press Enter to watch it loop, adjust the durations until it feels right, then export a GIF or a
+              Lottie.
             </p>
           </div>
         </li>
@@ -344,17 +369,20 @@ const faq = [
     const label = demo.querySelector<HTMLOutputElement>('[data-label]')!;
     const count = (side: string) => demo.querySelector<HTMLInputElement>(`[data-count="${side}"]`)!;
     const opacity = demo.querySelector<HTMLInputElement>('[data-opacity]')!;
+    const tint = demo.querySelector<HTMLInputElement>('[data-tint]')!;
     const n = shown.length;
     let frame = Number(demo.dataset.start ?? 0);
     const draw = () => {
       const o = Number(opacity.value) / 100;
       shown.forEach((el, i) => (el.hidden = i !== frame));
       for (const el of ghosts) {
-        const side = el.dataset.ghost!;
         const of = Number(el.dataset.of);
+        // With Tint off, the frames on both sides show in their own colors.
+        const plain = el.dataset.ghost === 'plain';
+        const side = plain ? (of < frame ? 'before' : 'after') : el.dataset.ghost!;
         const k = Math.min(5, Math.max(0, Number(count(side).value) || 0));
         const d = side === 'before' ? frame - of : of - frame;
-        el.hidden = d < 1 || d > k;
+        el.hidden = d < 1 || d > k || plain === tint.checked;
         if (el.hidden) continue;
         el.style.opacity = String((o * (k - d + 1)) / k);
         // The farthest at the bottom, the frame shown on top.
@@ -444,6 +472,10 @@ const faq = [
     background: var(--bg);
     color: var(--text);
     font: inherit;
+  }
+  .onion-field input[type='checkbox'] {
+    margin: 0;
+    accent-color: var(--accent);
   }
   .onion-field input[type='range'] {
     width: 96px;
