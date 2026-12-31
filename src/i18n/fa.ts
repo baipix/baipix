@@ -1024,4 +1024,5 @@ export const fa: Record<MessageKey, string> = {
   'toast.updateReady': 'نسخه جدیدی از Baipix آماده است.',
   'toast.reload': 'بارگذاری دوباره',
   'toast.offlineOpenFailed': 'این نمونه بدون اتصال باز نمی‌شود.',
+  'storage.newerVersion': 'نسخه جدیدتری از Baipix باز است. صفحه را دوباره بارگذاری کنید.',
 };
