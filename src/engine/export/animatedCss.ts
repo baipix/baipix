@@ -60,6 +60,7 @@ export function cssSpriteStripOf(
 ): CssAnimationInput | undefined {
   const count = frameCount(doc);
 
+  // A single frame has nothing to animate
   if (count <= 1) {
     return undefined;
   }
@@ -73,6 +74,7 @@ export function cssSpriteStripOf(
     (_, frame) => doc.frames?.[frame]?.duration ?? DEFAULT_DURATION,
   );
 
+  // One SVG group per frame, placed side by side
   const groups = Array.from({ length: count }, (_, frame) => {
     const paths = framePaths(doc, frame, geometry, includeBackground, options);
 
@@ -88,13 +90,7 @@ export function cssSpriteStripOf(
 
   const stripSvg = svgDocument({ ...geometry, width: geometry.width * count }, background, groups);
   const pixels = frameColors(doc, count, includeBackground, options);
+  const { width, height } = geometry;
 
-  return {
-    width: geometry.width,
-    height: geometry.height,
-    frameCount: count,
-    durations,
-    stripSvg,
-    pixels,
-  };
+  return { width, height, frameCount: count, durations, stripSvg, pixels };
 }
