@@ -42,12 +42,18 @@ export function decodeBoardClip(json: string): BoardClip | null {
 }
 
 /** UTF-8 safe base64, in chunks (a big drawing makes a long string). */
-function toBase64(s: string): string {
-  const bytes = new TextEncoder().encode(s);
+function toBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+
+  // Passing all bytes at once could overflow the call stack
+  const chunkSize = 0x8000;
   let binary = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+
+  for (let start = 0; start < bytes.length; start += chunkSize) {
+    const chunk = bytes.subarray(start, start + chunkSize);
+    binary += String.fromCharCode(...chunk);
   }
+
   return btoa(binary);
 }
 
