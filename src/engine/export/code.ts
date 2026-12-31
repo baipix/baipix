@@ -1,4 +1,9 @@
 import { alpha, blue, green, red, toHex, type Color } from '../color';
+import type { CssAnimationInput } from './animatedCss';
+import { formatNumber, frameTimings } from './animatedSvg';
+
+const MS_PER_SECOND = 1000;
+const PERCENT_SCALE = 100;
 
 /** The languages the drawing can be exported to as code. */
 export type CodeLanguage = 'react' | 'svg' | 'css' | 'json' | 'ascii';
@@ -24,6 +29,8 @@ export interface CodeInput {
   svg: string;
   /** The drawing as flat SVG, one path per color: what React and CSS are made of. */
   flatSvg: string;
+  /** Optional animation strip and timing metadata for animated CSS export. */
+  animation?: CssAnimationInput;
 }
 
 /** A color of the drawing, named for code: `ink`, `light-blue`, `red-2`… */
@@ -163,8 +170,58 @@ function react(input: CodeInput): string {
   ].join('\n');
 }
 
+/** The drawing as a CSS background-image animation powered by an SVG sprite strip. */
+function animatedCss(input: CodeInput, animation: CssAnimationInput): string {
+  const cls = className(input.name);
+  const data = cssDataUri(animation.stripSvg);
+  const colors = namedColors(animation.pixels);
+  const { totalMs, timings } = frameTimings(animation.durations);
+  const totalSeconds = formatNumber(totalMs / MS_PER_SECOND);
+  const stripPct = animation.frameCount * PERCENT_SCALE;
+  const maxIndex = animation.frameCount - 1;
+
+  const stops = timings.map((timing, index) => {
+    const at = formatNumber(timing.startPct);
+    const pos = formatNumber((index / maxIndex) * PERCENT_SCALE);
+    return `  ${at}% { background-position-x: ${pos}%; }`;
+  });
+
+  stops.push('  100% { background-position-x: 0%; }');
+
+  return [
+    `/* ${input.name}, ${input.width} × ${input.height} pixels, ${animation.frameCount} frames, drawn in Baipix. */`,
+    ':root {',
+    ...colors.map(({ name, color }) => `  --${cls}-${name}: ${hex(color)};`),
+    '}',
+    '',
+    `.${cls} {`,
+    `  width: ${animation.width}px;`,
+    `  height: ${animation.height}px;`,
+    `  background: url("data:image/svg+xml,${data}") no-repeat 0 0 / ${stripPct}% 100%;`,
+    '  image-rendering: pixelated;',
+    `  animation: ${cls}-play ${totalSeconds}s steps(1, end) infinite;`,
+    '}',
+    '',
+    `@keyframes ${cls}-play {`,
+    ...stops,
+    '}',
+    '',
+    '@media (prefers-reduced-motion: reduce) {',
+    `  .${cls} {`,
+    '    animation: none;',
+    '    background-position-x: 0%;',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+}
+
 /** The drawing as a background image, and its colors as custom properties. */
 function css(input: CodeInput): string {
+  if (input.animation && input.animation.frameCount > 1) {
+    return animatedCss(input, input.animation);
+  }
+
   const cls = className(input.name);
   const size = input.flatSvg.match(/width="(\d+)" height="(\d+)"/);
   const [w, h] = size ? [size[1], size[2]] : [String(input.width), String(input.height)];
