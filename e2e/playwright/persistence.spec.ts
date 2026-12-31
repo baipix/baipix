@@ -97,4 +97,11 @@ test('shows a reload message when the database is newer than the app', async ({ 
 
   // The app must not start an empty workspace.
   await expect(page.locator('.home')).toHaveCount(0);
+
+  // Wait longer than the autosave debounce.
+  await page.waitForTimeout(700);
+
+  await expect(
+    page.getByText('Unable to save in this browser: remember to download your files.'),
+  ).toHaveCount(0);
 });

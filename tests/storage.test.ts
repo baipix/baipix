@@ -383,5 +383,7 @@ describe('IndexedDbStorage', () => {
     expect(blocked).toBe(false);
     expect(upgraded.version).toBe(4);
     upgraded.close();
+
+    await expect(storage.load()).rejects.toSatisfy(isVersionError);
   });
 });
