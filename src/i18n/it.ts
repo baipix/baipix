@@ -897,6 +897,27 @@ export const it: Record<MessageKey, string> = {
     'Il file contiene {count} fotogrammi. Baipix ne supporta al massimo {max}. Rimuovi alcuni fotogrammi in Aseprite.',
   'toast.asepriteCelTooLarge': 'Il cel Aseprite supera l’area massima di importazione di {max} pixel.',
   'toast.unreadablePiskel': 'Impossibile leggere questo file Piskel.',
+  'toast.unreadablePsd': 'Impossibile leggere questo file PSD.',
+  'toast.psdUnsupportedVersion': 'Sono supportati solo file PSD versione 1 (trovata versione {version}).',
+  'toast.psdUnsupportedColorMode': 'Sono supportati solo file PSD RGB e scala di grigi.',
+  'toast.psdUnsupportedDepth': 'Sono supportati solo file PSD a 8 bit (trovati {depth} bit).',
+  'toast.psdUnsupportedCompression': 'Questo file PSD usa un metodo di compressione non supportato.',
+  'toast.psdCanvasTooLarge': 'La tela di questo PSD è {width}×{height}. Baipix supporta fino a {max}×{max}.',
+  'toast.psdLayerTooLarge': 'Un livello di questo PSD è {width}×{height}, oltre il limite consentito.',
+  'toast.psdTooManyFrames':
+    'Questo PSD contiene {count} gruppi di fotogrammi. Baipix supporta fino a {max} fotogrammi.',
+  'toast.psdOpenedWithWarnings': '{name} aperto con alcune differenze.',
+  'toast.psdWarningDetails': '{count} dettagli',
+  'toast.psdWarningUnsupportedBlendModes':
+    'I metodi di fusione non supportati sono stati impostati su Normale.',
+  'toast.psdWarningDeepGroupsFlattened': 'I gruppi annidati oltre 4 livelli sono stati appiattiti.',
+  'toast.psdWarningUnsupportedLayerTypes':
+    'Alcune funzioni di livello non raster (testo, vettoriali, oggetti avanzati) non sono supportate.',
+  'toast.psdWarningLayerMasksSkipped': 'Le maschere di livello sono state ignorate.',
+  'toast.psdWarningClippingSkipped': 'Le maschere di ritaglio sono state ignorate.',
+  'toast.psdWarningUnsupportedCompression':
+    'Alcuni livelli usavano una compressione non supportata e sono stati ignorati.',
+  'toast.psdWarningNonRasterLayerSkipped': 'I livelli non raster senza dati pixel sono stati ignorati.',
   'toast.piskelCanvasTooLarge':
     'La dimensione della tela {width} × {height} supera il limite di Baipix ({max} × {max}). Ridimensiona la tela in Piskel.',
   'toast.piskelTooManyFrames':
@@ -987,7 +1008,7 @@ export const it: Record<MessageKey, string> = {
   'home.animated': 'Animazione',
   'home.title': 'Benvenuto in Baipix',
   'home.tagline': 'Posa il tuo primo pixel.',
-  'home.formats': 'Apre file .baipix, .ase, .aseprite, .piskel, PNG, JPG, GIF e WebP',
+  'home.formats': 'Apre file .baipix, .ase, .aseprite, .piskel, .psd, PNG, JPG, GIF e WebP',
   'home.import': 'Importa',
   'home.downloadAll': 'Scarica tutto',
   'home.downloadAllTip': 'Ogni disegno come file .baipix, in un unico .zip',

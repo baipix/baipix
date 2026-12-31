@@ -900,6 +900,29 @@ export const fr: Record<MessageKey, string> = {
     'Ce fichier a {count} images, Baipix va jusqu’à {max}. Supprime des images dans Aseprite.',
   'toast.asepriteCelTooLarge': 'Le cel Aseprite dépasse la limite d’importation de {max} pixels.',
   'toast.unreadablePiskel': 'Impossible de lire ce fichier Piskel.',
+  'toast.unreadablePsd': 'Impossible de lire ce fichier PSD.',
+  'toast.psdUnsupportedVersion':
+    'Seuls les fichiers PSD version 1 sont pris en charge (version {version} trouvée).',
+  'toast.psdUnsupportedColorMode': 'Seuls les fichiers PSD RVB et niveaux de gris sont pris en charge.',
+  'toast.psdUnsupportedDepth': 'Seuls les fichiers PSD 8 bits sont pris en charge ({depth} bits trouvés).',
+  'toast.psdUnsupportedCompression': 'Ce PSD utilise une méthode de compression non prise en charge.',
+  'toast.psdCanvasTooLarge':
+    'La zone de travail de ce PSD mesure {width}×{height}. Baipix prend en charge jusqu’à {max}×{max}.',
+  'toast.psdLayerTooLarge': 'Un calque de ce PSD mesure {width}×{height}, ce qui dépasse la limite.',
+  'toast.psdTooManyFrames':
+    'Ce PSD contient {count} groupes d’images. Baipix prend en charge jusqu’à {max} images.',
+  'toast.psdOpenedWithWarnings': '{name} ouvert avec quelques différences.',
+  'toast.psdWarningDetails': '{count} détails',
+  'toast.psdWarningUnsupportedBlendModes':
+    'Les modes de fusion non pris en charge ont été remplacés par Normal.',
+  'toast.psdWarningDeepGroupsFlattened': 'Les groupes imbriqués à plus de 4 niveaux ont été aplatis.',
+  'toast.psdWarningUnsupportedLayerTypes':
+    'Certaines fonctions de calque non matriciel (texte, vecteur, objets dynamiques) ne sont pas prises en charge.',
+  'toast.psdWarningLayerMasksSkipped': 'Les masques de fusion ont été ignorés.',
+  'toast.psdWarningClippingSkipped': 'Les masques d’écrêtage ont été ignorés.',
+  'toast.psdWarningUnsupportedCompression':
+    'Certains calques utilisaient une compression non prise en charge et ont été ignorés.',
+  'toast.psdWarningNonRasterLayerSkipped': 'Les calques non matriciels sans pixels ont été ignorés.',
   'toast.piskelCanvasTooLarge':
     'La taille du canevas ({width} × {height}) dépasse la limite de Baipix ({max} × {max}). Redimensionnez le canevas dans Piskel.',
   'toast.piskelTooManyFrames':
@@ -990,7 +1013,7 @@ export const fr: Record<MessageKey, string> = {
   'home.animated': 'Animation',
   'home.title': 'Bienvenue dans Baipix',
   'home.tagline': 'Pose ton premier pixel.',
-  'home.formats': 'Ouvre les fichiers .baipix, .ase, .aseprite, .piskel, PNG, JPG, GIF et WebP',
+  'home.formats': 'Ouvre les fichiers .baipix, .ase, .aseprite, .piskel, .psd, PNG, JPG, GIF et WebP',
   'home.import': 'Importer',
   'home.downloadAll': 'Tout télécharger',
   'home.downloadAllTip': 'Chaque dessin en fichier .baipix, dans un seul .zip',

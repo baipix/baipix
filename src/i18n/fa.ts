@@ -885,6 +885,26 @@ export const fa: Record<MessageKey, string> = {
     'این فایل {count} فریم دارد. Baipix حداکثر {max} فریم را پشتیبانی می‌کند. تعدادی فریم را در Aseprite حذف کنید.',
   'toast.asepriteCelTooLarge': 'سل Aseprite از بیشینه مساحت واردسازی ({max} پیکسل) فراتر می‌رود.',
   'toast.unreadablePiskel': 'خواندن این فایل Piskel ممکن نیست.',
+  'toast.unreadablePsd': 'خواندن این فایل PSD ممکن نیست.',
+  'toast.psdUnsupportedVersion': 'فقط فایل‌های PSD نسخه ۱ پشتیبانی می‌شوند (نسخه یافت‌شده: {version}).',
+  'toast.psdUnsupportedColorMode': 'فقط فایل‌های PSD با حالت رنگی RGB و خاکستری پشتیبانی می‌شوند.',
+  'toast.psdUnsupportedDepth': 'فقط فایل‌های PSD هشت‌بیتی پشتیبانی می‌شوند (عمق یافت‌شده: {depth} بیت).',
+  'toast.psdUnsupportedCompression': 'این فایل PSD از روش فشرده‌سازی پشتیبانی‌نشده استفاده می‌کند.',
+  'toast.psdCanvasTooLarge':
+    'اندازه بوم این PSD برابر {width}×{height} است. Baipix تا {max}×{max} را پشتیبانی می‌کند.',
+  'toast.psdLayerTooLarge': 'یکی از لایه‌های این PSD اندازه {width}×{height} دارد که از حد مجاز بیشتر است.',
+  'toast.psdTooManyFrames': 'این PSD دارای {count} گروه فریم است. Baipix تا {max} فریم را پشتیبانی می‌کند.',
+  'toast.psdOpenedWithWarnings': 'فایل {name} با برخی تفاوت‌ها باز شد.',
+  'toast.psdWarningDetails': '{count} مورد',
+  'toast.psdWarningUnsupportedBlendModes': 'حالت‌های ترکیب پشتیبانی‌نشده به عادی (Normal) تغییر یافتند.',
+  'toast.psdWarningDeepGroupsFlattened': 'گروه‌های با عمق بیشتر از ۴ سطح ادغام شدند.',
+  'toast.psdWarningUnsupportedLayerTypes':
+    'برخی ویژگی‌های لایه غیرپیکسلی (متن، وکتور، اشیاء هوشمند) پشتیبانی نمی‌شوند.',
+  'toast.psdWarningLayerMasksSkipped': 'ماسک‌های لایه نادیده گرفته شدند.',
+  'toast.psdWarningClippingSkipped': 'ماسک‌های برش (clipping) نادیده گرفته شدند.',
+  'toast.psdWarningUnsupportedCompression':
+    'برخی لایه‌ها از فشرده‌سازی پشتیبانی‌نشده استفاده می‌کردند و نادیده گرفته شدند.',
+  'toast.psdWarningNonRasterLayerSkipped': 'لایه‌های غیرپیکسلی بدون داده پیکسل نادیده گرفته شدند.',
   'toast.piskelCanvasTooLarge':
     'اندازه بوم {width} × {height} از بیشینه مجاز Baipix ({max} × {max}) بیشتر است. اندازه بوم را در Piskel تغییر دهید.',
   'toast.piskelTooManyFrames':
@@ -974,7 +994,7 @@ export const fa: Record<MessageKey, string> = {
   'home.animated': 'پویانمایی',
   'home.title': 'به Baipix خوش آمدید',
   'home.tagline': 'اولین پیکسلتان را رها کنید.',
-  'home.formats': 'فایل‌های .baipix، .ase، .aseprite، .piskel، PNG، JPG، GIF و WebP را باز می‌کند',
+  'home.formats': 'فایل‌های .baipix، .ase، .aseprite، .piskel، .psd، PNG، JPG، GIF و WebP را باز می‌کند',
   'home.import': 'وارد کردن',
   'home.downloadAll': 'بارگیری همه',
   'home.downloadAllTip': 'همه نقاشی‌ها به‌صورت فایل .baipix، در یک .zip',

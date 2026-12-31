@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Open Photoshop `.psd` files from the home screen, `File › Open`, or dropped on the canvas (no third-party dependencies). Supports 8-bit RGB and Grayscale layers (Raw and PackBits RLE), groups (up to 4 levels, deeper ones flattened with a warning), Unicode layer names, opacity, locks, supported blend modes (others fall back to Normal with a warning), off-canvas pixels (`Layer.outside`), and animation frames stored as top-level `"Frame 1 (100 ms)"` groups. ([#882](https://github.com/baipix/baipix/issues/882))
 - `Help › Baipix on X` opens Baipix's new account on X, and the GitHub, Bluesky and X items show their marks. ([#1057](https://github.com/baipix/baipix/pull/1057))
 - Send a drawing to the community gallery without a GitHub account: `File › Send to the gallery` (and the **Send to the gallery** button on the website's gallery section) downloads the `.baipix` file and opens a Tally submission form in a dialog with the drawing's name and size filled in. If the download fails or is cancelled, the form is not opened. ([#1020](https://github.com/baipix/baipix/pull/1020))
 - Select several boards with a marquee: dragging with the Move tool from outside every board selects the boards it touches (and any free layers touched when the free zone is active), and Shift adds to the boards already selected. Dragging one of the selected boards moves them all together. ([#1026](https://github.com/baipix/baipix/pull/1026))

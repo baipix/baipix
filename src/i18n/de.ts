@@ -874,6 +874,30 @@ export const de: Record<MessageKey, string> = {
     'Die Datei enthält {count} Frames. Baipix unterstützt bis zu {max} Frames. Entferne einige Frames in Aseprite.',
   'toast.asepriteCelTooLarge': 'Das Aseprite-Cel überschreitet den maximalen Importbereich von {max} Pixeln.',
   'toast.unreadablePiskel': 'Diese Piskel-Datei konnte nicht gelesen werden.',
+  'toast.unreadablePsd': 'Diese PSD-Datei konnte nicht gelesen werden.',
+  'toast.psdUnsupportedVersion':
+    'Es werden nur PSD-Dateien der Version 1 unterstützt (gefunden: Version {version}).',
+  'toast.psdUnsupportedColorMode': 'Es werden nur RGB- und Graustufen-PSD-Dateien unterstützt.',
+  'toast.psdUnsupportedDepth': 'Es werden nur 8-Bit-PSD-Dateien unterstützt (gefunden: {depth}-Bit).',
+  'toast.psdUnsupportedCompression':
+    'Diese PSD-Datei verwendet eine nicht unterstützte Komprimierungsmethode.',
+  'toast.psdCanvasTooLarge':
+    'Die Arbeitsfläche dieser PSD-Datei ist {width}×{height}. Baipix unterstützt bis zu {max}×{max}.',
+  'toast.psdLayerTooLarge':
+    'Eine Ebene in dieser PSD-Datei ist {width}×{height} und überschreitet das Limit.',
+  'toast.psdTooManyFrames':
+    'Diese PSD-Datei enthält {count} Frame-Gruppen. Baipix unterstützt bis zu {max} Frames.',
+  'toast.psdOpenedWithWarnings': '{name} wurde mit einigen Abweichungen geöffnet.',
+  'toast.psdWarningDetails': '{count} Details',
+  'toast.psdWarningUnsupportedBlendModes': 'Nicht unterstützte Mischmodi wurden auf Normal geändert.',
+  'toast.psdWarningDeepGroupsFlattened': 'Gruppen tiefer als 4 Ebenen wurden zusammengeführt.',
+  'toast.psdWarningUnsupportedLayerTypes':
+    'Einige nicht-rasterbasierte Ebenenfunktionen (Text, Vektor, Smart Objects) werden nicht unterstützt.',
+  'toast.psdWarningLayerMasksSkipped': 'Ebenenmasken wurden übersprungen.',
+  'toast.psdWarningClippingSkipped': 'Schnittmasken wurden übersprungen.',
+  'toast.psdWarningUnsupportedCompression':
+    'Einige Ebenen verwendeten eine nicht unterstützte Komprimierung und wurden übersprungen.',
+  'toast.psdWarningNonRasterLayerSkipped': 'Nicht-rasterbasierte Ebenen ohne Pixeldaten wurden übersprungen.',
   'toast.piskelCanvasTooLarge':
     'Die Leinwandgröße {width} × {height} überschreitet das Maximum von Baipix ({max} × {max}). Ändere die Leinwandgröße in Piskel.',
   'toast.piskelTooManyFrames':
@@ -965,7 +989,7 @@ export const de: Record<MessageKey, string> = {
   'home.animated': 'Animation',
   'home.title': 'Willkommen bei Baipix',
   'home.tagline': 'Setze deinen ersten Pixel.',
-  'home.formats': 'Öffnet .baipix-, .ase-, .aseprite-, .piskel-, PNG-, JPG-, GIF- und WebP-Dateien',
+  'home.formats': 'Öffnet .baipix-, .ase-, .aseprite-, .piskel-, .psd-, PNG-, JPG-, GIF- und WebP-Dateien',
   'home.import': 'Importieren',
   'home.downloadAll': 'Alle herunterladen',
   'home.downloadAllTip': 'Jede Zeichnung als .baipix-Datei, in einem .zip',

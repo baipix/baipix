@@ -900,6 +900,26 @@ export const es: Record<MessageKey, string> = {
     'El archivo contiene {count} fotogramas. Baipix admite hasta {max}. Elimina algunos fotogramas en Aseprite.',
   'toast.asepriteCelTooLarge': 'El cel de Aseprite supera el área máxima de importación de {max} píxeles.',
   'toast.unreadablePiskel': 'No se pudo leer este archivo de Piskel.',
+  'toast.unreadablePsd': 'No se pudo leer este archivo PSD.',
+  'toast.psdUnsupportedVersion': 'Solo se admiten archivos PSD versión 1 (se encontró la versión {version}).',
+  'toast.psdUnsupportedColorMode': 'Solo se admiten archivos PSD en modo RGB y escala de grises.',
+  'toast.psdUnsupportedDepth': 'Solo se admiten archivos PSD de 8 bits (se encontraron {depth} bits).',
+  'toast.psdUnsupportedCompression': 'Este PSD usa un método de compresión no compatible.',
+  'toast.psdCanvasTooLarge': 'El lienzo de este PSD mide {width}×{height}. Baipix admite hasta {max}×{max}.',
+  'toast.psdLayerTooLarge': 'Una capa de este PSD mide {width}×{height}, lo que supera el límite.',
+  'toast.psdTooManyFrames':
+    'Este PSD tiene {count} grupos de fotogramas. Baipix admite hasta {max} fotogramas.',
+  'toast.psdOpenedWithWarnings': 'Se abrió {name} con algunas diferencias.',
+  'toast.psdWarningDetails': '{count} detalles',
+  'toast.psdWarningUnsupportedBlendModes': 'Los modos de fusión no compatibles se cambiaron a Normal.',
+  'toast.psdWarningDeepGroupsFlattened': 'Los grupos con más de 4 niveles de profundidad se acoplaron.',
+  'toast.psdWarningUnsupportedLayerTypes':
+    'Algunas funciones de capa no rasterizada (texto, vectores, objetos inteligentes) no son compatibles.',
+  'toast.psdWarningLayerMasksSkipped': 'Se omitieron las máscaras de capa.',
+  'toast.psdWarningClippingSkipped': 'Se omitieron las máscaras de recorte.',
+  'toast.psdWarningUnsupportedCompression':
+    'Algunas capas usaban una compresión no compatible y se omitieron.',
+  'toast.psdWarningNonRasterLayerSkipped': 'Se omitieron las capas no rasterizadas sin datos de píxeles.',
   'toast.piskelCanvasTooLarge':
     'El tamaño del lienzo {width} × {height} supera el máximo de Baipix ({max} × {max}). Cambia el tamaño del lienzo en Piskel.',
   'toast.piskelTooManyFrames':
@@ -990,7 +1010,7 @@ export const es: Record<MessageKey, string> = {
   'home.animated': 'Animación',
   'home.title': 'Te damos la bienvenida a Baipix',
   'home.tagline': 'Coloca tu primer píxel.',
-  'home.formats': 'Abre archivos .baipix, .ase, .aseprite, .piskel, PNG, JPG, GIF y WebP',
+  'home.formats': 'Abre archivos .baipix, .ase, .aseprite, .piskel, .psd, PNG, JPG, GIF y WebP',
   'home.import': 'Importar',
   'home.downloadAll': 'Descargar todo',
   'home.downloadAllTip': 'Cada dibujo como archivo .baipix, en un solo .zip',

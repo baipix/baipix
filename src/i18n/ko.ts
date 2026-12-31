@@ -970,6 +970,26 @@ export const ko: Record<MessageKey, string> = {
     '파일에 {count}개 프레임이 포함되어 있습니다. Baipix는 최대 {max}개 프레임까지 지원합니다. Aseprite에서 일부 프레임을 삭제하세요.',
   'toast.asepriteCelTooLarge': 'Aseprite 셀이 최대 가져오기 영역인 {max}픽셀을 초과합니다.',
   'toast.unreadablePiskel': '이 Piskel 파일을 읽을 수 없습니다.',
+  'toast.unreadablePsd': '이 PSD 파일을 읽을 수 없습니다.',
+  'toast.psdUnsupportedVersion': 'PSD 버전 1 파일만 지원합니다(감지된 버전: {version}).',
+  'toast.psdUnsupportedColorMode': 'RGB 및 회색조 PSD 파일만 지원합니다.',
+  'toast.psdUnsupportedDepth': '8비트 PSD 파일만 지원합니다(감지된 비트: {depth}비트).',
+  'toast.psdUnsupportedCompression': '지원하지 않는 압축 방식을 사용한 PSD 파일입니다.',
+  'toast.psdCanvasTooLarge':
+    '이 PSD 캔버스 크기는 {width}×{height}입니다. Baipix는 최대 {max}×{max}까지 지원합니다.',
+  'toast.psdLayerTooLarge': '이 PSD의 레이어 크기({width}×{height})가 제한을 초과합니다.',
+  'toast.psdTooManyFrames':
+    '이 PSD에는 {count}개의 프레임 그룹이 있습니다. Baipix는 최대 {max}프레임까지 지원합니다.',
+  'toast.psdOpenedWithWarnings': '일부 차이점과 함께 {name}을(를) 열었습니다.',
+  'toast.psdWarningDetails': '세부 정보 {count}개',
+  'toast.psdWarningUnsupportedBlendModes': '지원하지 않는 혼합 모드는 일반으로 변경되었습니다.',
+  'toast.psdWarningDeepGroupsFlattened': '4단계보다 깊은 그룹은 병합되었습니다.',
+  'toast.psdWarningUnsupportedLayerTypes':
+    '일부 비래스터 레이어 기능(텍스트, 벡터, 고급 개체)은 지원하지 않습니다.',
+  'toast.psdWarningLayerMasksSkipped': '레이어 마스크를 건너뛰었습니다.',
+  'toast.psdWarningClippingSkipped': '클리핑 마스크를 건너뛰었습니다.',
+  'toast.psdWarningUnsupportedCompression': '지원하지 않는 압축 방식을 사용한 레이어를 건너뛰었습니다.',
+  'toast.psdWarningNonRasterLayerSkipped': '픽셀 데이터가 없는 비래스터 레이어를 건너뛰었습니다.',
   'toast.piskelCanvasTooLarge':
     '캔버스 크기 {width} × {height}이(가) Baipix의 최대 크기({max} × {max})를 초과합니다. Piskel에서 크기를 조정하세요.',
   'toast.piskelTooManyFrames':
@@ -1060,7 +1080,7 @@ export const ko: Record<MessageKey, string> = {
   'home.animated': '애니메이션',
   'home.title': 'Baipix에 오신 것을 환영합니다',
   'home.tagline': '첫 번째 픽셀을 찍어보세요.',
-  'home.formats': '.baipix, .ase, .aseprite, .piskel, PNG, JPG, GIF, WebP 파일을 열 수 있습니다',
+  'home.formats': '.baipix, .ase, .aseprite, .piskel, .psd, PNG, JPG, GIF, WebP 파일을 열 수 있습니다',
   'home.import': '가져오기',
   'home.downloadAll': '모두 다운로드',
   'home.downloadAllTip': '모든 그림을 .baipix 파일로 하나의 .zip에 압축하여 다운로드',

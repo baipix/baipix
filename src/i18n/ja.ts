@@ -889,6 +889,26 @@ export const ja: Record<MessageKey, string> = {
     'このファイルには{count}フレームあります。Baipixの上限は{max}フレームです。Asepriteでフレームを削除してください。',
   'toast.asepriteCelTooLarge': 'Asepriteのcelがインポート可能な最大面積{max}ピクセルを超えています。',
   'toast.unreadablePiskel': 'このPiskelファイルを読み込めません。',
+  'toast.unreadablePsd': 'このPSDファイルを読み込めません。',
+  'toast.psdUnsupportedVersion': 'PSDバージョン1のみサポートしています（検出：{version}）。',
+  'toast.psdUnsupportedColorMode': 'RGBおよびグレースケールのPSDファイルのみサポートしています。',
+  'toast.psdUnsupportedDepth': '8ビットのPSDファイルのみサポートしています（検出：{depth}ビット）。',
+  'toast.psdUnsupportedCompression': 'このPSDはサポートされていない圧縮方式を使用しています。',
+  'toast.psdCanvasTooLarge':
+    'このPSDのキャンバスサイズは{width}×{height}です。Baipixは最大{max}×{max}まで対応しています。',
+  'toast.psdLayerTooLarge': 'このPSDのレイヤーサイズ（{width}×{height}）が上限を超えています。',
+  'toast.psdTooManyFrames':
+    'このPSDには{count}個のフレームグループがあります。Baipixは最大{max}フレームまで対応しています。',
+  'toast.psdOpenedWithWarnings': '一部の違いを伴い{name}を開きました。',
+  'toast.psdWarningDetails': '詳細（{count}件）',
+  'toast.psdWarningUnsupportedBlendModes': '未対応の描画モードは通常に変更されました。',
+  'toast.psdWarningDeepGroupsFlattened': '4階層より深いグループはフラット化されました。',
+  'toast.psdWarningUnsupportedLayerTypes':
+    '一部の非ラスター機能（テキスト、ベクター、スマートオブジェクト）は未対応です。',
+  'toast.psdWarningLayerMasksSkipped': 'レイヤーマスクはスキップされました。',
+  'toast.psdWarningClippingSkipped': 'クリッピングマスクはスキップされました。',
+  'toast.psdWarningUnsupportedCompression': '未対応の圧縮方式を使用したレイヤーはスキップされました。',
+  'toast.psdWarningNonRasterLayerSkipped': 'ピクセルデータのない非ラスターレイヤーはスキップされました。',
   'toast.piskelCanvasTooLarge':
     'キャンバスサイズ {width} × {height} がBaipixの上限 {max} × {max} を超えています。Piskelでサイズを変更してください。',
   'toast.piskelTooManyFrames':
@@ -982,7 +1002,7 @@ export const ja: Record<MessageKey, string> = {
   'home.animated': 'アニメーション',
   'home.title': 'Baipixへようこそ',
   'home.tagline': 'さあ、最初の1ピクセルを置こう。',
-  'home.formats': '.baipix、.ase、.aseprite、.piskel、PNG、JPG、GIF、WebPファイルを開けます',
+  'home.formats': '.baipix、.ase、.aseprite、.piskel、.psd、PNG、JPG、GIF、WebPファイルを開けます',
   'home.import': '読み込み',
   'home.downloadAll': 'すべてダウンロード',
   'home.downloadAllTip': 'すべての作品を .baipix ファイルにして、1つの .zip に',
