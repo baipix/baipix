@@ -210,22 +210,29 @@ describe('code export', () => {
   });
 });
 
+/** A 2×2 document with three frames: one pixel per frame, each in a different color. */
 function animatedDoc() {
   const BLUE = pack(59, 93, 201);
+
   const doc = createDocument('Car', 2, 2);
   doc.render = { pixelSize: 4, gap: 0 };
+
+  // The last frame lasts twice as long
   doc.activeFrame = 0;
   doc.frames = [
     { id: 'f1', duration: 100 },
     { id: 'f2', duration: 100 },
     { id: 'f3', duration: 200 },
   ];
+
+  // The first frame lives in `pixels`, so its cel is null
   doc.layers[0].pixels = Uint32Array.from([RED, 0, 0, 0]);
   doc.layers[0].cels = [
     null,
     { pixels: Uint32Array.from([0, BLUE, 0, 0]) },
     { pixels: Uint32Array.from([0, 0, 0, INK]) },
   ];
+
   return doc;
 }
 
