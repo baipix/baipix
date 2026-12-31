@@ -112,23 +112,22 @@ export class IndexedDbStorage implements StorageAdapter {
   constructor(private readonly factory: IDBFactory = indexedDB) {}
 
   private connect(): Promise<IDBDatabase> {
-    if (!this.db) {
-      const opened = openDb(this.factory, () => {
-        if (this.db === opened) {
-          this.db = null;
-        }
-      });
+    // Reuse the current connection
+    if (this.db) return this.db;
 
-      opened.catch(() => {
-        if (this.db === opened) {
-          this.db = null;
-        }
-      });
+    // Forget this connection, unless a newer one has already replaced it
+    const reset = () => {
+      if (this.db === opened) {
+        this.db = null;
+      }
+    };
 
-      this.db = opened;
-    }
+    const opened = openDb(this.factory, reset);
+    // If opening fails, the next call will try again
+    opened.catch(reset);
+    this.db = opened;
 
-    return this.db;
+    return opened;
   }
 
   async load(): Promise<Workspace | null> {
