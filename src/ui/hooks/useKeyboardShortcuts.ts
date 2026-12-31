@@ -75,6 +75,8 @@ export function useKeyboardShortcuts(editor: Editor, actions: Actions) {
           if (key === 'z' && !e.shiftKey) return (editor.undo(), true);
           if ((key === 'z' && e.shiftKey) || key === 'y') return (editor.redo(), true);
           if (key === 'c' && e.shiftKey) return (void actions.copySvg(), true);
+          const selectedBoards = editor.getState().selectedBoards;
+          if (key === 'c' && selectedBoards.length === 1) return (actions.copyBoard(selectedBoards[0]), true);
           // In the Layers panel, or with no pixels selected: whole layers. Pixels selected: those pixels.
           const wholeLayers =
             (e.target instanceof HTMLElement && !!e.target.closest('.item-list')) ||

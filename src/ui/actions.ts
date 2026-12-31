@@ -50,6 +50,7 @@ import { canvasToBlob, padCanvas, renderToCanvas } from '../io/png';
 import { encodeGif } from '../io/gif';
 import { decodeGif } from '../io/gifDecode';
 import { FILE_EXTENSION, fileFromJson, fileToJson } from '../storage/fileFormat';
+import { boardClipFromHtml, boardClipHtml } from '../storage/boardClip';
 import { layerClipFromHtml, layerClipHtml, pixelClipHtml, pixelClipIdFromHtml } from '../storage/layerClip';
 import { dropStarter, showEmptyHome } from './home';
 import { openDialog, toast, uiStore } from './uiStore';
@@ -1404,6 +1405,22 @@ export function createActions(editor: Editor) {
      * to the system clipboard: another file or tab pastes them, other apps get an SVG or a PNG. `cut`
      * deletes them.
      */
+    copyBoard(id?: string) {
+      const clip = editor.copyBoard(id);
+      if (!clip) return false;
+      toast(t('toast.boardCopied', { name: clip.doc.name }));
+      const d = clip.doc;
+      const pixels = flatten(d, { includeBackground: d.backgroundVisible });
+      const geometry = renderGeometry(d.width, d.height, d.render.pixelSize, d.render.gap);
+      // Not awaited: the browser may refuse (no focus, no permission); the copy here still works.
+      void copyHtmlAndPng(
+        boardClipHtml(clip),
+        canvasToBlob(renderToCanvas(pixels, d.width, d.height, geometry, 0)),
+        toLayeredSvg(d, geometry),
+      );
+      return true;
+    },
+
     copyLayers(cut = false) {
       const f = cut ? editor.cutLayers() : editor.copyLayers();
       if (!f) return false;
@@ -1456,6 +1473,8 @@ export function createActions(editor: Editor) {
         editor.paste();
         return true;
       }
+      const board = html ? boardClipFromHtml(html) : null;
+      if (board && !editor.isOlderBoardCopy(board)) return editor.pasteBoard(board);
       const layers = html ? layerClipFromHtml(html) : null;
       if (layers && !editor.isOlderCopy(layers)) return editor.pasteLayers(layers);
       const image = files.find((f) => f.type.startsWith('image/'));
