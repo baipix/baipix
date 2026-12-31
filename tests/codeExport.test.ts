@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { pack } from '../src/engine/color';
-import { createDocument } from '../src/engine/document';
+import { createDocument, createLayer } from '../src/engine/document';
 import { cssSpriteStripOf } from '../src/engine/export/animatedCss';
 import {
   CODE_EXTENSIONS,
@@ -289,14 +289,32 @@ describe('animated CSS export', () => {
     expect(code).toContain('animation: none;');
   });
 
-  it('respects includeBackground and onlyLayer options', () => {
+  it('respects includeBackground and excludes other layers when onlyLayer is set', () => {
+    const GREEN = pack(0, 200, 80);
+    const YELLOW = pack(240, 220, 0);
     const doc = animatedDoc();
     doc.background = pack(10, 20, 30);
 
+    const extra = createLayer('extra', 2, 2);
+    extra.pixels = Uint32Array.from([0, 0, GREEN, 0]);
+    extra.cels = [
+      null,
+      { pixels: Uint32Array.from([0, 0, YELLOW, 0]) },
+      { pixels: Uint32Array.from([0, 0, 0, 0]) },
+    ];
+    doc.layers.push(extra);
+
     const withBg = cssSpriteStripOf(doc, { includeBackground: true });
     expect(withBg?.stripSvg).toContain('<rect width="24" height="8" fill="#0a141e"/>');
+    expect(withBg?.stripSvg).toContain('#00c850');
+    expect(withBg?.colorCounts.has(GREEN)).toBe(true);
+    expect(withBg?.colorCounts.has(YELLOW)).toBe(true);
 
     const onlyActive = cssSpriteStripOf(doc, { includeBackground: true, onlyLayer: doc.layers[0] });
     expect(onlyActive?.stripSvg).not.toContain('fill="#0a141e"');
+    expect(onlyActive?.stripSvg).not.toContain('#00c850');
+    expect(onlyActive?.stripSvg).not.toContain('#f0dc00');
+    expect(onlyActive?.colorCounts.has(GREEN)).toBe(false);
+    expect(onlyActive?.colorCounts.has(YELLOW)).toBe(false);
   });
 });
