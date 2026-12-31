@@ -2033,6 +2033,8 @@ export function CanvasView() {
             void actions.openAsepriteDocument(file);
           } else if (/\.piskel$/i.test(file.name)) {
             void actions.openPiskelDocument(file);
+          } else if (/\.psd$/i.test(file.name)) {
+            void actions.openPsdDocument(file);
           } else {
             void actions.importImage(file);
           }

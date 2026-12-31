@@ -28,6 +28,12 @@ import {
   type AsepriteWarningCode,
 } from '../engine/import/aseprite';
 import { PiskelError, fromPiskel, type PiskelImportErrorCode } from '../engine/import/piskel';
+import {
+  PsdError,
+  fromPsd,
+  type PsdImportErrorCode,
+  type PsdWarningCode,
+} from '../engine/import/psd';
 import { CODE_EXTENSIONS, codeOf, type CodeLanguage } from '../engine/export/code';
 import { MAX_EXPORT_SIZE, renderGeometry, toLayeredSvg, toSvg } from '../engine/export/svg';
 import { animatedSvgOf } from '../engine/export/animatedSvg';
@@ -115,6 +121,27 @@ const PISKEL_ERROR_KEYS: Record<PiskelImportErrorCode, MessageKey> = {
   unreadable: 'toast.unreadablePiskel',
   canvasTooLarge: 'toast.piskelCanvasTooLarge',
   tooManyFrames: 'toast.piskelTooManyFrames',
+};
+
+const PSD_ERROR_KEYS: Record<PsdImportErrorCode, MessageKey> = {
+  unreadable: 'toast.unreadablePsd',
+  unsupportedVersion: 'toast.psdUnsupportedVersion',
+  unsupportedColorMode: 'toast.psdUnsupportedColorMode',
+  unsupportedDepth: 'toast.psdUnsupportedDepth',
+  unsupportedCompression: 'toast.psdUnsupportedCompression',
+  canvasTooLarge: 'toast.psdCanvasTooLarge',
+  layerTooLarge: 'toast.psdLayerTooLarge',
+  tooManyFrames: 'toast.psdTooManyFrames',
+};
+
+const PSD_WARNING_KEYS: Record<PsdWarningCode, MessageKey> = {
+  unsupportedBlendModes: 'toast.psdWarningUnsupportedBlendModes',
+  deepGroupsFlattened: 'toast.psdWarningDeepGroupsFlattened',
+  unsupportedLayerTypes: 'toast.psdWarningUnsupportedLayerTypes',
+  layerMasksSkipped: 'toast.psdWarningLayerMasksSkipped',
+  clippingSkipped: 'toast.psdWarningClippingSkipped',
+  unsupportedCompression: 'toast.psdWarningUnsupportedCompression',
+  nonRasterLayerSkipped: 'toast.psdWarningNonRasterLayerSkipped',
 };
 
 /** The palette as a picture: one square per color, in the palette's order. */
@@ -416,6 +443,10 @@ export function createActions(editor: Editor) {
     return /\.piskel$/i.test(file.name);
   }
 
+  function isPsdFile(file: File): boolean {
+    return /\.psd$/i.test(file.name);
+  }
+
   function isImageFile(file: File): boolean {
     return file.type.startsWith('image/') || /\.(?:png|jpe?g|gif|webp|bmp|avif)$/i.test(file.name);
   }
@@ -475,6 +506,38 @@ export function createActions(editor: Editor) {
         toast(t(PISKEL_ERROR_KEYS[error.code], error.values));
       } else {
         toast(t('toast.unreadablePiskel'));
+      }
+
+      return false;
+    }
+  }
+
+  async function openPsdFile(file: File): Promise<boolean> {
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const result = fromPsd(bytes);
+      const name = file.name.replace(/\.psd$/i, '').trim() || 'Untitled';
+
+      result.document.name = name;
+      editor.addDocument(result.document);
+
+      if (result.warnings.length) {
+        const warnings = result.warnings.map(({ code, values }) => t(PSD_WARNING_KEYS[code], values));
+
+        toast(t('toast.psdOpenedWithWarnings', { name: file.name }), undefined, {
+          label: t('toast.psdWarningDetails', { count: warnings.length }),
+          items: warnings,
+        });
+      } else {
+        toast(t('toast.opened', { name: file.name }));
+      }
+
+      return true;
+    } catch (error) {
+      if (error instanceof PsdError) {
+        toast(t(PSD_ERROR_KEYS[error.code], error.values));
+      } else {
+        toast(t('toast.unreadablePsd'));
       }
 
       return false;
@@ -1148,7 +1211,7 @@ export function createActions(editor: Editor) {
     },
 
     async openDocument() {
-      const file = await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite,.piskel`);
+      const file = await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite,.piskel,.psd`);
       if (!file) return;
 
       if (isAsepriteFile(file)) {
@@ -1158,6 +1221,11 @@ export function createActions(editor: Editor) {
 
       if (isPiskelFile(file)) {
         await openPiskelFile(file);
+        return;
+      }
+
+      if (isPsdFile(file)) {
+        await openPsdFile(file);
         return;
       }
 
@@ -1173,10 +1241,12 @@ export function createActions(editor: Editor) {
 
     openPiskelDocument: openPiskelFile,
 
+    openPsdDocument: openPsdFile,
+
     /** Same size as the canvas: added as a layer (unless `asNewFile`). Otherwise: a new file. */
     async importImage(file?: File | null, asNewFile = false) {
-      // Aseprite and Piskel files are offered too: it's where people look for them (they open as a new file).
-      const f = file ?? (await pickFile('image/*,.ase,.aseprite,.piskel'));
+      // Aseprite, Piskel and PSD files are offered too: it's where people look for them (they open as a new file).
+      const f = file ?? (await pickFile('image/*,.ase,.aseprite,.piskel,.psd'));
       if (!f) return;
       if (isAsepriteFile(f)) {
         await openAsepriteFile(f);
@@ -1185,6 +1255,11 @@ export function createActions(editor: Editor) {
 
       if (isPiskelFile(f)) {
         await openPiskelFile(f);
+        return;
+      }
+
+      if (isPsdFile(f)) {
+        await openPsdFile(f);
         return;
       }
 
@@ -1586,7 +1661,7 @@ export function createActions(editor: Editor) {
      * Resolves true when a file was added.
      */
     async openFile(file?: File | null): Promise<boolean> {
-      const f = file ?? (await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite,.piskel,image/*`));
+      const f = file ?? (await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite,.piskel,.psd,image/*`));
       if (!f) return false;
 
       if (isAsepriteFile(f)) {
@@ -1595,6 +1670,10 @@ export function createActions(editor: Editor) {
 
       if (isPiskelFile(f)) {
         return openPiskelFile(f);
+      }
+
+      if (isPsdFile(f)) {
+        return openPsdFile(f);
       }
 
       const before = editor.getState().files.length;
