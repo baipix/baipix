@@ -10,7 +10,7 @@ import {
   encodePixels,
   FileFormatError,
 } from '../src/storage/fileFormat';
-import { IndexedDbStorage } from '../src/storage/indexedDb';
+import { IndexedDbStorage, isVersionError } from '../src/storage/indexedDb';
 import { toStored } from '../src/storage/workspace';
 
 describe('.baipix format', () => {
@@ -350,5 +350,38 @@ describe('IndexedDbStorage', () => {
 
     expect(await names(tab)).toEqual(['A', 'B', 'B second', 'C']);
     expect(await tab.listTrash()).toEqual([]);
+  });
+
+  it('rejects with VersionError when a newer database version exists', async () => {
+    const chrome = browser();
+    const newer = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = chrome.open('baipix', 4);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    newer.close();
+
+    const storage = new IndexedDbStorage(chrome);
+    await expect(storage.load()).rejects.toSatisfy(isVersionError);
+  });
+
+  it('closes its database connection on versionchange so an upgrade is not blocked', async () => {
+    const chrome = browser();
+    const storage = new IndexedDbStorage(chrome);
+    await storage.save(workspace([createDocument('A', 4, 4)]));
+
+    let blocked = false;
+    const upgraded = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = chrome.open('baipix', 4);
+      req.onblocked = () => {
+        blocked = true;
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+
+    expect(blocked).toBe(false);
+    expect(upgraded.version).toBe(4);
+    upgraded.close();
   });
 });
