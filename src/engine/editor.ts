@@ -4584,16 +4584,22 @@ export class Editor {
    * another board become plain layers that look the same.
    */
   copyBoard(id: string = this.doc.id): { id: string; doc: PixelDoc } | null {
-    const s = this.sessions.find((x) => x.doc.id === id);
-    if (!s || !isBoard(s.doc)) return null;
-    const copy = cloneDocument(s.doc, true);
+    const session = this.sessions.find((item) => item.doc.id === id);
+    if (!session || !isBoard(session.doc)) return null;
+
+    // The copy isn't tied to a position or a reference in the original file
+    const copy = cloneDocument(session.doc, true);
     delete copy.board;
     delete copy.reference;
     normalizeComponents([copy]);
+
     this.boardClipId = newId('clip');
     this.boardClip = { id: this.boardClipId, doc: copy };
+
+    // The board clip replaces other copied content
     this.clipboard = null;
     this.layerClip = null;
+
     return this.boardClip;
   }
 
