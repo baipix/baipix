@@ -72,6 +72,15 @@ describe('fitCanvasToSquare', () => {
     expect(ctx.drawImage).toHaveBeenCalledWith(src, 10, 10, 160, 160);
   });
 
+  it('scales a pre-rendered canvas by the logical document dimensions', () => {
+    const { ctx } = stubCanvasCreation();
+    const src = sourceCanvas(256, 256);
+
+    fitCanvasToSquare(src, 180, 0, 32, 32);
+
+    expect(ctx.drawImage).toHaveBeenCalledWith(src, 10, 10, 160, 160);
+  });
+
   it('downscales drawings larger than the target size while preserving proportions', () => {
     const first = stubCanvasCreation();
     const square = sourceCanvas(32, 32);

@@ -40,6 +40,8 @@ export function fitCanvasToSquare(
   source: HTMLCanvasElement,
   size: number,
   background: Color = 0,
+  logicalWidth = source.width,
+  logicalHeight = source.height,
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = size;
@@ -56,11 +58,11 @@ export function fitCanvasToSquare(
     ctx.fillRect(0, 0, size, size);
   }
 
-  const rawScale = Math.min(size / source.width, size / source.height);
+  const rawScale = Math.min(size / logicalWidth, size / logicalHeight);
   // Upscale by whole pixels so pixel art stays crisp; pad the remainder around it.
   const scale = rawScale >= 1 ? Math.floor(rawScale) : rawScale;
-  const width = Math.max(1, Math.round(source.width * scale));
-  const height = Math.max(1, Math.round(source.height * scale));
+  const width = Math.max(1, Math.round(logicalWidth * scale));
+  const height = Math.max(1, Math.round(logicalHeight * scale));
 
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(source, Math.floor((size - width) / 2), Math.floor((size - height) / 2), width, height);

@@ -709,7 +709,7 @@ export function createActions(editor: Editor) {
       const files = [];
 
       for (const size of selectedSizes) {
-        const canvas = fitCanvasToSquare(source, size, squareBackground);
+        const canvas = fitCanvasToSquare(source, size, squareBackground, d.width, d.height);
         const png = await canvasToBlob(canvas);
         const data = new Uint8Array(await png.arrayBuffer());
 
