@@ -833,63 +833,68 @@ function flattenTree(
   const groups: LayerGroup[] = [];
 
   for (const node of nodes) {
-    if (node.kind === 'group') {
-      const rec = node.record;
-      const nextDepth = depth + 1;
+    const { record } = node;
 
-      if (nextDepth > MAX_GROUP_DEPTH) {
-        addWarning(warnings, 'deepGroupsFlattened');
-        const flatChildren = flattenTree(node.children ?? [], header, warnings, depth, parentGroupId, {
-          visible: inherited.visible && rec.visible,
-          locked: inherited.locked || rec.locked,
-          opacity: inherited.opacity * rec.opacity,
-        });
-        layers.push(...flatChildren.layers);
-        groups.push(...flatChildren.groups);
-        continue;
-      }
+    // Regular layer
+    if (node.kind !== 'group') {
+      const decoded = decodeLayerPixels(record, header, warnings);
+      if (!decoded) continue;
 
-      const groupId = newId('group');
-      const group: LayerGroup = {
-        id: groupId,
-        name: rec.name || 'Group',
-        visible: rec.visible,
-        locked: rec.locked,
-        opacity: rec.opacity,
-        // In Baipix, missing blendMode on a group means pass-through.
-        ...(!rec.passThrough && rec.blendMode !== 'normal' && { blendMode: rec.blendMode }),
-        ...(rec.dividerType === DIVIDER_CLOSED_FOLDER && { collapsed: true }),
-        ...(parentGroupId && { parent: parentGroupId }),
-      };
-
-      const children = flattenTree(node.children ?? [], header, warnings, nextDepth, groupId, {
-        visible: true,
-        locked: false,
-        opacity: 1,
+      layers.push({
+        name: record.name,
+        visible: inherited.visible && record.visible,
+        locked: inherited.locked || record.locked,
+        opacity: inherited.opacity * record.opacity,
+        ...(record.blendMode !== 'normal' && { blendMode: record.blendMode }),
+        ...(parentGroupId && { group: parentGroupId }),
+        pixels: decoded.pixels,
+        ...(decoded.outside && { outside: decoded.outside }),
       });
-
-      if (children.layers.length > 0) {
-        groups.push(group, ...children.groups);
-        layers.push(...children.layers);
-      }
-
       continue;
     }
 
-    const decoded = decodeLayerPixels(node.record, header, warnings);
-    if (!decoded) continue;
+    const childNodes = node.children ?? [];
+    const nextDepth = depth + 1;
 
-    const rec = node.record;
-    layers.push({
-      name: rec.name,
-      visible: inherited.visible && rec.visible,
-      locked: inherited.locked || rec.locked,
-      opacity: inherited.opacity * rec.opacity,
-      ...(rec.blendMode !== 'normal' && { blendMode: rec.blendMode }),
-      ...(parentGroupId && { group: parentGroupId }),
-      pixels: decoded.pixels,
-      ...(decoded.outside && { outside: decoded.outside }),
-    });
+    // Too deep: drop the group and pass its settings on to the children
+    if (nextDepth > MAX_GROUP_DEPTH) {
+      addWarning(warnings, 'deepGroupsFlattened');
+
+      const combined = {
+        visible: inherited.visible && record.visible,
+        locked: inherited.locked || record.locked,
+        opacity: inherited.opacity * record.opacity,
+      };
+      const flattened = flattenTree(childNodes, header, warnings, depth, parentGroupId, combined);
+
+      layers.push(...flattened.layers);
+      groups.push(...flattened.groups);
+      continue;
+    }
+
+    // Regular group
+    const groupId = newId('group');
+    const group: LayerGroup = {
+      id: groupId,
+      name: record.name || 'Group',
+      visible: record.visible,
+      locked: record.locked,
+      opacity: record.opacity,
+      // In Baipix, missing blendMode on a group means pass-through.
+      ...(!record.passThrough && record.blendMode !== 'normal' && { blendMode: record.blendMode }),
+      ...(record.dividerType === DIVIDER_CLOSED_FOLDER && { collapsed: true }),
+      ...(parentGroupId && { parent: parentGroupId }),
+    };
+
+    // Children start with default settings: the group keeps its own
+    const defaults = { visible: true, locked: false, opacity: 1 };
+    const children = flattenTree(childNodes, header, warnings, nextDepth, groupId, defaults);
+
+    // Skip empty groups
+    if (!children.layers.length) continue;
+
+    groups.push(group, ...children.groups);
+    layers.push(...children.layers);
   }
 
   return { layers, groups };
