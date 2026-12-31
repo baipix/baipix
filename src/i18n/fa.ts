@@ -897,7 +897,8 @@ export const fa: Record<MessageKey, string> = {
   'toast.psdWarningDetails': '{count} details',
   'toast.psdWarningUnsupportedBlendModes': 'Unsupported blend modes were changed to Normal.',
   'toast.psdWarningDeepGroupsFlattened': 'Groups nested deeper than 4 levels were flattened.',
-  'toast.psdWarningUnsupportedLayerTypes': 'Some non-raster layer features (text, vector, smart objects) are not supported.',
+  'toast.psdWarningUnsupportedLayerTypes':
+    'Some non-raster layer features (text, vector, smart objects) are not supported.',
   'toast.psdWarningLayerMasksSkipped': 'Layer masks were skipped.',
   'toast.psdWarningClippingSkipped': 'Clipping masks were skipped.',
   'toast.psdWarningUnsupportedCompression': 'Some layers used an unsupported compression and were skipped.',

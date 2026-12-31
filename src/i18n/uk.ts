@@ -903,10 +903,12 @@ export const uk: Record<MessageKey, string> = {
   'toast.psdWarningDetails': 'Деталі ({count})',
   'toast.psdWarningUnsupportedBlendModes': 'Непідтримувані режими накладання змінено на «Звичайний».',
   'toast.psdWarningDeepGroupsFlattened': 'Групи глибше 4 рівнів було зведено.',
-  'toast.psdWarningUnsupportedLayerTypes': 'Деякі нерастрові можливості шарів (текст, вектор, smart objects) не підтримуються.',
+  'toast.psdWarningUnsupportedLayerTypes':
+    'Деякі нерастрові можливості шарів (текст, вектор, smart objects) не підтримуються.',
   'toast.psdWarningLayerMasksSkipped': 'Маски шарів пропущено.',
   'toast.psdWarningClippingSkipped': 'Обтравні маски пропущено.',
-  'toast.psdWarningUnsupportedCompression': 'Деякі шари використовували непідтримуване стиснення і були пропущені.',
+  'toast.psdWarningUnsupportedCompression':
+    'Деякі шари використовували непідтримуване стиснення і були пропущені.',
   'toast.psdWarningNonRasterLayerSkipped': 'Нерастрові шари без піксельних даних пропущено.',
   'toast.piskelCanvasTooLarge':
     'Розмір полотна {width} × {height} перевищує максимум Baipix ({max} × {max}). Змініть розмір полотна в Piskel.',

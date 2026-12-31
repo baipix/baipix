@@ -28,12 +28,7 @@ import {
   type AsepriteWarningCode,
 } from '../engine/import/aseprite';
 import { PiskelError, fromPiskel, type PiskelImportErrorCode } from '../engine/import/piskel';
-import {
-  PsdError,
-  fromPsd,
-  type PsdImportErrorCode,
-  type PsdWarningCode,
-} from '../engine/import/psd';
+import { PsdError, fromPsd, type PsdImportErrorCode, type PsdWarningCode } from '../engine/import/psd';
 import { CODE_EXTENSIONS, codeOf, type CodeLanguage } from '../engine/export/code';
 import { MAX_EXPORT_SIZE, renderGeometry, toLayeredSvg, toSvg } from '../engine/export/svg';
 import { animatedSvgOf } from '../engine/export/animatedSvg';
@@ -1661,7 +1656,8 @@ export function createActions(editor: Editor) {
      * Resolves true when a file was added.
      */
     async openFile(file?: File | null): Promise<boolean> {
-      const f = file ?? (await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite,.piskel,.psd,image/*`));
+      const f =
+        file ?? (await pickFile(`${FILE_EXTENSION},application/json,.ase,.aseprite,.piskel,.psd,image/*`));
       if (!f) return false;
 
       if (isAsepriteFile(f)) {

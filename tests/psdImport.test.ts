@@ -345,7 +345,7 @@ describe('PSD import', () => {
     expect(document.groups).toHaveLength(4);
     expect(document.groups?.[0].name).toBe('G1');
     expect(document.groups?.[3].name).toBe('G4');
-    expect(document.groups?.[3].blendMode).toBe('pass-through');
+    expect(document.groups?.[3].blendMode).toBeUndefined();
     // Inherited state from flattened G5.
     expect(document.layers[0].visible).toBe(false);
     expect(document.layers[0].opacity).toBeCloseTo(128 / 255, 3);

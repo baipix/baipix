@@ -803,9 +803,8 @@ function flattenTree(
         visible: rec.visible,
         locked: rec.locked,
         opacity: rec.opacity,
-        ...(rec.passThrough
-          ? { blendMode: 'pass-through' }
-          : rec.blendMode !== 'normal' && { blendMode: rec.blendMode }),
+        // In Baipix, missing blendMode on a group means pass-through.
+        ...(!rec.passThrough && rec.blendMode !== 'normal' && { blendMode: rec.blendMode }),
         ...(rec.dividerType === DIVIDER_CLOSED_FOLDER && { collapsed: true }),
         ...(parentGroupId && { parent: parentGroupId }),
       };
