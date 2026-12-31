@@ -1408,16 +1408,22 @@ export function createActions(editor: Editor) {
     copyBoard(id?: string) {
       const clip = editor.copyBoard(id);
       if (!clip) return false;
+
       toast(t('toast.boardCopied', { name: clip.doc.name }));
+
+      // Render the board for the system clipboard
       const d = clip.doc;
       const pixels = flatten(d, { includeBackground: d.backgroundVisible });
       const geometry = renderGeometry(d.width, d.height, d.render.pixelSize, d.render.gap);
+
+      const html = boardClipHtml(clip);
+      const canvas = renderToCanvas(pixels, d.width, d.height, geometry, 0);
+      const png = canvasToBlob(canvas);
+      const svg = toLayeredSvg(d, geometry);
+
       // Not awaited: the browser may refuse (no focus, no permission); the copy here still works.
-      void copyHtmlAndPng(
-        boardClipHtml(clip),
-        canvasToBlob(renderToCanvas(pixels, d.width, d.height, geometry, 0)),
-        toLayeredSvg(d, geometry),
-      );
+      void copyHtmlAndPng(html, png, svg);
+
       return true;
     },
 
