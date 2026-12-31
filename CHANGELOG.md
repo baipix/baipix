@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Export an animation as animated CSS from the code dialog's CSS tab: every frame is placed side by side in an inlined SVG sprite strip, played in a loop with `@keyframes` and `steps(1, end)` using each frame's duration, with a `prefers-reduced-motion` rule that keeps the first frame. ([#747](https://github.com/baipix/baipix/issues/747))
 - `Help › Baipix on X` opens Baipix's new account on X, and the GitHub, Bluesky and X items show their marks. ([#1057](https://github.com/baipix/baipix/pull/1057))
 - Send a drawing to the community gallery without a GitHub account: `File › Send to the gallery` (and the **Send to the gallery** button on the website's gallery section) downloads the `.baipix` file and opens a Tally submission form in a dialog with the drawing's name and size filled in. If the download fails or is cancelled, the form is not opened. ([#1020](https://github.com/baipix/baipix/pull/1020))
 - Select several boards with a marquee: dragging with the Move tool from outside every board selects the boards it touches (and any free layers touched when the free zone is active), and Shift adds to the boards already selected. Dragging one of the selected boards moves them all together. ([#1026](https://github.com/baipix/baipix/pull/1026))
