@@ -66,10 +66,18 @@ export const boardClipHtml = (clip: BoardClip): string =>
 
 /** A copied board from the clipboard's HTML, or null if it holds none. */
 export function boardClipFromHtml(html: string): BoardClip | null {
-  const m = html.match(new RegExp(`${ATTRIBUTE}="([A-Za-z0-9+/=]+)"`));
-  if (!m) return null;
+  // The board is stored as base64 in an HTML attribute
+  const attributePattern = new RegExp(`${ATTRIBUTE}="([A-Za-z0-9+/=]+)"`);
+
+  const match = html.match(attributePattern);
+  if (!match) return null;
+
+  const encodedClip = match[1];
+
   try {
-    return decodeBoardClip(fromBase64(m[1]));
+    const json = fromBase64(encodedClip);
+
+    return decodeBoardClip(json);
   } catch {
     return null;
   }
