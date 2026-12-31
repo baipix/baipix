@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { pack } from '../src/engine/color';
 import { Editor } from '../src/engine/editor';
 import { celOf } from '../src/engine/frames';
-import { boardClipFromHtml, boardClipHtml } from '../src/storage/boardClip';
+import { boardClipFromHtml, boardClipHtml, decodeBoardClip, encodeBoardClip } from '../src/storage/boardClip';
 
 const RED = pack(255, 0, 0);
 const BLUE = pack(0, 0, 255);
@@ -245,5 +245,41 @@ describe('copy and paste boards', () => {
     expect(e.isOlderCopy(layerFrag)).toBe(true);
 
     expect(boardClipFromHtml('<b>hello</b>')).toBeNull();
+  });
+});
+
+describe('board clipboard payload version validation', () => {
+  it('decodes a valid version 1 payload', () => {
+    const e = fileWithBoard('Valid', 8, 8);
+    const clip = e.copyBoard()!;
+    const decoded = decodeBoardClip(encodeBoardClip(clip));
+
+    expect(decoded).not.toBeNull();
+    expect(decoded?.id).toBe(clip.id);
+    expect(decoded?.doc.name).toBe('Valid');
+  });
+
+  it('rejects a version 2 payload', () => {
+    const e = fileWithBoard('Future', 8, 8);
+    const payload = JSON.parse(encodeBoardClip(e.copyBoard()!)) as Record<string, unknown>;
+    payload.version = 2;
+
+    expect(decodeBoardClip(JSON.stringify(payload))).toBeNull();
+  });
+
+  it('rejects a payload without a version field', () => {
+    const e = fileWithBoard('MissingVersion', 8, 8);
+    const payload = JSON.parse(encodeBoardClip(e.copyBoard()!)) as Record<string, unknown>;
+    delete payload.version;
+
+    expect(decodeBoardClip(JSON.stringify(payload))).toBeNull();
+  });
+
+  it('rejects a payload with an incorrectly typed version', () => {
+    const e = fileWithBoard('StringVersion', 8, 8);
+    const payload = JSON.parse(encodeBoardClip(e.copyBoard()!)) as Record<string, unknown>;
+    payload.version = '1';
+
+    expect(decodeBoardClip(JSON.stringify(payload))).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import { decodePixels, deserializeDocument, encodePixels, serializeDocument } fr
  * do. Other apps get the PNG and SVG that go along with it.
  */
 const KIND = 'baipix-board';
+const BOARD_CLIP_VERSION = 1;
 const ATTRIBUTE = 'data-baipix-board';
 
 export interface BoardClip {
@@ -69,7 +70,7 @@ export function encodeBoardClip(clip: BoardClip): string {
 
   const payload = {
     kind: KIND,
-    version: 1,
+    version: BOARD_CLIP_VERSION,
     ...(id && { id }),
     board: serializeDocument(doc),
     ...(hasOutside && { outside }),
@@ -82,7 +83,15 @@ export function encodeBoardClip(clip: BoardClip): string {
 export function decodeBoardClip(json: string): BoardClip | null {
   try {
     const data = JSON.parse(json) as Record<string, unknown>;
-    if (data.kind !== KIND || !data.board || typeof data.board !== 'object') return null;
+
+    if (
+      data.kind !== KIND ||
+      data.version !== BOARD_CLIP_VERSION ||
+      !data.board ||
+      typeof data.board !== 'object'
+    ) {
+      return null;
+    }
 
     // `inFile = false` detaches instances whose master is not on this board, keeping their pixels.
     const doc = deserializeDocument(data.board, false);
