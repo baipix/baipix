@@ -81,6 +81,35 @@ describe('copy and paste boards', () => {
     expect(pasted.layers[0].pixels[2]).toBe(BLUE);
   });
 
+  it('pastes a board into another editor via clipboard HTML', () => {
+    const source = fileWithBoard('Source', 8, 8);
+    source.getState().doc.layers[0].name = 'Art';
+    source.getState().doc.layers[0].pixels[2] = BLUE;
+
+    // Copy and serialize in the source editor.
+    const clip = source.copyBoard()!;
+    const html = boardClipHtml(clip);
+    const decoded = boardClipFromHtml(html)!;
+
+    // Paste into a separate editor, with no shared in-memory clipboard.
+    const target = fileWithBoard('Target', 12, 12);
+    const targetId = target.getState().doc.id;
+
+    expect(target.pasteBoard(decoded)).toBe(true);
+
+    const state = target.getState();
+    expect(state.boards).toHaveLength(2);
+    expect(state.boards[0].id).toBe(targetId);
+
+    const pasted = state.doc;
+    expect(pasted.name).toBe('Source');
+    expect(pasted.width).toBe(8);
+    expect(pasted.height).toBe(8);
+    expect(pasted.board?.x).toBe(12 + BOARD_SPACING);
+    expect(pasted.layers[0].name).toBe('Art');
+    expect(pasted.layers[0].pixels[2]).toBe(BLUE);
+  });
+
   it('keeps component links when the master is on the copied board', () => {
     const e = fileWithBoard('WithMaster', 8, 8);
     e.createComponent();
