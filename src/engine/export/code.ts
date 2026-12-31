@@ -172,40 +172,56 @@ function react(input: CodeInput): string {
 
 /** The drawing as a CSS background-image animation powered by an SVG sprite strip. */
 function animatedCss(input: CodeInput, animation: CssAnimationInput): string {
-  const cls = className(input.name);
-  const data = cssDataUri(animation.stripSvg);
-  const colors = namedColors(animation.pixels);
-  const { totalMs, timings } = frameTimings(animation.durations);
-  const totalSeconds = formatNumber(totalMs / MS_PER_SECOND);
-  const stripPct = animation.frameCount * PERCENT_SCALE;
-  const maxIndex = animation.frameCount - 1;
+  const { width, height, frameCount, durations, stripSvg, pixels } = animation;
 
+  const cls = className(input.name);
+  const data = cssDataUri(stripSvg);
+  const colors = namedColors(pixels);
+
+  // Timing and sprite strip position
+  const { totalMs, timings } = frameTimings(durations);
+  const totalSeconds = formatNumber(totalMs / MS_PER_SECOND);
+  const stripPct = frameCount * PERCENT_SCALE;
+  const maxIndex = frameCount - 1;
+
+  // One keyframe stop per frame
   const stops = timings.map((timing, index) => {
-    const at = formatNumber(timing.startPct);
-    const pos = formatNumber((index / maxIndex) * PERCENT_SCALE);
-    return `  ${at}% { background-position-x: ${pos}%; }`;
+    const startPct = formatNumber(timing.startPct);
+    const positionPct = formatNumber((index / maxIndex) * PERCENT_SCALE);
+
+    return `  ${startPct}% { background-position-x: ${positionPct}%; }`;
   });
 
+  // The loop ends on the first frame
   stops.push('  100% { background-position-x: 0%; }');
 
   return [
-    `/* ${input.name}, ${input.width} × ${input.height} pixels, ${animation.frameCount} frames, drawn in Baipix. */`,
+    // The comment shows the drawing size, not the rendered size
+    `/* ${input.name}, ${input.width} × ${input.height} pixels, ${frameCount} frames, drawn in Baipix. */`,
+
+    // Color variables
     ':root {',
     ...colors.map(({ name, color }) => `  --${cls}-${name}: ${hex(color)};`),
     '}',
     '',
+
+    // Element
     `.${cls} {`,
-    `  width: ${animation.width}px;`,
-    `  height: ${animation.height}px;`,
+    `  width: ${width}px;`,
+    `  height: ${height}px;`,
     `  background: url("data:image/svg+xml,${data}") no-repeat 0 0 / ${stripPct}% 100%;`,
     '  image-rendering: pixelated;',
     `  animation: ${cls}-play ${totalSeconds}s steps(1, end) infinite;`,
     '}',
     '',
+
+    // Animation
     `@keyframes ${cls}-play {`,
     ...stops,
     '}',
     '',
+
+    // Reduced motion
     '@media (prefers-reduced-motion: reduce) {',
     `  .${cls} {`,
     '    animation: none;',
