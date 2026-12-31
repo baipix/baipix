@@ -115,8 +115,9 @@ export class PsdReader {
 
   readU16(): number {
     this.ensure(2);
-    const value = this.view.getUint16(this.offset, false);
+    const value = this.view.getUint16(this.offset, false); // big-endian
     this.offset += 2;
+
     return value;
   }
 
@@ -124,6 +125,7 @@ export class PsdReader {
     this.ensure(2);
     const value = this.view.getInt16(this.offset, false);
     this.offset += 2;
+
     return value;
   }
 
@@ -131,6 +133,7 @@ export class PsdReader {
     this.ensure(4);
     const value = this.view.getUint32(this.offset, false);
     this.offset += 4;
+
     return value;
   }
 
@@ -138,6 +141,7 @@ export class PsdReader {
     this.ensure(4);
     const value = this.view.getInt32(this.offset, false);
     this.offset += 4;
+
     return value;
   }
 
@@ -145,6 +149,7 @@ export class PsdReader {
     this.ensure(count);
     const slice = this.bytes.subarray(this.offset, this.offset + count);
     this.offset += count;
+
     return slice;
   }
 
