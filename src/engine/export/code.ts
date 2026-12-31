@@ -89,6 +89,12 @@ function assignColorNames(sortedColors: [Color, number][]): NamedColor[] {
   return named;
 }
 
+/** Names already-counted colors, most used first, without twins. */
+export function namedColorsFromCounts(counts: ReadonlyMap<Color, number>): NamedColor[] {
+  const sortedColors = [...counts].sort((a, b) => b[1] - a[1]);
+  return assignColorNames(sortedColors);
+}
+
 /** The drawing's colors, most used first, each with a name of its own. */
 export function namedColors(pixels: Uint32Array): NamedColor[] {
   const counts = new Map<Color, number>();
@@ -98,8 +104,7 @@ export function namedColors(pixels: Uint32Array): NamedColor[] {
     const count = counts.get(color) ?? 0;
     counts.set(color, count + 1);
   }
-  const sortedColors = [...counts].sort((a, b) => b[1] - a[1]);
-  return assignColorNames(sortedColors);
+  return namedColorsFromCounts(counts);
 }
 
 /** `My knight 2` → `MyKnight2`, for a component's name; `Sprite` when nothing is left. */
@@ -172,11 +177,11 @@ function react(input: CodeInput): string {
 
 /** The drawing as a CSS background-image animation powered by an SVG sprite strip. */
 function animatedCss(input: CodeInput, animation: CssAnimationInput): string {
-  const { width, height, frameCount, durations, stripSvg, pixels } = animation;
+  const { width, height, frameCount, durations, stripSvg, colorCounts } = animation;
 
   const cls = className(input.name);
   const data = cssDataUri(stripSvg);
-  const colors = namedColors(pixels);
+  const colors = namedColorsFromCounts(colorCounts);
 
   // Timing and sprite strip position
   const { totalMs, timings } = frameTimings(durations);

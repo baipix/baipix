@@ -1,4 +1,4 @@
-import type { Color } from '../color';
+import { alpha, type Color } from '../color';
 import { flattenFrame } from '../composite';
 import { hasBackground, type Layer, type PixelDoc } from '../document';
 import { DEFAULT_DURATION, celOf, frameCount } from '../frames';
@@ -22,8 +22,8 @@ export interface CssAnimationInput {
   durations: number[];
   /** Self-contained SVG holding every frame side by side horizontally. */
   stripSvg: string;
-  /** Unique colors across every frame, in order of appearance, for CSS custom properties. */
-  pixels: Uint32Array;
+  /** Color frequencies across every frame, for CSS custom properties. */
+  colorCounts: Map<Color, number>;
 }
 
 function frameColors(
@@ -31,8 +31,8 @@ function frameColors(
   count: number,
   includeBackground: boolean,
   options: AnimatedCssOptions,
-): Uint32Array {
-  const colors: Color[] = [];
+): Map<Color, number> {
+  const counts = new Map<Color, number>();
   const layer = options.onlyLayer;
 
   for (let frame = 0; frame < count; frame++) {
@@ -46,11 +46,12 @@ function frameColors(
     });
 
     for (const color of pixels) {
-      colors.push(color);
+      if (!alpha(color)) continue;
+      counts.set(color, (counts.get(color) ?? 0) + 1);
     }
   }
 
-  return Uint32Array.from(colors);
+  return counts;
 }
 
 /** Builds a horizontal SVG sprite strip and timing metadata for an animated board. */
@@ -89,8 +90,8 @@ export function cssSpriteStripOf(
   }).filter(Boolean);
 
   const stripSvg = svgDocument({ ...geometry, width: geometry.width * count }, background, groups);
-  const pixels = frameColors(doc, count, includeBackground, options);
+  const colorCounts = frameColors(doc, count, includeBackground, options);
   const { width, height } = geometry;
 
-  return { width, height, frameCount: count, durations, stripSvg, pixels };
+  return { width, height, frameCount: count, durations, stripSvg, colorCounts };
 }
