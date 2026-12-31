@@ -211,7 +211,9 @@ function useRestore(
         }
       } catch (error) {
         if (isVersionError(error)) {
+          // The database was created by a newer version of the app
           if (!localeResolved) applyLocaleSelection();
+
           setDbOutdated(true);
           return;
         }
