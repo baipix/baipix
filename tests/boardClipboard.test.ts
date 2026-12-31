@@ -172,6 +172,34 @@ describe('copy and paste boards', () => {
     expect(e.getState().doc.id).toBe(pastedId);
   });
 
+  it('preserves Layer.outside pixels through the system clipboard', () => {
+    const e = fileWithBoard('WithOutside', 8, 8);
+    const layer = e.getState().doc.layers[0];
+    const outsidePixels = new Uint32Array(2 * 2);
+    outsidePixels[0] = BLUE;
+    layer.outside = { x: -2, y: 0, w: 2, h: 2, pixels: outsidePixels };
+
+    const clip = e.copyBoard()!;
+    const decoded = boardClipFromHtml(boardClipHtml(clip))!;
+    expect(decoded.doc.layers[0].outside).toEqual({
+      x: -2,
+      y: 0,
+      w: 2,
+      h: 2,
+      pixels: outsidePixels,
+    });
+
+    e.newFile(8, 8, 'Target');
+    expect(e.pasteBoard(decoded)).toBe(true);
+    expect(e.getState().doc.layers[0].outside).toEqual({
+      x: -2,
+      y: 0,
+      w: 2,
+      h: 2,
+      pixels: outsidePixels,
+    });
+  });
+
   it('tracks clipboard precedence and ignores non-board HTML', () => {
     const e = fileWithBoard('A', 8, 8);
     const clip = e.copyBoard()!;

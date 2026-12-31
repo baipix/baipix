@@ -1,5 +1,6 @@
-import { isBoard, type PixelDoc } from '../engine/document';
-import { deserializeDocument, serializeDocument } from './fileFormat';
+import { isBoard, MAX_SIZE, type PixelDoc } from '../engine/document';
+import { OUTSIDE_MARGIN, type Outside } from '../engine/outside';
+import { decodePixels, deserializeDocument, encodePixels, serializeDocument } from './fileFormat';
 
 /**
  * A copied board on the system clipboard, so it pastes in the same file, another file, or another
@@ -15,13 +16,66 @@ export interface BoardClip {
   doc: PixelDoc;
 }
 
+interface EncodedOutside {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  colors: number[];
+  runs: number[];
+}
+
+const MAX_OUTSIDE_SIZE = MAX_SIZE + OUTSIDE_MARGIN * 2;
+const isFiniteNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+function encodeOutside(outside: Outside | undefined): EncodedOutside | null {
+  if (!outside) return null;
+
+  const { x, y, w, h, pixels } = outside;
+  const encodedPixels = encodePixels(pixels);
+
+  return { x, y, w, h, ...encodedPixels };
+}
+
+function decodeOutside(raw: unknown): Outside | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+
+  const { x, y, w, h, colors, runs } = raw as Record<string, unknown>;
+
+  // All fields are required
+  if (!isFiniteNumber(x) || !isFiniteNumber(y)) return undefined;
+  if (!isFiniteNumber(w) || !isFiniteNumber(h)) return undefined;
+  if (!Array.isArray(colors) || !Array.isArray(runs)) return undefined;
+
+  const width = Math.round(w);
+  const height = Math.round(h);
+
+  const isWidthInRange = width >= 1 && width <= MAX_OUTSIDE_SIZE;
+  const isHeightInRange = height >= 1 && height <= MAX_OUTSIDE_SIZE;
+  if (!isWidthInRange || !isHeightInRange) return undefined;
+
+  const pixels = decodePixels(colors as number[], runs as number[], width * height);
+
+  return { x: Math.round(x), y: Math.round(y), w: width, h: height, pixels };
+}
+
 export function encodeBoardClip(clip: BoardClip): string {
-  return JSON.stringify({
+  const { id, doc } = clip;
+
+  // `.baipix` omits off-canvas pixels, so they're stored separately
+  const outside = doc.layers.map((layer) => encodeOutside(layer.outside));
+  const hasOutside = outside.some(Boolean);
+
+  const payload = {
     kind: KIND,
     version: 1,
-    ...(clip.id && { id: clip.id }),
-    board: serializeDocument(clip.doc),
-  });
+    ...(id && { id }),
+    board: serializeDocument(doc),
+    ...(hasOutside && { outside }),
+  };
+
+  return JSON.stringify(payload);
 }
 
 /** A copied board back from `encodeBoardClip`'s JSON, checked like a file. Null when it isn't one. */
@@ -33,6 +87,17 @@ export function decodeBoardClip(json: string): BoardClip | null {
     // `inFile = false` detaches instances whose master is not on this board, keeping their pixels.
     const doc = deserializeDocument(data.board, false);
     if (!isBoard(doc)) return null;
+
+    // Restore off-canvas pixels alongside the board since `.baipix` files omit `layer.outside`.
+    if (Array.isArray(data.outside)) {
+      const savedOutside: unknown[] = data.outside;
+
+      // Saved entries match layers by position
+      doc.layers.forEach((layer, index) => {
+        const outside = decodeOutside(savedOutside[index]);
+        if (outside) layer.outside = outside;
+      });
+    }
 
     const id = typeof data.id === 'string' ? { id: data.id } : {};
     return { ...id, doc };
