@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { pack } from '../src/engine/color';
+import { createDocument } from '../src/engine/document';
+import { cssSpriteStripOf } from '../src/engine/export/animatedCss';
 import {
   CODE_EXTENSIONS,
   CODE_LANGUAGES,
@@ -205,5 +207,89 @@ describe('code export', () => {
 
   it('gives the SVG as it is', () => {
     expect(codeOf('svg', { ...input, svg: '<svg/>' })).toBe('<svg/>');
+  });
+});
+
+function animatedDoc() {
+  const BLUE = pack(59, 93, 201);
+  const doc = createDocument('Car', 2, 2);
+  doc.render = { pixelSize: 4, gap: 0 };
+  doc.activeFrame = 0;
+  doc.frames = [
+    { id: 'f1', duration: 100 },
+    { id: 'f2', duration: 100 },
+    { id: 'f3', duration: 200 },
+  ];
+  doc.layers[0].pixels = Uint32Array.from([RED, 0, 0, 0]);
+  doc.layers[0].cels = [
+    null,
+    { pixels: Uint32Array.from([0, BLUE, 0, 0]) },
+    { pixels: Uint32Array.from([0, 0, 0, INK]) },
+  ];
+  return doc;
+}
+
+describe('animated CSS export', () => {
+  it('returns undefined for a single-frame board so static CSS stays unchanged', () => {
+    const doc = createDocument('Static', 2, 2);
+
+    expect(cssSpriteStripOf(doc)).toBeUndefined();
+    expect(codeOf('css', input)).not.toContain('@keyframes');
+    expect(codeOf('css', input)).not.toContain('animation:');
+  });
+
+  it('builds a horizontal SVG strip with every frame side by side', () => {
+    const doc = animatedDoc();
+    const strip = cssSpriteStripOf(doc);
+
+    expect(strip).toBeDefined();
+    expect(strip?.width).toBe(8);
+    expect(strip?.height).toBe(8);
+    expect(strip?.frameCount).toBe(3);
+    expect(strip?.durations).toEqual([100, 100, 200]);
+    expect(strip?.stripSvg).toContain('width="24" height="8"');
+    expect(strip?.stripSvg).toContain('viewBox="0 0 24 8"');
+    expect(strip?.stripSvg).toContain('transform="translate(8, 0)"');
+    expect(strip?.stripSvg).toContain('transform="translate(16, 0)"');
+  });
+
+  it('generates keyframes with per-frame durations, no tweening and reduced motion', () => {
+    const doc = animatedDoc();
+    const animation = cssSpriteStripOf(doc);
+    const code = codeOf('css', {
+      name: doc.name,
+      width: doc.width,
+      height: doc.height,
+      pixels: doc.layers[0].pixels,
+      svg: '',
+      flatSvg: '',
+      animation,
+    });
+
+    expect(code).toContain('/* Car, 2 × 2 pixels, 3 frames, drawn in Baipix. */');
+    expect(code).toContain('--car-red: #e43b44;');
+    expect(code).toContain('--car-blue: #3b5dc9;');
+    expect(code).toContain('--car-ink: #1a1c2c;');
+    expect(code).toContain('background: url("data:image/svg+xml,');
+    expect(code).toContain('no-repeat 0 0 / 300% 100%;');
+    expect(code).toContain('image-rendering: pixelated;');
+    expect(code).toContain('animation: car-play 0.4s steps(1, end) infinite;');
+    expect(code).toContain('0% { background-position-x: 0%; }');
+    expect(code).toContain('25% { background-position-x: 50%; }');
+    expect(code).toContain('50% { background-position-x: 100%; }');
+    expect(code).toContain('100% { background-position-x: 0%; }');
+    expect(code).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(code).toContain('animation: none;');
+  });
+
+  it('respects includeBackground and onlyLayer options', () => {
+    const doc = animatedDoc();
+    doc.background = pack(10, 20, 30);
+
+    const withBg = cssSpriteStripOf(doc, { includeBackground: true });
+    expect(withBg?.stripSvg).toContain('<rect width="24" height="8" fill="#0a141e"/>');
+
+    const onlyActive = cssSpriteStripOf(doc, { includeBackground: true, onlyLayer: doc.layers[0] });
+    expect(onlyActive?.stripSvg).not.toContain('fill="#0a141e"');
   });
 });
