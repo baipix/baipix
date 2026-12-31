@@ -378,10 +378,11 @@ export function decodeCompositeChannels(reader: PsdReader, header: PsdHeader): U
 
   const compression = reader.readU16();
 
+  // Uncompressed: the channel planes follow one another
   if (compression === COMPRESSION_RAW) {
     const planes: Uint8Array[] = [];
 
-    for (let c = 0; c < channels; c++) {
+    for (let channel = 0; channel < channels; channel++) {
       planes.push(reader.readBytes(pixelCount).slice());
     }
 
@@ -389,26 +390,28 @@ export function decodeCompositeChannels(reader: PsdReader, header: PsdHeader): U
   }
 
   if (compression === COMPRESSION_RLE) {
+    // The lengths of all rows of all channels come before the pixel data
     const rowCount = channels * height;
     const rowLengths: number[] = [];
 
-    for (let i = 0; i < rowCount; i++) {
+    for (let row = 0; row < rowCount; row++) {
       rowLengths.push(reader.readU16());
     }
 
     const planes: Uint8Array[] = [];
     let rowIndex = 0;
 
-    for (let c = 0; c < channels; c++) {
-      const out = new Uint8Array(pixelCount);
+    for (let channel = 0; channel < channels; channel++) {
+      const plane = new Uint8Array(pixelCount);
 
       for (let y = 0; y < height; y++) {
-        const length = rowLengths[rowIndex++];
-        const rowData = reader.readBytes(length);
-        decodePackBits(rowData, 0, length, out, y * width, width);
+        const rowLength = rowLengths[rowIndex++];
+        const rowData = reader.readBytes(rowLength);
+
+        decodePackBits(rowData, 0, rowLength, plane, y * width, width);
       }
 
-      planes.push(out);
+      planes.push(plane);
     }
 
     return planes;
