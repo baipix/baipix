@@ -2,6 +2,7 @@
 // Format specification: https://www.adobe.com/devnet-apps/photoshop/fileformatashtml/
 // PSD stores multi-byte values in big-endian byte order; DataView calls use `false` accordingly.
 
+import { pack } from '../color';
 import { MAX_SIZE, type PixelDoc } from '../document';
 
 const PSD_SIGNATURE = '8BPS';
@@ -237,4 +238,196 @@ export function readPsdHeader(reader: PsdReader): PsdHeader {
   }
 
   return { channels, width, height, depth, colorMode };
+}
+
+// Channel compression methods supported by the importer.
+const COMPRESSION_RAW = 0;
+const COMPRESSION_RLE = 1;
+
+/** Decodes a single scanline (or buffer) compressed with PackBits RLE. */
+export function decodePackBits(
+  input: Uint8Array,
+  start: number,
+  length: number,
+  out: Uint8Array,
+  outOffset: number,
+  expectedLength: number,
+): void {
+  const end = start + length;
+  if (start < 0 || end > input.length) {
+    throw new PsdError('unreadable', 'PSD RLE scanline exceeds file bounds.');
+  }
+
+  let read = start;
+  let written = 0;
+
+  while (read < end && written < expectedLength) {
+    const header = input[read++];
+
+    if (header < 128) {
+      const count = header + 1;
+      if (read + count > end || written + count > expectedLength) {
+        throw new PsdError('unreadable', 'PSD RLE literal run is out of bounds.');
+      }
+
+      out.set(input.subarray(read, read + count), outOffset + written);
+      read += count;
+      written += count;
+      continue;
+    }
+
+    if (header > 128) {
+      const count = 257 - header;
+      if (read >= end || written + count > expectedLength) {
+        throw new PsdError('unreadable', 'PSD RLE repeat run is out of bounds.');
+      }
+
+      const value = input[read++];
+      out.fill(value, outOffset + written, outOffset + written + count);
+      written += count;
+    }
+  }
+
+  if (written !== expectedLength) {
+    throw new PsdError('unreadable', 'PSD RLE scanline decoded to an unexpected length.');
+  }
+}
+
+/** Validates layer dimensions against the single-layer pixel budget before allocating buffers. */
+export function assertLayerPixelLimit(width: number, height: number): void {
+  if (width * height > MAX_PSD_LAYER_PIXELS) {
+    throw new PsdError('layerTooLarge', 'PSD layer exceeds the maximum supported pixel count.', {
+      width,
+      height,
+      max: MAX_PSD_LAYER_PIXELS,
+    });
+  }
+}
+
+/** Decodes one layer channel buffer (2-byte compression header followed by Raw or RLE data). */
+export function decodeChannelData(raw: Uint8Array, width: number, height: number): Uint8Array {
+  const pixelCount = width * height;
+  if (pixelCount === 0) return new Uint8Array(0);
+  assertLayerPixelLimit(width, height);
+
+  if (raw.length < 2) {
+    throw new PsdError('unreadable', 'PSD channel data is missing compression header.');
+  }
+
+  const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  const compression = view.getUint16(0, false);
+
+  if (compression === COMPRESSION_RAW) {
+    if (raw.length - 2 < pixelCount) {
+      throw new PsdError('unreadable', 'PSD raw channel data is truncated.');
+    }
+
+    return raw.slice(2, 2 + pixelCount);
+  }
+
+  if (compression === COMPRESSION_RLE) {
+    const tableEnd = 2 + height * 2;
+    if (raw.length < tableEnd) {
+      throw new PsdError('unreadable', 'PSD RLE row length table is truncated.');
+    }
+
+    const out = new Uint8Array(pixelCount);
+    let dataOffset = tableEnd;
+
+    for (let y = 0; y < height; y++) {
+      const rowLength = view.getUint16(2 + y * 2, false);
+      decodePackBits(raw, dataOffset, rowLength, out, y * width, width);
+      dataOffset += rowLength;
+    }
+
+    return out;
+  }
+
+  throw new PsdError('unsupportedCompression', 'Unsupported PSD compression method.', { compression });
+}
+
+/** Reads the merged composite Image Data section at the end of a PSD file. */
+export function decodeCompositeChannels(reader: PsdReader, header: PsdHeader): Uint8Array[] {
+  const { channels, width, height } = header;
+  const pixelCount = width * height;
+  assertLayerPixelLimit(width, height);
+
+  const compression = reader.readU16();
+
+  if (compression === COMPRESSION_RAW) {
+    const planes: Uint8Array[] = [];
+
+    for (let c = 0; c < channels; c++) {
+      planes.push(reader.readBytes(pixelCount).slice());
+    }
+
+    return planes;
+  }
+
+  if (compression === COMPRESSION_RLE) {
+    const rowCount = channels * height;
+    const rowLengths: number[] = [];
+
+    for (let i = 0; i < rowCount; i++) {
+      rowLengths.push(reader.readU16());
+    }
+
+    const planes: Uint8Array[] = [];
+    let rowIndex = 0;
+
+    for (let c = 0; c < channels; c++) {
+      const out = new Uint8Array(pixelCount);
+
+      for (let y = 0; y < height; y++) {
+        const length = rowLengths[rowIndex++];
+        const rowData = reader.readBytes(length);
+        decodePackBits(rowData, 0, length, out, y * width, width);
+      }
+
+      planes.push(out);
+    }
+
+    return planes;
+  }
+
+  throw new PsdError('unsupportedCompression', 'Unsupported PSD compression method.', { compression });
+}
+
+/** Combines planar 8-bit channels into packed `0xAABBGGRR` pixels. */
+export function composePixels(
+  width: number,
+  height: number,
+  colorMode: number,
+  channels: Map<number, Uint8Array>,
+): Uint32Array {
+  const pixelCount = width * height;
+  const out = new Uint32Array(pixelCount);
+  if (pixelCount === 0) return out;
+
+  const alphaChannel = channels.get(-1);
+
+  if (colorMode === COLOR_MODE_GRAYSCALE) {
+    const gray = channels.get(0);
+    if (!gray) return out;
+
+    for (let i = 0; i < pixelCount; i++) {
+      const g = gray[i];
+      const a = alphaChannel ? alphaChannel[i] : 255;
+      out[i] = a === 0 ? 0 : pack(g, g, g, a);
+    }
+
+    return out;
+  }
+
+  const red = channels.get(0);
+  const green = channels.get(1);
+  const blue = channels.get(2);
+  if (!red || !green || !blue) return out;
+
+  for (let i = 0; i < pixelCount; i++) {
+    const a = alphaChannel ? alphaChannel[i] : 255;
+    out[i] = a === 0 ? 0 : pack(red[i], green[i], blue[i], a);
+  }
+
+  return out;
 }
