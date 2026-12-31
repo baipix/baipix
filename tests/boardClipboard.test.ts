@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest';
+import { pack } from '../src/engine/color';
+import { Editor } from '../src/engine/editor';
+import { celOf } from '../src/engine/frames';
+import { boardClipFromHtml, boardClipHtml } from '../src/storage/boardClip';
+
+const RED = pack(255, 0, 0);
+const BLUE = pack(0, 0, 255);
+const BOARD_SPACING = 16;
+
+function fileWithBoard(name: string, w = 8, h = 8) {
+  const e = new Editor();
+  e.newFile(w, h, name);
+  const doc = e.getState().doc;
+  doc.layers[0].pixels[1] = RED;
+  return e;
+}
+
+describe('copy and paste boards', () => {
+  it('pastes a board in the same file to the right of all existing boards with its name, layers and frames', () => {
+    const e = fileWithBoard('Icons', 8, 8);
+    const first = e.getState().doc.id;
+    e.addLayer();
+    e.getState().doc.layers[1].name = 'Details';
+    e.addFrame();
+    e.getState().doc.layers[1].pixels[3 * 8 + 3] = BLUE;
+    e.setFrame(0);
+
+    // Add a second board so we verify placement is to the right of ALL boards, not just the active one.
+    e.addBoard(24, 5, 10, 10, 'Right');
+    const second = e.getState().doc.id;
+
+    // Copy the first board and paste while the first board is active.
+    e.switchBoard(first);
+    const clip = e.copyBoard(first)!;
+    expect(clip.doc.name).toBe('Icons');
+    expect(e.pasteBoard()).toBe(true);
+
+    const s = e.getState();
+    expect(s.boards).toHaveLength(3);
+    const pasted = s.doc;
+    expect(pasted.id).not.toBe(first);
+    expect(pasted.id).not.toBe(second);
+    expect(pasted.name).toBe('Icons');
+    // Rightmost board is `second` at x=24, width=10 => right=34; new board lands at 34 + 16 = 50, y=5.
+    expect(pasted.board?.x).toBe(24 + 10 + BOARD_SPACING);
+    expect(pasted.board?.y).toBe(5);
+    expect(pasted.layers.map((l) => l.name)).toEqual(['Layer 1', 'Details']);
+    expect(celOf(pasted, pasted.layers[1], 0).pixels[3 * 8 + 3]).toBe(0);
+    expect(celOf(pasted, pasted.layers[1], 1).pixels[3 * 8 + 3]).toBe(BLUE);
+    expect(s.selectedBoards).toEqual([pasted.id]);
+  });
+
+  it('pastes a board into another file via clipboard HTML', () => {
+    const e = fileWithBoard('Source', 8, 8);
+    e.getState().doc.layers[0].name = 'Art';
+    e.getState().doc.layers[0].pixels[2] = BLUE;
+    const clip = e.copyBoard()!;
+    const html = boardClipHtml(clip);
+    const decoded = boardClipFromHtml(html)!;
+    expect(decoded).not.toBeNull();
+    expect(decoded.id).toBe(clip.id);
+
+    // Create a second file in the same editor.
+    e.newFile(12, 12, 'Target');
+    const targetId = e.getState().doc.id;
+    expect(e.pasteBoard(decoded)).toBe(true);
+
+    const s = e.getState();
+    expect(s.boards).toHaveLength(2);
+    expect(s.boards[0].id).toBe(targetId);
+    const pasted = s.doc;
+    expect(pasted.name).toBe('Source');
+    expect(pasted.width).toBe(8);
+    expect(pasted.height).toBe(8);
+    expect(pasted.board?.x).toBe(12 + BOARD_SPACING);
+    expect(pasted.layers[0].name).toBe('Art');
+    expect(pasted.layers[0].pixels[2]).toBe(BLUE);
+  });
+
+  it('keeps component links when the master is on the copied board', () => {
+    const e = fileWithBoard('WithMaster', 8, 8);
+    e.createComponent();
+    const masterId = e.getState().doc.layers[0].id;
+    e.addInstanceAt(masterId, { x: 4, y: 4 });
+
+    const clip = e.copyBoard()!;
+    const decoded = boardClipFromHtml(boardClipHtml(clip))!;
+    expect(e.pasteBoard(decoded)).toBe(true);
+
+    const pasted = e.getState().doc;
+    const newMaster = pasted.layers[0];
+    const newInstance = pasted.layers[1];
+    expect(newMaster.id).not.toBe(masterId);
+    expect(newMaster.component).toBeDefined();
+    expect(newInstance.instance?.of).toBe(newMaster.id);
+    expect(newInstance.pixels[4 * 8 + 4]).toBe(RED);
+  });
+
+  it('turns instances of masters on other boards into plain layers keeping their pixels', () => {
+    const e = fileWithBoard('MasterBoard', 8, 8);
+    e.createComponent();
+    const masterId = e.getState().doc.layers[0].id;
+
+    e.addBoard(24, 0, 8, 8, 'InstanceBoard');
+    const instanceBoardId = e.getState().doc.id;
+    e.addInstanceAt(masterId, { x: 2, y: 3 });
+
+    const clip = e.copyBoard(instanceBoardId)!;
+    const decoded = boardClipFromHtml(boardClipHtml(clip))!;
+    expect(e.pasteBoard(decoded)).toBe(true);
+
+    const pasted = e.getState().doc;
+    const plain = pasted.layers.find((l) => l.pixels[3 * 8 + 2] === RED);
+    expect(plain).toBeDefined();
+    expect(plain?.instance).toBeUndefined();
+  });
+
+  it('undoes and redoes pasting a board, including into a file with no boards', () => {
+    const e = fileWithBoard('A', 8, 8);
+    const first = e.getState().doc.id;
+    e.copyBoard(first);
+    e.pasteBoard();
+    expect(e.getState().boards).toHaveLength(2);
+    const pastedId = e.getState().doc.id;
+
+    e.undo();
+    expect(e.getState().boards.map((b) => b.id)).toEqual([first]);
+    expect(e.getState().doc.id).toBe(first);
+
+    e.redo();
+    expect(e.getState().boards.map((b) => b.id)).toEqual([first, pastedId]);
+    expect(e.getState().doc.id).toBe(pastedId);
+
+    // Deleting all boards leaves an empty file; pasting replaces the placeholder at (0, 0).
+    e.deleteBoards(e.getState().boards.map((b) => b.id));
+    expect(e.getState().boards).toHaveLength(0);
+    e.pasteBoard();
+    expect(e.getState().boards).toHaveLength(1);
+    expect(e.getState().doc.board?.x).toBe(0);
+    expect(e.getState().doc.board?.y).toBe(0);
+    e.undo();
+    expect(e.getState().boards).toHaveLength(0);
+  });
+
+  it('tracks clipboard precedence and ignores non-board HTML', () => {
+    const e = fileWithBoard('A', 8, 8);
+    const clip = e.copyBoard()!;
+    const back = boardClipFromHtml(boardClipHtml(clip))!;
+    expect(e.hasClipboard()).toBe(true);
+    expect(e.isOlderBoardCopy(back)).toBe(false);
+
+    e.selectAll();
+    e.copy();
+    expect(e.isOlderBoardCopy(back)).toBe(true);
+
+    const layerFrag = e.copyLayers()!;
+    e.copyBoard();
+    expect(e.isOlderCopy(layerFrag)).toBe(true);
+
+    expect(boardClipFromHtml('<b>hello</b>')).toBeNull();
+  });
+});
