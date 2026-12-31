@@ -1042,26 +1042,25 @@ export function fromPsd(bytes: Uint8Array): PsdImportResult {
   const layerMaskEnd = reader.offset + layerMaskLength;
   reader.ensure(layerMaskLength);
 
-  if (layerMaskLength === 0) {
+  // Without layers, use the flat composite image that follows this section
+  const flatFallback = (): PsdImportResult => {
+    reader.seek(layerMaskEnd);
+
     return { document: buildFlatFallbackDocument(reader, header), warnings: [] };
-  }
+  };
+
+  if (layerMaskLength === 0) return flatFallback();
 
   const layerInfoLength = reader.readU32();
-  if (layerInfoLength === 0) {
-    reader.seek(layerMaskEnd);
-    return { document: buildFlatFallbackDocument(reader, header), warnings: [] };
-  }
+  if (layerInfoLength === 0) return flatFallback();
 
   const layerInfoEnd = reader.offset + layerInfoLength;
-  const rawLayerCount = reader.readI16();
-  const layerCount = Math.abs(rawLayerCount);
+  const layerCount = Math.abs(reader.readI16());
+  if (layerCount === 0) return flatFallback();
 
-  if (layerCount === 0) {
-    reader.seek(layerMaskEnd);
-    return { document: buildFlatFallbackDocument(reader, header), warnings: [] };
-  }
-
+  // All layer records come first, then the channel data of each layer
   const records: ParsedLayerRecord[] = [];
+
   for (let i = 0; i < layerCount; i++) {
     records.push(readLayerRecord(reader, warnings));
   }
@@ -1075,39 +1074,39 @@ export function fromPsd(bytes: Uint8Array): PsdImportResult {
   reader.seek(layerInfoEnd);
   reader.seek(layerMaskEnd);
 
+  // Animation
   const tree = buildLayerTree(records);
   const frameGroups = tryParseFrameGroups(tree);
 
   if (frameGroups) {
-    return {
-      document: buildAnimatedDocument(frameGroups, header, warnings),
-      warnings: [...warnings.values()],
-    };
+    const document = buildAnimatedDocument(frameGroups, header, warnings);
+
+    return { document, warnings: [...warnings.values()] };
   }
 
+  // Static document
   const { layers, groups } = flattenTree(tree, header, warnings);
-  if (layers.length === 0) {
-    return {
-      document: createDocument('Untitled', header.width, header.height),
-      warnings: [...warnings.values()],
-    };
-  }
-
   const doc = createDocument('Untitled', header.width, header.height);
-  doc.layers = layers.map((layer) => ({
-    id: newId('layer'),
-    name: layer.name,
-    visible: layer.visible,
-    locked: layer.locked,
-    opacity: layer.opacity,
-    ...(layer.blendMode && { blendMode: layer.blendMode }),
-    ...(layer.group && { group: layer.group }),
-    pixels: layer.pixels,
-    ...(layer.outside && { outside: layer.outside }),
-  }));
-  if (groups.length > 0) doc.groups = groups;
-  doc.activeLayer = doc.layers.length - 1;
-  doc.layerCounter = doc.layers.length;
+
+  // With no usable layers, the new empty document is returned as is
+  if (layers.length > 0) {
+    doc.layers = layers.map((layer) => ({
+      id: newId('layer'),
+      name: layer.name,
+      visible: layer.visible,
+      locked: layer.locked,
+      opacity: layer.opacity,
+      ...(layer.blendMode && { blendMode: layer.blendMode }),
+      ...(layer.group && { group: layer.group }),
+      pixels: layer.pixels,
+      ...(layer.outside && { outside: layer.outside }),
+    }));
+
+    if (groups.length > 0) doc.groups = groups;
+
+    doc.activeLayer = doc.layers.length - 1;
+    doc.layerCounter = doc.layers.length;
+  }
 
   return { document: doc, warnings: [...warnings.values()] };
 }
