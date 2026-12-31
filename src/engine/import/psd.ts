@@ -106,7 +106,11 @@ export class PsdReader {
 
   readU8(): number {
     this.ensure(1);
-    return this.view.getUint8(this.offset++);
+
+    const value = this.view.getUint8(this.offset);
+    this.offset += 1;
+
+    return value;
   }
 
   readU16(): number {
