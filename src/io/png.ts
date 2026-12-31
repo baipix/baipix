@@ -56,7 +56,9 @@ export function fitCanvasToSquare(
     ctx.fillRect(0, 0, size, size);
   }
 
-  const scale = Math.min(size / source.width, size / source.height);
+  const rawScale = Math.min(size / source.width, size / source.height);
+  // Upscale by whole pixels so pixel art stays crisp; pad the remainder around it.
+  const scale = rawScale >= 1 ? Math.floor(rawScale) : rawScale;
   const width = Math.max(1, Math.round(source.width * scale));
   const height = Math.max(1, Math.round(source.height * scale));
 
