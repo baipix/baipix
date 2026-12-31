@@ -18,6 +18,7 @@ import { EditableName } from '../components/EditableName';
 import { IconButton } from '../components/IconButton';
 import { openMenu } from '../components/Menu';
 import { groupMenuItems, layerMenuItems, renameStore } from '../layerMenus';
+import { paste } from '../menus';
 import { Section } from '../components/Section';
 import { Thumbnail } from '../components/Thumbnail';
 import { COMPONENT_MIME } from '../dragTypes';
@@ -568,6 +569,18 @@ function LayersSection() {
                 onContextMenu={(e) => {
                   e.preventDefault();
                   openMenu(e.currentTarget, [
+                    {
+                      label: t('board.copy'),
+                      icon: 'duplicate',
+                      shortcut: 'Ctrl+C',
+                      onSelect: () => actions.copyBoard(b.id),
+                    },
+                    {
+                      label: t('board.paste'),
+                      shortcut: 'Ctrl+V',
+                      onSelect: () => void paste(editor, actions),
+                    },
+                    '-',
                     {
                       label: t(b.locked ? 'layer.unlock' : 'layer.lock'),
                       icon: b.locked ? 'unlock' : 'lock',

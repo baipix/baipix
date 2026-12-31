@@ -25,6 +25,8 @@ const message = (n: Notice): string => {
       return t('toast.pasted');
     case 'layersPasted':
       return n.count > 1 ? t('toast.layersPasted', { count: n.count }) : t('toast.layerPasted');
+    case 'boardPasted':
+      return t('toast.boardPasted', { name: n.name });
     case 'merged':
       return t('toast.merged');
     case 'groupTooDeep':

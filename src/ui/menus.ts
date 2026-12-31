@@ -128,7 +128,7 @@ function revealCanvas(then: () => void) {
 }
 
 /** Pastes the system clipboard's image if the browser lets us read it, else what was copied here. */
-async function paste(editor: Editor, actions: Actions) {
+export async function paste(editor: Editor, actions: Actions) {
   try {
     const files: File[] = [];
     let html = '';
@@ -232,7 +232,11 @@ export const MENU_BAR: MenuBarMenu[] = [
         {
           label: t('menu.copy'),
           shortcut: 'Ctrl+C',
-          onSelect: () => (s.selection ? actions.copyPixels() : actions.copyLayers()),
+          onSelect: () => {
+            if (s.selectedBoards.length === 1) actions.copyBoard(s.selectedBoards[0]);
+            else if (s.selection) actions.copyPixels();
+            else actions.copyLayers();
+          },
         },
         { label: t('menu.paste'), shortcut: 'Ctrl+V', onSelect: () => void paste(editor, actions) },
         { label: t('menu.copyPng'), onSelect: () => void actions.copyPng() },

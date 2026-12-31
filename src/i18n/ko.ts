@@ -488,6 +488,8 @@ export const ko: Record<MessageKey, string> = {
 
   'board.new': '새 보드',
   'board.duplicate': '보드 복제',
+  'board.copy': '보드 복사',
+  'board.paste': '보드 붙여넣기',
   'board.delete': '보드 삭제',
   'board.collapse': '보드 접기',
   'board.deleted': '{name} 삭제됨.',
@@ -1006,6 +1008,8 @@ export const ko: Record<MessageKey, string> = {
   'toast.layersCut': '{count}개 레이어가 잘라내어졌습니다.',
   'toast.layerPasted': '레이어가 붙여넣어졌습니다.',
   'toast.layersPasted': '{count}개 레이어가 붙여넣어졌습니다.',
+  'toast.boardCopied': '{name} 복사됨.',
+  'toast.boardPasted': '{name} 붙여넣음.',
   'toast.pixelsRecovered': '픽셀 복원 완료: {scale}배 확대된 이미지로부터 {w} × {h}.',
   'spriteSheet.fromJsonButton': 'JSON 파일에서 프레임…',
   'spriteSheet.fromJson': '{name}에서 {count}개 프레임, 각 길이 포함 · {w} × {h} px',

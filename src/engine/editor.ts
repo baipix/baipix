@@ -104,6 +104,7 @@ import {
   masterOf,
   syncFileInstances,
   syncInstances,
+  normalizeComponents,
 } from './components';
 import { History, takeSnapshot, type Snapshot } from './history';
 import { addOutside, flipOutside, layerContent, reframe, reframeCels, type Outside } from './outside';
@@ -313,6 +314,7 @@ export type Notice =
   | { type: 'extracted'; count: number }
   | { type: 'pasted' }
   | { type: 'layersPasted'; count: number }
+  | { type: 'boardPasted'; name: string }
   | { type: 'merged' }
   | { type: 'groupTooDeep' }
   | { type: 'instanceLocked' }
@@ -555,6 +557,7 @@ export class Editor {
   private frameClip: FrameCopy[] | null = null;
   /** Whole layers copied (the last copy wins over `clipboard`). */
   private layerClip: LayerFragment | null = null;
+  private boardClip: { id: string; doc: PixelDoc } | null = null;
   /** A repeat grid being set up: what it repeats, and how things were, to lay it out again or drop it. */
   private repeatSession: {
     source: RepeatSource;
@@ -598,6 +601,7 @@ export class Editor {
   private lastPainted: { doc: PixelDoc; layer: Layer; at: Point } | null = null;
   /** The id of the last layers copied here, even if pixels were copied since. */
   private layerClipId: string | null = null;
+  private boardClipId: string | null = null;
   /** The pixels copied last (see `copy`), so the system clipboard can tell a paste it holds them. */
   private pixelClipId: string | null = null;
   private referenceSampler: ((doc: PixelDoc, x: number, y: number) => Color) | null = null;
@@ -4515,6 +4519,7 @@ export class Editor {
     this.clipboard = sel ? maskBlock(block, sel) : block;
     this.pixelClipId = newId('clip');
     this.layerClip = null;
+    this.boardClip = null;
     return true;
   }
 
@@ -4535,6 +4540,7 @@ export class Editor {
     fragment.id = this.layerClipId = newId('clip');
     this.layerClip = fragment;
     this.clipboard = null;
+    this.boardClip = null;
     return fragment;
   }
 
@@ -4573,20 +4579,176 @@ export class Editor {
   }
 
   /**
-   * Layers found on the system clipboard are an older copy from here, pixels having been copied
-   * since (that copy stays inside the app): paste those instead.
+   * Copies a whole board (layers, groups, frames and name) for `pasteBoard` here or in another
+   * file. Instances whose master is on this board keep their link; instances whose master is on
+   * another board become plain layers that look the same.
+   */
+  copyBoard(id: string = this.doc.id): { id: string; doc: PixelDoc } | null {
+    const session = this.sessions.find((item) => item.doc.id === id);
+    if (!session || !isBoard(session.doc)) return null;
+
+    // The copy isn't tied to a position or a reference in the original file
+    const copy = cloneDocument(session.doc, true);
+    delete copy.board;
+    delete copy.reference;
+    normalizeComponents([copy]);
+
+    this.boardClipId = newId('clip');
+    this.boardClip = { id: this.boardClipId, doc: copy };
+
+    // The board clip replaces other copied content
+    this.clipboard = null;
+    this.layerClip = null;
+
+    return this.boardClip;
+  }
+
+  /**
+   * Pastes a copied board into the active file, to the right of all existing boards with the
+   * usual spacing, and records the change as a single Undo/Redo step.
+   */
+  pasteBoard(clip: { id?: string; doc: PixelDoc } | null = this.boardClip): boolean {
+    const source = clip?.doc;
+    if (!source || !isBoard(source)) return false;
+
+    this.cancelStroke();
+
+    // A document without a board becomes the first board of its file
+    const doc = this.doc;
+    const prevBoard = doc.board;
+    const createdBoard = prevBoard ?? { file: doc.id, fileName: doc.name, x: 0, y: 0 };
+    doc.board ??= createdBoard;
+
+    // Position: to the right of the rightmost board, at the same height
+    const fileDocs = this.boardsOf(doc.board.file);
+    const existingBoards = fileDocs.filter((item) => isBoard(item.doc));
+    let x = 0;
+    let y = 0;
+
+    if (existingBoards.length) {
+      let rightmost = existingBoards[0].doc;
+      let maxRight = (rightmost.board?.x ?? 0) + rightmost.width;
+
+      for (const { doc: board } of existingBoards) {
+        const right = (board.board?.x ?? 0) + board.width;
+
+        if (right > maxRight) {
+          maxRight = right;
+          rightmost = board;
+        }
+      }
+
+      x = maxRight + BOARD_SPACING;
+      y = rightmost.board?.y ?? 0;
+    }
+
+    // Prepare the copy for the active file
+    const copy = cloneDocument(source, false);
+    normalizeComponents([copy]);
+    copy.board = { file: doc.board.file, fileName: doc.board.fileName, x: Math.round(x), y: Math.round(y) };
+    delete copy.reference;
+    copy.updatedAt = Date.now();
+
+    // Insert after the file's last document; an empty board gets replaced
+    const session: Session = { doc: copy, history: new History(), selection: null };
+    const prevActive = this.active;
+    const replacedEmptyIndex = isEmptyBoard(doc) ? this.sessions.indexOf(prevActive) : -1;
+
+    this.sessions.splice(this.sessions.indexOf(fileDocs[fileDocs.length - 1]) + 1, 0, session);
+
+    if (replacedEmptyIndex >= 0) {
+      this.sessions = this.sessions.filter((item) => item !== prevActive);
+    }
+
+    this.fresh.delete(doc.id);
+    this.boardSelection = [copy.id];
+    this.activate(session);
+
+    this.recordFileStep({
+      boards: [copy.id],
+      undo: () => {
+        if (!this.sessions.includes(session)) return false;
+
+        this.sessions = this.sessions.filter((item) => item !== session);
+
+        // Restore the replaced empty board
+        if (replacedEmptyIndex >= 0 && !this.sessions.includes(prevActive)) {
+          this.sessions.splice(Math.min(replacedEmptyIndex, this.sessions.length), 0, prevActive);
+        }
+
+        // Go back to the previous document, or the closest available one
+        let next: Session | undefined = prevActive;
+
+        if (!this.sessions.includes(prevActive)) {
+          const remainingDocs = this.boardsOf(fileIdOf(copy));
+          next = remainingDocs.find((item) => isBoard(item.doc)) ?? remainingDocs[0] ?? this.sessions[0];
+        }
+
+        if (!prevBoard) delete doc.board;
+
+        this.boardSelection = [];
+        if (next) this.activate(next);
+
+        return true;
+      },
+      redo: () => {
+        if (!prevBoard) doc.board = createdBoard;
+
+        const currentDocs = this.boardsOf(copy.board!.file);
+        const insertAt = currentDocs.length
+          ? this.sessions.indexOf(currentDocs[currentDocs.length - 1]) + 1
+          : this.sessions.length;
+
+        if (!this.sessions.includes(session)) {
+          this.sessions.splice(insertAt, 0, session);
+        }
+
+        if (replacedEmptyIndex >= 0) {
+          this.sessions = this.sessions.filter((item) => item !== prevActive);
+        }
+
+        this.boardSelection = [copy.id];
+        this.activate(session);
+      },
+    });
+
+    this.commit();
+    this.notice({ type: 'boardPasted', name: copy.name });
+
+    return true;
+  }
+
+  /**
+   * Layers found on the system clipboard are an older copy from here, pixels or a board having been
+   * copied since (those stay inside the app): paste those instead.
    */
   isOlderCopy(fragment: LayerFragment): boolean {
-    return !!fragment.id && fragment.id === this.layerClipId && this.clipboard !== null;
+    return (
+      !!fragment.id &&
+      fragment.id === this.layerClipId &&
+      (this.clipboard !== null || this.boardClip !== null)
+    );
+  }
+
+  /**
+   * A board found on the system clipboard is an older copy from here, pixels or layers having been
+   * copied since: paste those instead.
+   */
+  isOlderBoardCopy(clip: { id?: string }): boolean {
+    return !!clip.id && clip.id === this.boardClipId && (this.clipboard !== null || this.layerClip !== null);
   }
 
   hasClipboard(): boolean {
-    return this.clipboard !== null || this.layerClip !== null;
+    return this.clipboard !== null || this.layerClip !== null || this.boardClip !== null;
   }
 
   /** Pastes the clipboard (or a given block) on a new layer, selected, with the move tool active. */
   paste(block: PixelBlock | null = this.clipboard, name = this.labels.pasted): void {
     if (this.doc.board?.locked) return;
+    if (!block && this.boardClip) {
+      this.pasteBoard();
+      return;
+    }
     if (!block && this.layerClip) {
       this.pasteLayers();
       return;
