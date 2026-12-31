@@ -262,46 +262,57 @@ export function decodePackBits(
   input: Uint8Array,
   start: number,
   length: number,
-  out: Uint8Array,
-  outOffset: number,
+  output: Uint8Array,
+  outputOffset: number,
   expectedLength: number,
 ): void {
   const end = start + length;
+
   if (start < 0 || end > input.length) {
     throw new PsdError('unreadable', 'PSD RLE scanline exceeds file bounds.');
   }
 
-  let read = start;
-  let written = 0;
+  let readPosition = start;
+  let writtenLength = 0;
 
-  while (read < end && written < expectedLength) {
-    const header = input[read++];
+  while (readPosition < end && writtenLength < expectedLength) {
+    const header = input[readPosition++];
 
+    // Literal run (0..127): copy the next `header + 1` bytes
     if (header < 128) {
-      const count = header + 1;
-      if (read + count > end || written + count > expectedLength) {
+      const runLength = header + 1;
+
+      if (readPosition + runLength > end || writtenLength + runLength > expectedLength) {
         throw new PsdError('unreadable', 'PSD RLE literal run is out of bounds.');
       }
 
-      out.set(input.subarray(read, read + count), outOffset + written);
-      read += count;
-      written += count;
+      const literal = input.subarray(readPosition, readPosition + runLength);
+      output.set(literal, outputOffset + writtenLength);
+
+      readPosition += runLength;
+      writtenLength += runLength;
       continue;
     }
 
+    // Repeat run (129..255): repeat the next byte `257 - header` times
     if (header > 128) {
-      const count = 257 - header;
-      if (read >= end || written + count > expectedLength) {
+      const runLength = 257 - header;
+
+      if (readPosition >= end || writtenLength + runLength > expectedLength) {
         throw new PsdError('unreadable', 'PSD RLE repeat run is out of bounds.');
       }
 
-      const value = input[read++];
-      out.fill(value, outOffset + written, outOffset + written + count);
-      written += count;
+      const value = input[readPosition++];
+      const fillStart = outputOffset + writtenLength;
+      output.fill(value, fillStart, fillStart + runLength);
+
+      writtenLength += runLength;
     }
+
+    // A header of 128 does nothing
   }
 
-  if (written !== expectedLength) {
+  if (writtenLength !== expectedLength) {
     throw new PsdError('unreadable', 'PSD RLE scanline decoded to an unexpected length.');
   }
 }
