@@ -16,6 +16,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- When an older tab tries to open a database upgraded by a newer Baipix (`VersionError`), the editor now shows a reload message instead of starting an empty workspace and enabling autosave. Open tabs also close their database connection on `versionchange` so they do not block upgrades.
 - On narrow screens, the Home screen's List view now adapts to its container width without horizontal overflow: columns fold progressively into a subtitle under the drawing's name (`Format`, then `Palette`, then date), row actions collapse into a `⋯` menu when tight, and selection mode hides per-row actions while showing the checkbox column. ([#1023](https://github.com/baipix/baipix/pull/1023), [#1019](https://github.com/baipix/baipix/pull/1019), [#1020](https://github.com/baipix/baipix/pull/1020))
 - Picking tools and opening the New dialog no longer trigger unnecessary work across the editor on large drawings. ([#1027](https://github.com/baipix/baipix/pull/1027))
 - In Persian, names, numbers and sizes inside a sentence (a file name with its extension, a frame and its duration) now show in the right order. ([#1015](https://github.com/baipix/baipix/pull/1015))
