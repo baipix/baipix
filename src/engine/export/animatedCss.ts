@@ -32,24 +32,25 @@ function frameColors(
   includeBackground: boolean,
   options: AnimatedCssOptions,
 ): Uint32Array {
-  const seen: Color[] = [];
+  const colors: Color[] = [];
   const layer = options.onlyLayer;
 
   for (let frame = 0; frame < count; frame++) {
-    const layerPixels = layer ? celOf(doc, layer, frame).pixels : undefined;
-    const onlyLayer = layer && layerPixels ? { ...layer, pixels: layerPixels } : undefined;
+    // When exporting a single layer, use its pixels from this frame
+    const frameLayer = layer ? { ...layer, pixels: celOf(doc, layer, frame).pixels } : undefined;
+
+    // Guides are skipped only when flattening the whole picture
     const pixels = flattenFrame(doc, frame, {
       includeBackground,
-      ...(onlyLayer && { onlyLayer }),
-      ...(!onlyLayer && { skipGuides: true }),
+      ...(frameLayer ? { onlyLayer: frameLayer } : { skipGuides: true }),
     });
 
     for (const color of pixels) {
-      seen.push(color);
+      colors.push(color);
     }
   }
 
-  return Uint32Array.from(seen);
+  return Uint32Array.from(colors);
 }
 
 /** Builds a horizontal SVG sprite strip and timing metadata for an animated board. */
