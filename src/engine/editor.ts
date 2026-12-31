@@ -4610,40 +4610,54 @@ export class Editor {
   pasteBoard(clip: { id?: string; doc: PixelDoc } | null = this.boardClip): boolean {
     const source = clip?.doc;
     if (!source || !isBoard(source)) return false;
+
     this.cancelStroke();
 
+    // A document without a board becomes the first board of its file
     const doc = this.doc;
     doc.board ??= { file: doc.id, fileName: doc.name, x: 0, y: 0 };
-    const boards = this.boardsOf(doc.board.file);
-    const existing = boards.filter((b) => isBoard(b.doc));
+
+    // Position: to the right of the rightmost board, at the same height
+    const fileDocs = this.boardsOf(doc.board.file);
+    const existingBoards = fileDocs.filter((item) => isBoard(item.doc));
     let x = 0;
     let y = 0;
-    if (existing.length) {
-      let rightmost = existing[0].doc;
+
+    if (existingBoards.length) {
+      let rightmost = existingBoards[0].doc;
       let maxRight = (rightmost.board?.x ?? 0) + rightmost.width;
-      for (const { doc: b } of existing) {
-        const right = (b.board?.x ?? 0) + b.width;
+
+      for (const { doc: board } of existingBoards) {
+        const right = (board.board?.x ?? 0) + board.width;
+
         if (right > maxRight) {
           maxRight = right;
-          rightmost = b;
+          rightmost = board;
         }
       }
+
       x = maxRight + BOARD_SPACING;
       y = rightmost.board?.y ?? 0;
     }
 
+    // Prepare the copy for the active file
     const copy = cloneDocument(source, false);
     normalizeComponents([copy]);
     copy.board = { file: doc.board.file, fileName: doc.board.fileName, x: Math.round(x), y: Math.round(y) };
     delete copy.reference;
     copy.updatedAt = Date.now();
 
+    // Insert after the file's last document; an empty board gets replaced
     const session: Session = { doc: copy, history: new History(), selection: null };
     const prevActive = this.active;
-    const replacedEmpty = isEmptyBoard(doc) ? this.sessions.indexOf(prevActive) : -1;
+    const replacedEmptyIndex = isEmptyBoard(doc) ? this.sessions.indexOf(prevActive) : -1;
 
-    this.sessions.splice(this.sessions.indexOf(boards[boards.length - 1]) + 1, 0, session);
-    if (replacedEmpty >= 0) this.sessions = this.sessions.filter((s) => s !== prevActive);
+    this.sessions.splice(this.sessions.indexOf(fileDocs[fileDocs.length - 1]) + 1, 0, session);
+
+    if (replacedEmptyIndex >= 0) {
+      this.sessions = this.sessions.filter((item) => item !== prevActive);
+    }
+
     this.fresh.delete(doc.id);
     this.boardSelection = [copy.id];
     this.activate(session);
@@ -4652,26 +4666,41 @@ export class Editor {
       boards: [copy.id],
       undo: () => {
         if (!this.sessions.includes(session)) return false;
-        this.sessions = this.sessions.filter((s) => s !== session);
-        if (replacedEmpty >= 0 && !this.sessions.includes(prevActive)) {
-          this.sessions.splice(Math.min(replacedEmpty, this.sessions.length), 0, prevActive);
+
+        this.sessions = this.sessions.filter((item) => item !== session);
+
+        // Restore the replaced empty board
+        if (replacedEmptyIndex >= 0 && !this.sessions.includes(prevActive)) {
+          this.sessions.splice(Math.min(replacedEmptyIndex, this.sessions.length), 0, prevActive);
         }
-        const next = this.sessions.includes(prevActive)
-          ? prevActive
-          : (this.boardsOf(fileIdOf(copy)).find((b) => isBoard(b.doc)) ??
-            this.boardsOf(fileIdOf(copy))[0] ??
-            this.sessions[0]);
+
+        // Go back to the previous document, or the closest available one
+        let next: Session | undefined = prevActive;
+
+        if (!this.sessions.includes(prevActive)) {
+          const remainingDocs = this.boardsOf(fileIdOf(copy));
+          next = remainingDocs.find((item) => isBoard(item.doc)) ?? remainingDocs[0] ?? this.sessions[0];
+        }
+
         this.boardSelection = [];
         if (next) this.activate(next);
+
         return true;
       },
       redo: () => {
-        const curBoards = this.boardsOf(copy.board!.file);
-        const at = curBoards.length
-          ? this.sessions.indexOf(curBoards[curBoards.length - 1]) + 1
+        const currentDocs = this.boardsOf(copy.board!.file);
+        const insertAt = currentDocs.length
+          ? this.sessions.indexOf(currentDocs[currentDocs.length - 1]) + 1
           : this.sessions.length;
-        if (!this.sessions.includes(session)) this.sessions.splice(at, 0, session);
-        if (replacedEmpty >= 0) this.sessions = this.sessions.filter((s) => s !== prevActive);
+
+        if (!this.sessions.includes(session)) {
+          this.sessions.splice(insertAt, 0, session);
+        }
+
+        if (replacedEmptyIndex >= 0) {
+          this.sessions = this.sessions.filter((item) => item !== prevActive);
+        }
+
         this.boardSelection = [copy.id];
         this.activate(session);
       },
@@ -4679,6 +4708,7 @@ export class Editor {
 
     this.commit();
     this.notice({ type: 'boardPasted', name: copy.name });
+
     return true;
   }
 
