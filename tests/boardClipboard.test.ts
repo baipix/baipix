@@ -8,12 +8,15 @@ const RED = pack(255, 0, 0);
 const BLUE = pack(0, 0, 255);
 const BOARD_SPACING = 16;
 
-function fileWithBoard(name: string, w = 8, h = 8) {
-  const e = new Editor();
-  e.newFile(w, h, name);
-  const doc = e.getState().doc;
+/** An editor with a new file whose board has one red pixel at (1, 0). */
+function fileWithBoard(name: string, width = 8, height = 8) {
+  const editor = new Editor();
+  editor.newFile(width, height, name);
+
+  const { doc } = editor.getState();
   doc.layers[0].pixels[1] = RED;
-  return e;
+
+  return editor;
 }
 
 describe('copy and paste boards', () => {
