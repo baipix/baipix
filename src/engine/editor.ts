@@ -104,6 +104,7 @@ import {
   masterOf,
   syncFileInstances,
   syncInstances,
+  normalizeComponents,
 } from './components';
 import { History, takeSnapshot, type Snapshot } from './history';
 import { addOutside, flipOutside, layerContent, reframe, reframeCels, type Outside } from './outside';
