@@ -335,6 +335,7 @@ export const it: Record<MessageKey, string> = {
   'menu.language': 'Lingua',
   'menu.github': 'Codice sorgente su GitHub',
   'menu.bluesky': 'Baipix su Bluesky',
+  'menu.x': 'Baipix su X',
   'menu.reportBug': 'Segnala un bug…',
   'menu.suggestIdea': 'Proponi un’idea…',
 

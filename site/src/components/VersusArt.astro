@@ -1,8 +1,9 @@
 ---
 /**
  * The top of a comparison page: a skater rolling by, a logo held up in each hand, the other
- * editor's behind and ours in front. It is a Baipix file (art/piskel-and-baipix.baipix, aseprite-and-baipix or pixilart-and-baipix:
- * four frames, four layers), rendered at build time. Its ink follows the theme. With reduced motion, the first
+ * editor's behind and ours in front (on the iPad page, a small iPad and its pencil instead of a logo). It is a Baipix file (art/piskel-and-baipix.baipix,
+ * aseprite-and-baipix, pixilart-and-baipix, pixelorama-and-baipix, lospec-and-baipix or ipad-and-baipix: four frames, four layers),
+ * rendered at build time. Its ink follows the theme. With reduced motion, the first
  * frame stays.
  */
 import { flattenFrame } from '../../../src/engine/composite';
@@ -10,22 +11,39 @@ import { DEFAULT_DURATION, frameCount } from '../../../src/engine/frames';
 import { renderGeometry, toSvg } from '../../../src/engine/export/svg';
 import { fileFromJson } from '../../../src/storage/fileFormat';
 import aseprite from '../art/aseprite-and-baipix.baipix?raw';
+import ipad from '../art/ipad-and-baipix.baipix?raw';
+import lospec from '../art/lospec-and-baipix.baipix?raw';
+import pixelorama from '../art/pixelorama-and-baipix.baipix?raw';
 import piskel from '../art/piskel-and-baipix.baipix?raw';
 import pixilart from '../art/pixilart-and-baipix.baipix?raw';
 
 interface Props {
-  /** The other editor, whose logo the skater holds. */
-  other: 'Piskel' | 'Aseprite' | 'Pixilart';
+  /** The other editor, whose logo the skater holds, or the iPad. */
+  other: 'Piskel' | 'Aseprite' | 'Pixilart' | 'Pixelorama' | 'Lospec' | 'iPad';
 }
 const { other } = Astro.props;
 
-const [doc] = fileFromJson({ Piskel: piskel, Aseprite: aseprite, Pixilart: pixilart }[other]);
+const [doc] = fileFromJson(
+  {
+    Piskel: piskel,
+    Aseprite: aseprite,
+    Pixilart: pixilart,
+    Pixelorama: pixelorama,
+    Lospec: lospec,
+    iPad: ipad,
+  }[other],
+);
 /** Each page has its own skater. */
 const outfit = {
   Piskel: 'a green t-shirt and jeans',
   Aseprite: 'a cap, an orange t-shirt and jean shorts',
   Pixilart: 'a beanie, a yellow t-shirt and jeans',
+  Pixelorama: 'a red t-shirt and grey trousers',
+  Lospec: 'a purple beanie, a pink t-shirt and brown trousers',
+  iPad: 'a blue beanie, a red t-shirt and grey trousers',
 }[other];
+/** What the skater holds up in the hand behind. */
+const held = other === 'iPad' ? 'a small iPad with a pencil' : `the ${other} logo`;
 const frames = Array.from({ length: frameCount(doc) }, (_, f) => ({
   svg: toSvg(
     flattenFrame(doc, f, { includeBackground: false }),
@@ -42,7 +60,7 @@ const frames = Array.from({ length: frameCount(doc) }, (_, f) => ({
 <div
   class="versus-art"
   role="img"
-  aria-label={`A skater in ${outfit} rolls by, holding up the ${other} logo in one hand and the Baipix logo in the other.`}
+  aria-label={`A skater in ${outfit} rolls by, holding up ${held} in one hand and the Baipix logo in the other.`}
   data-versus
   data-durations={JSON.stringify(frames.map((f) => f.duration))}
 >

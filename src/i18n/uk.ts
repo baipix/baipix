@@ -333,6 +333,7 @@ export const uk: Record<MessageKey, string> = {
   'menu.language': 'Мова',
   'menu.github': 'Вихідний код на GitHub',
   'menu.bluesky': 'Baipix у Bluesky',
+  'menu.x': 'Baipix у X',
   'menu.reportBug': 'Повідомити про помилку…',
   'menu.suggestIdea': 'Запропонувати ідею…',
 

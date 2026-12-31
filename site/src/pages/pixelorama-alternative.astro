@@ -1,0 +1,310 @@
+---
+import Cta from '../components/Cta.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import GuideHero from '../components/GuideHero.astro';
+import Logo from '../components/Logo.astro';
+import Nav from '../components/Nav.astro';
+import SectionHead from '../components/SectionHead.astro';
+import VersusArt from '../components/VersusArt.astro';
+import Base from '../layouts/Base.astro';
+import '../styles/guide.css';
+import '../styles/vs.css';
+
+const base = import.meta.env.BASE_URL;
+
+/** Pixelorama's logo, its icon at its real 8 pixels: blue, green and red bands around a cream ring. */
+const pixeloramaLogo = [
+  '.aabbcc.',
+  'aaaddccc',
+  'aadeedcc',
+  'aadeedcc',
+  'aaddddcc',
+  'aaabbccc',
+  'eaabbcce',
+  '.eeeeee.',
+];
+const pixeloramaColors: Record<string, string> = {
+  a: '#3c78c4',
+  b: '#3bb167',
+  c: '#af294e',
+  d: '#dfe1c3',
+  e: '#47091a',
+};
+
+/**
+ * Pixelorama's side comes from its own website (pixelorama.org), its repository and its v1.2.5 release
+ * (github.com/Orama-Interactive/Pixelorama), and its itch.io page, read in December 2026. What it opens
+ * comes from its source code at v1.2.5.
+ */
+const rows: [string, string, string][] = [
+  ['Price', 'Free, or name your own price on itch.io', 'Free'],
+  [
+    'Runs on',
+    'Windows, macOS and Linux, also on Steam, and a web version',
+    'The browser, offline once opened, installs as an app',
+  ],
+  ['License', 'Open source (MIT)', 'Open source (MIT)'],
+  [
+    'Phones and tablets',
+    'An experimental Android app, made for tablets, with touch settings. Nothing for iPad or iPhone',
+    'In the browser, iPad included: touch gestures, a stylus mode and pen pressure',
+  ],
+  ['Color modes', 'RGB and indexed', 'RGB, with tools that keep to the palette'],
+  [
+    'Layers',
+    'Groups, blend modes, clipping masks, effects like outline, drop shadow or gradient map, 3D layers',
+    'Groups, blend modes, plus outline, shadow and glow, and guide layers',
+  ],
+  ['Animation tags', 'Yes', 'Not yet'],
+  ['Linked cels', 'Yes', 'Not yet in the editor, written as linked cels in an .aseprite export'],
+  ['Sound', 'Audio, to time an animation to it', 'No'],
+  [
+    'Tiles',
+    'Tilemap layers (square, isometric or hexagonal), and a tile mode',
+    'A tiled preview, and tilesets for Godot and Tiled, no tilemap layers',
+  ],
+  ['Isometric', 'An isometric grid', 'A 2:1 grid, and boxes, cylinders and stairs in one drag'],
+  ['Rotation', 'Rotation and scaling made for pixel art (cleanEdge, OmniScale, rotxel)', 'By 90°, and skew'],
+  [
+    'Automation',
+    'Extensions, and a command line to export in bulk',
+    'A JavaScript API in the page, no command line',
+  ],
+  ['Languages', 'About 29', '11'],
+  [
+    'Opens',
+    'Images, GIF and animated PNG, sprite sheets, Aseprite, Photoshop, Krita and .piskel files',
+    'PNG, JPG, GIF, WebP, animated GIF, sprite sheets, Aseprite and .piskel files',
+  ],
+  [
+    'Exports',
+    'PNG, animated PNG, sprite sheets, GIF, video, .pxo',
+    'PNG, GIF, PNG sequence, sprite sheet with JSON, SVG, Aseprite, tilesets, code',
+  ],
+];
+
+const faq = [
+  {
+    q: 'Is Baipix a Pixelorama alternative?',
+    a: 'Both are free and open source, so it depends on how you work. Baipix runs in the browser, works on an iPad or a phone, and adds several boards, components and clean SVG. Pixelorama does more for games: tilemap layers, tags, linked cels and sound. If you make tilemaps or big game animations, Pixelorama is the better pick.',
+  },
+  {
+    q: 'Can I move a drawing between Pixelorama and Baipix?',
+    a: "Yes, through an .aseprite file one way and a PNG or a sprite sheet the other. Export as Aseprite from Baipix and open the file in Pixelorama. From Pixelorama, export a PNG or a sprite sheet and open it in Baipix. Baipix can't open .pxo files.",
+  },
+  {
+    q: 'Does Baipix work on a tablet or an iPad?',
+    a: 'Yes, in the browser, Safari on iPad included, with no app to install. It takes touch gestures (two fingers to pan and zoom, a long press to pick a color), and in stylus mode the pen draws, with pressure, while fingers move the canvas. Pixelorama has an experimental Android app for tablets.',
+  },
+  {
+    q: 'Is Baipix free?',
+    a: 'Yes, free and open source under the MIT license, with no account and no ads. Pixelorama is free too, also under MIT, and you can give what you want for it on itch.io.',
+  },
+];
+---
+
+<Base
+  title="A Pixelorama alternative in the browser · Baipix"
+  description="Baipix next to Pixelorama, line by line: what Pixelorama does well, what Baipix adds (in the browser, iPad and phones, several boards, clean SVG), and how to move a drawing between them."
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }}
+>
+  <Nav />
+
+  <main class="guide" data-tone="start">
+    <GuideHero
+      eyebrow="Baipix and Pixelorama"
+      title="A Pixelorama alternative"
+      more={{ href: '#compare', text: 'Side by side' }}
+    >
+      Pixelorama is a free, open source editor with a lot in it, on Windows, macOS and Linux. Baipix is free
+      and open source too, but it runs in the browser, on a computer, an iPad or a phone, with nothing to
+      install.
+      <VersusArt slot="art" other="Pixelorama" />
+    </GuideHero>
+
+    <section id="pixelorama" class="cards container">
+      <SectionHead label="Pixelorama" />
+      <h2>What Pixelorama does well.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Animation</h3>
+          <p class="muted">
+            Tags, linked cels, onion skin, drawing while it plays, and sound to time an animation to.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Tilemaps</h3>
+          <p class="muted">Tilemap layers, square, isometric or hexagonal, to paint a level with tiles.</p>
+        </article>
+        <article class="card">
+          <h3>Layers</h3>
+          <p class="muted">
+            Clipping masks, effects you can take off again like outline or gradient map, and even 3D layers.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Pixel tools</h3>
+          <p class="muted">
+            An indexed mode, rotation made for pixel art, extensions, a command line, and about 29 languages.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="compare" class="cards container">
+      <SectionHead label="Side by side" />
+      <h2>Pixelorama and Baipix, line by line.</h2>
+      <div class="vs-scroll">
+        <table class="vs">
+          <thead>
+            <tr>
+              <th scope="col">
+                <span class="sr-only">What</span>
+              </th>
+              <th scope="col">
+                <span class="vs-name">
+                  <svg
+                    viewBox="0 0 8 8"
+                    width="20"
+                    height="20"
+                    shape-rendering="crispEdges"
+                    aria-hidden="true"
+                  >
+                    {pixeloramaLogo.map((row, y) =>
+                      [...row].map((c, x) =>
+                        c === '.' ? null : (
+                          <rect x={x} y={y} width="1" height="1" fill={pixeloramaColors[c]} />
+                        ),
+                      ),
+                    )}
+                  </svg>
+                  Pixelorama
+                </span>
+              </th>
+              <th scope="col">
+                <span class="vs-name">
+                  <Logo size={20} />
+                  Baipix
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(([what, pixelorama, baipix]) => (
+              <tr>
+                <th scope="row">{what}</th>
+                <td>{pixelorama}</td>
+                <td>{baipix}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted guide-more">
+        Pixelorama's column comes from <a href="https://pixelorama.org/">its website</a>, its
+        <a href="https://github.com/Orama-Interactive/Pixelorama">repository</a> and its itch.io page, read in
+        December 2026. If a line is wrong or out of date,{' '}
+        <a href="https://github.com/baipix/baipix/issues">tell us</a> and we fix it.
+      </p>
+    </section>
+
+    <section id="more" class="cards container">
+      <SectionHead label="Baipix" />
+      <h2>What Baipix adds.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Nothing to install</h3>
+          <p class="muted">
+            Open it in the browser and draw, no account. It works offline once opened, and your drawings stay
+            on your device.
+          </p>
+        </article>
+        <article class="card">
+          <h3>On an iPad or a phone</h3>
+          <p class="muted">
+            A layout for small screens, touch gestures, and a stylus mode where the pen draws with pressure
+            and fingers move the canvas.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Boards and components</h3>
+          <p class="muted">
+            Several boards side by side in one file, and sprites you draw once and place many times.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Clean SVG</h3>
+          <p class="muted">
+            One path per color, pasted straight into Figma or Illustrator. See{' '}
+            <a href={`${base}pixel-art-to-svg/`}>Pixel art to SVG</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Isometric</h3>
+          <p class="muted">
+            A 2:1 grid, and boxes, cylinders, stairs and ramps drawn in one drag, already shaded. See{' '}
+            <a href={`${base}isometric-pixel-art/`}>Isometric pixel art</a>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Share and export</h3>
+          <p class="muted">
+            A drawing shared as a link or embedded on a website, Aseprite files, and code for React or CSS.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="both" class="steps container">
+      <SectionHead label="Using both" />
+      <h2>Move a drawing between them.</h2>
+      <ol class="step-list">
+        <li>
+          <span class="step-n">1</span>
+          <div>
+            <h3>From Pixelorama</h3>
+            <p class="muted">
+              Export the drawing as a PNG, or as a sprite sheet for an animation. Baipix can't open .pxo
+              files.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">2</span>
+          <div>
+            <h3>Open it in Baipix</h3>
+            <p class="muted">
+              Drop the PNG on Baipix, or use File › Import sprite sheet for an animation, which comes in as
+              frames. The layers arrive merged into one.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">3</span>
+          <div>
+            <h3>Back to Pixelorama</h3>
+            <p class="muted">
+              Export as Aseprite from Baipix, and open the .aseprite file in Pixelorama, which reads that
+              format.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <Faq items={faq} />
+
+    <Cta />
+  </main>
+
+  <Footer />
+</Base>

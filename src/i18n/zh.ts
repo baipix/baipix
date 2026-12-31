@@ -329,6 +329,7 @@ export const zh: Record<MessageKey, string> = {
   'menu.language': '语言',
   'menu.github': 'GitHub 源码',
   'menu.bluesky': 'Bluesky 上的 Baipix',
+  'menu.x': 'X 上的 Baipix',
   'menu.reportBug': '报告问题…',
   'menu.suggestIdea': '提出建议…',
 

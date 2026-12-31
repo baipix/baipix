@@ -370,6 +370,7 @@ export const ko: Record<MessageKey, string> = {
   'menu.language': '언어',
   'menu.github': 'GitHub 소스 코드',
   'menu.bluesky': 'Bluesky의 Baipix',
+  'menu.x': 'X의 Baipix',
   'menu.reportBug': '버그 신고…',
   'menu.suggestIdea': '아이디어 제안…',
 

@@ -13,7 +13,7 @@ import { viewport } from './viewport';
 import { ALIGNS } from './components/ToolOptionsBar';
 import { SELECTS } from './tools';
 
-import { BLUESKY_URL, CHANGELOG_URL, DOCS_URL, GITHUB_URL } from './links';
+import { BLUESKY_URL, CHANGELOG_URL, DOCS_URL, GITHUB_URL, X_URL } from './links';
 import { flatten } from '../engine/composite';
 
 /**
@@ -535,8 +535,17 @@ export const MENU_BAR: MenuBarMenu[] = [
         label: t('menu.suggestIdea'),
         onSelect: () => window.open(newIssueUrl('idea'), '_blank', 'noopener'),
       },
-      { label: t('menu.github'), onSelect: () => window.open(GITHUB_URL, '_blank', 'noopener') },
-      { label: t('menu.bluesky'), onSelect: () => window.open(BLUESKY_URL, '_blank', 'noopener') },
+      {
+        label: t('menu.github'),
+        icon: 'github',
+        onSelect: () => window.open(GITHUB_URL, '_blank', 'noopener'),
+      },
+      {
+        label: t('menu.bluesky'),
+        icon: 'bluesky',
+        onSelect: () => window.open(BLUESKY_URL, '_blank', 'noopener'),
+      },
+      { label: t('menu.x'), icon: 'x', onSelect: () => window.open(X_URL, '_blank', 'noopener') },
       '-',
       {
         label: t('menu.version', { version: __APP_VERSION__ }),

@@ -333,6 +333,7 @@ export const en = {
   'menu.language': 'Language',
   'menu.github': 'Source code on GitHub',
   'menu.bluesky': 'Baipix on Bluesky',
+  'menu.x': 'Baipix on X',
   'menu.reportBug': 'Report a bug…',
   'menu.suggestIdea': 'Suggest an idea…',
 

@@ -46,7 +46,23 @@ The two buttons at the right end of the options bar turn on **left-right** (<kbd
 
 ## Language
 
-Baipix speaks English, French, Ukrainian, Spanish, Japanese, Italian, Korean, Brazilian Portuguese, Simplified Chinese, German and Persian. The first time, it opens in your browser's language when it's one of them, and in English otherwise. A message then says which language it picked, with a button to switch back to English.
+Baipix speaks 11 languages:
+
+| Language             | In the menu        |
+| -------------------- | ------------------ |
+| English              | English            |
+| French               | Français           |
+| Ukrainian            | Українська         |
+| Spanish              | Español            |
+| Japanese             | 日本語             |
+| Italian              | Italiano           |
+| Simplified Chinese   | 中文 (简体)        |
+| Korean               | 한국어             |
+| Brazilian Portuguese | Português (Brasil) |
+| German               | Deutsch            |
+| Persian              | فارسی              |
+
+The first time, it opens in your browser's language when it's one of them, and in English otherwise. A message then says which language it picked, with a button to switch back to English.
 
 Change it at any time in **View › Language**. Baipix keeps your choice for next time.
 

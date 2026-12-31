@@ -326,6 +326,7 @@ export const de: Record<MessageKey, string> = {
   'menu.language': 'Sprache',
   'menu.github': 'Quellcode auf GitHub',
   'menu.bluesky': 'Baipix auf Bluesky',
+  'menu.x': 'Baipix auf X',
   'menu.reportBug': 'Einen Fehler melden…',
   'menu.suggestIdea': 'Eine Idee vorschlagen…',
   'render.pixelSizeHint': 'Größe eines Pixels in der exportierten Datei',
