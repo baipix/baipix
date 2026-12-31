@@ -30,6 +30,7 @@ import {
 import { PiskelError, fromPiskel, type PiskelImportErrorCode } from '../engine/import/piskel';
 import { CODE_EXTENSIONS, codeOf, type CodeLanguage } from '../engine/export/code';
 import { MAX_EXPORT_SIZE, renderGeometry, toLayeredSvg, toSvg } from '../engine/export/svg';
+import { cssSpriteStripOf } from '../engine/export/animatedCss';
 import { animatedSvgOf } from '../engine/export/animatedSvg';
 import { frameSpriteSheet } from '../engine/export/frames';
 import { lottieOf } from '../engine/export/lottie';
@@ -405,7 +406,22 @@ export function createActions(editor: Editor) {
     const { d, pixels, geometry, background } = renderInput(onlyActiveLayer, quiet);
     const flatSvg = toSvg(pixels, d.width, d.height, geometry, background);
     const svg = onlyActiveLayer ? flatSvg : toLayeredSvg(d, geometry, background);
-    return codeOf(language, { name: d.name, width: d.width, height: d.height, pixels, svg, flatSvg });
+    const animation =
+      language === 'css'
+        ? cssSpriteStripOf(d, {
+            includeBackground: !onlyActiveLayer && uiStore.get().exportBackground && hasBackground(d),
+            ...(onlyActiveLayer && { onlyLayer: d.layers[d.activeLayer] }),
+          })
+        : undefined;
+    return codeOf(language, {
+      name: d.name,
+      width: d.width,
+      height: d.height,
+      pixels,
+      svg,
+      flatSvg,
+      ...(animation && { animation }),
+    });
   }
 
   function isAsepriteFile(file: File): boolean {
