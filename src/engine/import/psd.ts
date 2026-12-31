@@ -428,35 +428,40 @@ export function composePixels(
   channels: Map<number, Uint8Array>,
 ): Uint32Array {
   const pixelCount = width * height;
-  const out = new Uint32Array(pixelCount);
-  if (pixelCount === 0) return out;
+  const pixels = new Uint32Array(pixelCount);
 
+  if (pixelCount === 0) return pixels;
+
+  // Channel -1 is transparency; without it, pixels are opaque
   const alphaChannel = channels.get(-1);
 
   if (colorMode === COLOR_MODE_GRAYSCALE) {
-    const gray = channels.get(0);
-    if (!gray) return out;
+    const grayChannel = channels.get(0);
+    if (!grayChannel) return pixels;
 
     for (let i = 0; i < pixelCount; i++) {
-      const g = gray[i];
-      const a = alphaChannel ? alphaChannel[i] : 255;
-      out[i] = a === 0 ? 0 : pack(g, g, g, a);
+      const gray = grayChannel[i];
+      const alpha = alphaChannel ? alphaChannel[i] : 255;
+
+      // Fully transparent pixels are stored as 0
+      pixels[i] = alpha === 0 ? 0 : pack(gray, gray, gray, alpha);
     }
 
-    return out;
+    return pixels;
   }
 
+  // RGB
   const red = channels.get(0);
   const green = channels.get(1);
   const blue = channels.get(2);
-  if (!red || !green || !blue) return out;
+  if (!red || !green || !blue) return pixels;
 
   for (let i = 0; i < pixelCount; i++) {
-    const a = alphaChannel ? alphaChannel[i] : 255;
-    out[i] = a === 0 ? 0 : pack(red[i], green[i], blue[i], a);
+    const alpha = alphaChannel ? alphaChannel[i] : 255;
+    pixels[i] = alpha === 0 ? 0 : pack(red[i], green[i], blue[i], alpha);
   }
 
-  return out;
+  return pixels;
 }
 
 // PSD layer record & additional layer info constants.
