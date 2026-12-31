@@ -579,6 +579,54 @@ function addWarning(warnings: Map<PsdWarningCode, PsdWarning>, code: PsdWarningC
   }
 }
 
+/** Reads a block length: 8 bytes for long keys, 4 bytes otherwise. */
+function readBlockLength(reader: PsdReader, signature: string, key: string): number {
+  const isLong = signature === INFO_SIGNATURE_ALT && LONG_INFO_KEYS.has(key);
+  if (!isLong) return reader.readU32();
+
+  const high = reader.readU32();
+  const low = reader.readU32();
+
+  return high * 0x100000000 + low;
+}
+
+/** Applies one info block to the layer record. */
+function applyLayerInfoBlock(
+  reader: PsdReader,
+  key: string,
+  dataLength: number,
+  record: ParsedLayerRecord,
+  warnings: Map<PsdWarningCode, PsdWarning>,
+): void {
+  // Unicode layer name
+  if (key === 'luni' && dataLength >= 4) {
+    const codeUnits = reader.readU32();
+    const maxUnits = Math.floor((dataLength - 4) / 2);
+    const safeUnits = Math.min(codeUnits, maxUnits);
+    const unicodeName = reader.readUtf16BeString(safeUnits).trim();
+
+    if (unicodeName) record.name = unicodeName.slice(0, 120);
+    return;
+  }
+
+  // Group divider
+  if ((key === 'lsct' || key === 'lsdk') && dataLength >= 4) {
+    record.dividerType = reader.readU32();
+    return;
+  }
+
+  // Lock flags
+  if (key === 'lspf' && dataLength >= 4) {
+    record.locked = reader.readU32() !== 0;
+    return;
+  }
+
+  if (NON_RASTER_KEYS.has(key)) {
+    record.isNonRaster = true;
+    addWarning(warnings, 'unsupportedLayerTypes');
+  }
+}
+
 function readAdditionalLayerInfo(
   reader: PsdReader,
   end: number,
@@ -587,45 +635,22 @@ function readAdditionalLayerInfo(
 ): void {
   while (reader.offset + 8 <= end) {
     const signature = reader.readAscii(4);
+
     if (signature !== BLEND_SIGNATURE && signature !== INFO_SIGNATURE_ALT) {
       reader.seek(end);
       return;
     }
 
     const key = reader.readAscii(4);
-    const isLong = signature === INFO_SIGNATURE_ALT && LONG_INFO_KEYS.has(key);
-    let dataLength: number;
+    const dataLength = readBlockLength(reader, signature, key);
+    const dataEnd = reader.offset + dataLength;
 
-    if (isLong) {
-      const high = reader.readU32();
-      const low = reader.readU32();
-      dataLength = high * 0x100000000 + low;
-    } else {
-      dataLength = reader.readU32();
-    }
-
-    const dataStart = reader.offset;
-    const dataEnd = dataStart + dataLength;
     if (dataEnd > end) {
       reader.seek(end);
       return;
     }
 
-    if (key === 'luni' && dataLength >= 4) {
-      const codeUnits = reader.readU32();
-      const maxUnits = Math.floor((dataLength - 4) / 2);
-      const safeUnits = Math.min(codeUnits, maxUnits);
-      const unicodeName = reader.readUtf16BeString(safeUnits).trim();
-      if (unicodeName) record.name = unicodeName.slice(0, 120);
-    } else if ((key === 'lsct' || key === 'lsdk') && dataLength >= 4) {
-      record.dividerType = reader.readU32();
-    } else if (key === 'lspf' && dataLength >= 4) {
-      const flags = reader.readU32();
-      record.locked = flags !== 0;
-    } else if (NON_RASTER_KEYS.has(key)) {
-      record.isNonRaster = true;
-      addWarning(warnings, 'unsupportedLayerTypes');
-    }
+    applyLayerInfoBlock(reader, key, dataLength, record, warnings);
 
     // Blocks are padded to an even byte boundary when odd-length.
     const paddedEnd = dataEnd % 2 === 1 && dataEnd < end ? dataEnd + 1 : dataEnd;
