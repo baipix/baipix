@@ -26,7 +26,12 @@ export interface CssAnimationInput {
   pixels: Uint32Array;
 }
 
-function frameColors(doc: PixelDoc, count: number, includeBackground: boolean, options: AnimatedCssOptions): Uint32Array {
+function frameColors(
+  doc: PixelDoc,
+  count: number,
+  includeBackground: boolean,
+  options: AnimatedCssOptions,
+): Uint32Array {
   const seen: Color[] = [];
   const layer = options.onlyLayer;
 
@@ -48,7 +53,10 @@ function frameColors(doc: PixelDoc, count: number, includeBackground: boolean, o
 }
 
 /** Builds a horizontal SVG sprite strip and timing metadata for an animated board. */
-export function cssSpriteStripOf(doc: PixelDoc, options: AnimatedCssOptions = {}): CssAnimationInput | undefined {
+export function cssSpriteStripOf(
+  doc: PixelDoc,
+  options: AnimatedCssOptions = {},
+): CssAnimationInput | undefined {
   const count = frameCount(doc);
 
   if (count <= 1) {
