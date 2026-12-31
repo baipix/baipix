@@ -146,6 +146,32 @@ describe('copy and paste boards', () => {
     expect(e.getState().boards).toHaveLength(0);
   });
 
+  it('restores a plain file without board metadata on Undo and reapplies it on Redo', () => {
+    const e = fileWithBoard('Source', 8, 8);
+    const clip = e.copyBoard()!;
+    const decoded = boardClipFromHtml(boardClipHtml(clip))!;
+
+    e.newFile(12, 12, 'PlainTarget');
+    const targetDoc = e.getState().doc;
+    expect(targetDoc.board).toBeUndefined();
+
+    expect(e.pasteBoard(decoded)).toBe(true);
+    expect(targetDoc.board).toBeDefined();
+    expect(e.getState().boards).toHaveLength(2);
+    const pastedId = e.getState().doc.id;
+
+    e.undo();
+    expect(e.getState().boards.map((b) => b.id)).toEqual([targetDoc.id]);
+    expect(e.getState().doc.id).toBe(targetDoc.id);
+    expect(e.getState().doc.board).toBeUndefined();
+
+    e.redo();
+    expect(e.getState().boards.map((b) => b.id)).toEqual([targetDoc.id, pastedId]);
+    expect(targetDoc.board?.file).toBe(targetDoc.id);
+    expect(e.getState().doc.board?.file).toBe(targetDoc.id);
+    expect(e.getState().doc.id).toBe(pastedId);
+  });
+
   it('tracks clipboard precedence and ignores non-board HTML', () => {
     const e = fileWithBoard('A', 8, 8);
     const clip = e.copyBoard()!;

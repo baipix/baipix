@@ -4615,7 +4615,9 @@ export class Editor {
 
     // A document without a board becomes the first board of its file
     const doc = this.doc;
-    doc.board ??= { file: doc.id, fileName: doc.name, x: 0, y: 0 };
+    const prevBoard = doc.board;
+    const createdBoard = prevBoard ?? { file: doc.id, fileName: doc.name, x: 0, y: 0 };
+    doc.board ??= createdBoard;
 
     // Position: to the right of the rightmost board, at the same height
     const fileDocs = this.boardsOf(doc.board.file);
@@ -4682,12 +4684,16 @@ export class Editor {
           next = remainingDocs.find((item) => isBoard(item.doc)) ?? remainingDocs[0] ?? this.sessions[0];
         }
 
+        if (!prevBoard) delete doc.board;
+
         this.boardSelection = [];
         if (next) this.activate(next);
 
         return true;
       },
       redo: () => {
+        if (!prevBoard) doc.board = createdBoard;
+
         const currentDocs = this.boardsOf(copy.board!.file);
         const insertAt = currentDocs.length
           ? this.sessions.indexOf(currentDocs[currentDocs.length - 1]) + 1
