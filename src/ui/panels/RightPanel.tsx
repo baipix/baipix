@@ -874,11 +874,8 @@ export function ExportOptions() {
   return (
     // Like Figma's: the file's preview, its pixel size, format and buttons.
     <div className="export-options">
-      {exportingMultiplePngSizes ? (
-        <p className="hint">{t('export.multipleSizesHint')}</p>
-      ) : (
-        <ExportPreview />
-      )}
+      <ExportPreview />
+      {exportingMultiplePngSizes && <p className="hint">{t('export.multipleSizesHint')}</p>}
       {/* Tiles are always at 1×: a game engine scales them itself. */}
       {format !== 'tileset' && !exportingMultiplePngSizes && <PixelSizes />}
 
