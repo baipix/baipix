@@ -724,6 +724,8 @@ export const en = {
   'code.hint.svg': 'The SVG of Copy as SVG: a group per layer, one path per color.',
   'code.hint.css':
     'The drawing as a background image, and its colors as custom properties. Add the class to any element.',
+  'code.hint.cssAnimated':
+    "The animation: every frame in one SVG, played by @keyframes with each frame's duration. No JavaScript: add the class to any element.",
   'code.hint.json': 'The size, the colors with a name, and the pixels as rows of color numbers (0 is empty).',
   'code.hint.ascii': 'The drawing in characters, its legend on top: for a README or a comment.',
   'export.shrunk': 'reduced to {size}× (too large)',

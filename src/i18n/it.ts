@@ -729,6 +729,8 @@ export const it: Record<MessageKey, string> = {
   'code.hint.svg': 'L’SVG di Copia come SVG: un gruppo per livello, un tracciato per colore.',
   'code.hint.css':
     'Il disegno come immagine di sfondo, e i suoi colori come proprietà personalizzate. Aggiungi la classe a qualsiasi elemento.',
+  'code.hint.cssAnimated':
+    'L’animazione: tutti i fotogrammi in un SVG, riprodotti con @keyframes e la durata di ciascuno. Senza JavaScript: aggiungi la classe a qualsiasi elemento.',
   'code.hint.json':
     'La dimensione, i colori con un nome, e i pixel come righe di numeri di colore (0 è vuoto).',
   'code.hint.ascii': 'Il disegno in caratteri, con la legenda sopra: per un README o un commento.',

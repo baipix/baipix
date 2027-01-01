@@ -714,6 +714,8 @@ export const de: Record<MessageKey, string> = {
   'code.hint.svg': 'Das SVG von Als SVG kopieren: eine Gruppe pro Ebene, ein Pfad pro Farbe.',
   'code.hint.css':
     'Die Zeichnung als Hintergrundbild und ihre Farben als benutzerdefinierte Eigenschaften. Füge die Klasse einem beliebigen Element hinzu.',
+  'code.hint.cssAnimated':
+    'Die Animation: alle Frames in einem SVG, abgespielt mit @keyframes und der Dauer jedes Frames. Ohne JavaScript: füge die Klasse einem beliebigen Element hinzu.',
   'code.hint.json': 'Die Größe, die Farben mit Namen und die Pixel als Zeilen von Farbnummern (0 ist leer).',
   'code.hint.ascii': 'Die Zeichnung in Zeichen, die Legende darüber: für ein README oder einen Kommentar.',
   'export.shrunk': 'verkleinert auf {size}× (zu groß)',

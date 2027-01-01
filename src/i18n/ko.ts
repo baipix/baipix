@@ -796,6 +796,8 @@ export const ko: Record<MessageKey, string> = {
   'code.hint.svg': 'SVG로 복사와 동일한 SVG입니다: 레이어별 그룹과 색상별 단일 패스로 구성됩니다.',
   'code.hint.css':
     '배경 이미지로 표현된 그림과 사용자 지정 속성(CSS 변수)으로 정의된 색상입니다. 어느 요소에나 해당 클래스를 추가할 수 있습니다.',
+  'code.hint.cssAnimated':
+    '애니메이션입니다. 모든 프레임을 하나의 SVG에 담고, @keyframes로 프레임마다 지정된 길이대로 재생합니다. JavaScript 없이 어느 요소에나 해당 클래스를 추가할 수 있습니다.',
   'code.hint.json':
     '크기, 이름이 지정된 색상 목록 및 색상 번호 행으로 구성된 픽셀 데이터입니다 (0은 비어 있음).',
   'code.hint.ascii': '문자로 표현된 그림과 상단 범례입니다. README나 코드 주석에 유용합니다.',
