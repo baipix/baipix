@@ -28,6 +28,15 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('../src/io/png', () => ({
+  fitCanvasToSquare: vi.fn(
+    (source: HTMLCanvasElement, size: number, background = 0) =>
+      ({
+        source,
+        width: size,
+        height: size,
+        background,
+      }) as unknown as HTMLCanvasElement,
+  ),
   padCanvas: vi.fn((canvas: HTMLCanvasElement) => canvas),
   renderToCanvas: vi.fn(
     (
@@ -78,6 +87,7 @@ vi.mock('../src/io/download', () => ({
 vi.mock('../src/ui/uiStore', () => ({
   openDialog: vi.fn(),
   toast: vi.fn(),
+  PNG_EXPORT_SIZES: [16, 32, 180, 512],
   uiStore: {
     get: () => mocks.ui,
   },
@@ -157,6 +167,29 @@ describe('the all-boards PNG zip', () => {
     expect(mocks.savedFiles).toHaveLength(1);
     expect(mocks.savedFiles[0]).toMatchObject({
       filename: 'Walk.zip',
+      mime: 'application/zip',
+    });
+  });
+});
+
+describe('the multi-size PNG export', () => {
+  it('exports selected square PNGs in one ZIP', async () => {
+    const { actions } = setup(board('Icon'));
+
+    await actions.exportPngAtSizes([16, 180]);
+
+    expect(mocks.zipFiles.map(({ name }) => name)).toEqual(['Icon-16.png', 'Icon-180.png']);
+
+    const first = JSON.parse(new TextDecoder().decode(mocks.zipFiles[0].data));
+    const second = JSON.parse(new TextDecoder().decode(mocks.zipFiles[1].data));
+
+    expect(first).toMatchObject({ width: 16, height: 16 });
+    expect(second).toMatchObject({ width: 180, height: 180 });
+
+    expect(mocks.savedFiles).toHaveLength(1);
+
+    expect(mocks.savedFiles[0]).toMatchObject({
+      filename: 'Icon.zip',
       mime: 'application/zip',
     });
   });

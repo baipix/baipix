@@ -46,13 +46,13 @@ import { buildEmbedCode, encodeEmbedUrl, encodeShareUrl } from '../io/shareLink'
 import { parseSheetJson, sliceSheetFrames } from '../engine/import/sheetJson';
 import { referenceFromFile } from '../io/reference';
 import { zip } from '../io/zip';
-import { canvasToBlob, padCanvas, renderToCanvas } from '../io/png';
+import { canvasToBlob, fitCanvasToSquare, padCanvas, renderToCanvas } from '../io/png';
 import { encodeGif } from '../io/gif';
 import { decodeGif } from '../io/gifDecode';
 import { FILE_EXTENSION, fileFromJson, fileToJson } from '../storage/fileFormat';
 import { layerClipFromHtml, layerClipHtml, pixelClipHtml, pixelClipIdFromHtml } from '../storage/layerClip';
 import { dropStarter, showEmptyHome } from './home';
-import { openDialog, toast, uiStore } from './uiStore';
+import { openDialog, PNG_EXPORT_SIZES, toast, uiStore, type PngExportSize } from './uiStore';
 
 /** Every export format, also to check the one read back from a save. */
 export const EXPORT_FORMATS = [
@@ -687,6 +687,43 @@ export function createActions(editor: Editor) {
   }
 
   const actions = {
+    /**
+     * Exports the picture (or only the active layer) as square PNGs in the selected sizes,
+     * packed into a single ZIP file.
+     */
+    async exportPngAtSizes(sizes: PngExportSize[], onlyActiveLayer = false) {
+      // Keep only supported sizes, in their standard order
+      const selectedSizes = PNG_EXPORT_SIZES.filter((size) => sizes.includes(size));
+      if (!selectedSizes.length) return;
+
+      // Render the source picture once
+      const { d, pixels, geometry, background } = pictureInput(onlyActiveLayer);
+      const source = renderToCanvas(pixels, d.width, d.height, geometry, background);
+
+      // Background for the square area: only when exporting the whole picture
+      const shouldFillSquare = !onlyActiveLayer && uiStore.get().exportBackground && hasBackground(d);
+      const squareBackground = shouldFillSquare ? d.background : 0;
+
+      // Create a PNG for each size
+      const name = baseName();
+      const files = [];
+
+      for (const size of selectedSizes) {
+        const canvas = fitCanvasToSquare(source, size, squareBackground, d.width, d.height);
+        const png = await canvasToBlob(canvas);
+        const data = new Uint8Array(await png.arrayBuffer());
+
+        files.push({ name: `${name}-${size}.png`, data });
+      }
+
+      // Pack and save
+      const filename = `${name}.zip`;
+      const archive = new Blob([zip(files) as BlobPart]);
+      const saveResult = saveFile(filename, archive, 'application/zip');
+
+      await report(filename, saveResult);
+    },
+
     async exportImage(format: ExportFormat, onlyActiveLayer = false) {
       if (format === 'tileset') return actions.exportTileset(onlyActiveLayer);
       if (format === 'layers') return actions.exportLayers();

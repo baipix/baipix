@@ -678,6 +678,9 @@ export const uk: Record<MessageKey, string> = {
   'display.isoVertical': 'Вертикальні лінії',
 
   'export.button': 'Експортувати',
+  'export.multipleSizes': 'Кілька розмірів',
+  'export.multipleSizesHint':
+    'Для кожного вибраного розміру буде створено квадратний PNG. Усі файли будуть зібрані в один ZIP-архів.',
   'export.format': 'Формат',
   'export.asepriteHint': 'Шари, групи, режими змішування, палітра й кожен кадр із його тривалістю.',
   'export.sequence': 'Послідовність PNG (ZIP)',

@@ -38,6 +38,8 @@ function getWorkspaceUiSettings(uiState: UiState) {
     homeView: uiState.homeView,
     home: uiState.home,
     exportFormat: uiState.exportFormat,
+    exportPngMultipleSizes: uiState.exportPngMultipleSizes,
+    exportPngSizes: uiState.exportPngSizes,
     exportCode: uiState.exportCode,
     exportActiveLayer: uiState.exportActiveLayer,
     exportTileWidth: uiState.exportTileWidth,

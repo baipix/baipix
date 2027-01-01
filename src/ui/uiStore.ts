@@ -55,6 +55,10 @@ export interface PreviewWindow {
 /** Kinds of adjustments: the tabs of the Adjustments panel. */
 export type AdjustTab = 'colors' | 'remap' | 'outline';
 
+export const PNG_EXPORT_SIZES = [16, 32, 180, 512] as const;
+
+export type PngExportSize = (typeof PNG_EXPORT_SIZES)[number];
+
 export interface UiState {
   dialog: DialogState | null;
   /** Open color picker: which color it edits and where to anchor it vertically. */
@@ -89,6 +93,10 @@ export interface UiState {
   stylusMode: 'auto' | 'on' | 'off';
   /** A pen has reported variable pressure, so pressure controls can be shown. */
   stylusPressureDetected: boolean;
+  /** Export the current board at several preset PNG sizes. */
+  exportPngMultipleSizes: boolean;
+  /** Selected square output sizes for multi-size PNG export. */
+  exportPngSizes: PngExportSize[];
   exportFormat:
     | 'png'
     | 'gif'
@@ -157,6 +165,8 @@ export const uiStore = createStore<UiState>({
   stylusMode: 'auto',
   stylusPressureDetected: false,
   exportFormat: 'png',
+  exportPngMultipleSizes: false,
+  exportPngSizes: [...PNG_EXPORT_SIZES],
   exportCode: 'react',
   exportActiveLayer: false,
   exportTileWidth: 16,

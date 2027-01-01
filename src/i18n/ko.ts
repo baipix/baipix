@@ -742,6 +742,8 @@ export const ko: Record<MessageKey, string> = {
   'display.isoVertical': '수직선',
 
   'export.button': '내보내기',
+  'export.multipleSizes': '여러 크기',
+  'export.multipleSizesHint': '선택한 각 크기의 정사각형 PNG를 내보내 하나의 ZIP 파일로 묶습니다.',
   'export.format': '형식',
   'export.asepriteHint': '레이어, 그룹, 혼합 모드, 팔레트 및 각 프레임의 지속 시간을 보존합니다.',
   'export.sequence': 'PNG 시퀀스 (ZIP)',
