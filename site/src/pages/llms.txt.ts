@@ -40,6 +40,7 @@ Baipix is made for pixel artists, game developers and designers who want pixel a
 - [Docs](${url('docs/')}): how to use Baipix, from the interface and files to every shortcut.
 - [Agent guide](${url('agent.md')}): how an agent makes variations of an artist's drawing in Baipix (colorways, another palette, states), with the editor's own tools, through its JavaScript API.
 - [Pixel art to SVG](${url('pixel-art-to-svg/')}): how Baipix turns pixel art into clean vector, with a measured example.
+- [Pixel art to CSS](${url('pixel-art-to-css/')}): a pixel art animation as plain CSS, frames in an inline SVG and each frame's duration, no JavaScript.
 - [Pixel art for Figma](${url('pixel-art-for-figma/')}): drawing pixel art in Baipix and pasting it into Figma as vector.
 - [Isometric pixel art](${url('isometric-pixel-art/')}): the isometric grid and volume tools, how to start a scene, and tips.
 - [Pixel art animation](${url('pixel-art-animation/')}): the timeline, frame durations, onion skin, playback, and GIF, sprite sheet, PNG sequence or Aseprite export.

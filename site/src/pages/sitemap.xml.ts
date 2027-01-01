@@ -9,6 +9,7 @@ export const GET: APIRoute = ({ site }) => {
     base,
     `${base}draw/`,
     `${base}pixel-art-to-svg/`,
+    `${base}pixel-art-to-css/`,
     `${base}pixel-art-for-figma/`,
     `${base}isometric-pixel-art/`,
     `${base}pixel-art-animation/`,

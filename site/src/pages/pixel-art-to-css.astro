@@ -1,0 +1,224 @@
+---
+import Cta from '../components/Cta.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import GuideHero from '../components/GuideHero.astro';
+import Nav from '../components/Nav.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Base from '../layouts/Base.astro';
+import '../styles/guide.css';
+import frogUrl from '../art/frog.baipix?url';
+import { frog } from '../frog';
+import { flatten } from '../../../src/engine/composite';
+import { cssSpriteStripOf } from '../../../src/engine/export/animatedCss';
+import { codeOf } from '../../../src/engine/export/code';
+import { renderGeometry, toSvg } from '../../../src/engine/export/svg';
+
+const base = import.meta.env.BASE_URL;
+
+// The frog's jump, as the CSS tab of the Code dialog gives it: the page plays this very CSS, made
+// here at build time, and the numbers below are measured on it. The frog alone, its sky and pond
+// hidden, like a sprite dropped into a page.
+const character = frog.layers.filter((l) => !['Sky', 'Ground'].includes(l.name));
+const doc = {
+  ...frog,
+  name: 'Frog jump',
+  layers: character,
+  activeLayer: 0,
+  render: { pixelSize: 5, gap: 0 },
+};
+const pixels = flatten(doc, { includeBackground: false });
+const geometry = renderGeometry(doc.width, doc.height, 5, 0);
+const flatSvg = toSvg(pixels, doc.width, doc.height, geometry);
+const animation = cssSpriteStripOf(doc)!;
+const css = codeOf('css', {
+  name: doc.name,
+  width: doc.width,
+  height: doc.height,
+  pixels,
+  svg: flatSvg,
+  flatSvg,
+  animation,
+});
+const total = animation.durations.reduce((sum, d) => sum + d, 0);
+const kb = (s: string) => (new TextEncoder().encode(s).length / 1024).toFixed(1);
+// The CSS to read: the data URI is long, so it's cut, and only the first stops of the loop show.
+const shortCss = css.replace(/url\("data:image\/svg\+xml,[^"]*"\)/, 'url("data:image/svg+xml,…")');
+const cssLines = shortCss.split('\n');
+const start = cssLines.findIndex((l) => l.startsWith('.frog-jump {'));
+const stops = cssLines.findIndex((l) => l.startsWith('@keyframes'));
+const sample = [...cssLines.slice(start, stops + 5), '  …', '}'].join('\n');
+
+const faq = [
+  {
+    q: 'Does it need JavaScript?',
+    a: 'No. It is plain CSS: a class, one background image and @keyframes. Paste it in a stylesheet, put the class on an element, and it plays.',
+  },
+  {
+    q: 'Is it free?',
+    a: 'Yes. Baipix is free and open source (MIT). It runs in your browser, with no account, and your drawings stay on your device.',
+  },
+  {
+    q: 'Does each frame keep its own duration?',
+    a: 'Yes. A frame held for 320 ms stays 320 ms, one of 60 ms flashes by. The keyframes follow the timeline, with no fade between frames.',
+  },
+  {
+    q: 'What about people who turn off animations?',
+    a: 'The CSS has a prefers-reduced-motion rule: someone who asked their system for less motion sees the first frame, still.',
+  },
+  {
+    q: 'Can I make it bigger?',
+    a: 'Yes. The frames are SVG, so they stay sharp at any size. Pick the pixel size in Baipix before copying, or change the width and height in the CSS, keeping the same proportions.',
+  },
+  {
+    q: 'Can I pause it, or slow it down?',
+    a: 'Yes, with regular CSS: animation-play-state: paused stops it, on hover for example, and a longer animation-duration slows every frame down together.',
+  },
+];
+---
+
+<Base
+  title="Pixel art to CSS: an animation with no JavaScript, free · Baipix"
+  description="Turn a pixel art animation into CSS, for free: one class, the frames in an inline SVG, @keyframes with each frame's duration, and no JavaScript. Draw it in Baipix and copy the CSS."
+  jsonLd={{
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  }}
+>
+  <style is:inline set:html={css} />
+  <Nav />
+
+  <main class="guide" data-tone="animation">
+    <GuideHero
+      open={frogUrl}
+      eyebrow="Pixel art to CSS"
+      title="Pixel art, animated in CSS"
+      more={{ href: '#how', text: 'How to do it' }}
+    >
+      Baipix gives your animation as CSS: one class, every frame in an SVG inside it, and keyframes that
+      follow each frame's duration. Paste it in a page and it plays, with no JavaScript and no GIF to host.
+    </GuideHero>
+
+    <section class="demo container" aria-label="The frog's jump, played by its CSS">
+      <figure class="frame demo-art">
+        <div
+          class="frog-jump css-demo"
+          style={`aspect-ratio: ${doc.width} / ${doc.height}`}
+          role="img"
+          aria-label="A frog jumping, in a loop"
+        ></div>
+      </figure>
+      <div class="demo-facts">
+        <dl class="facts">
+          <div>
+            <dt>Frames</dt>
+            <dd>{animation.frameCount}</dd>
+          </div>
+          <div>
+            <dt>One loop</dt>
+            <dd>{(total / 1000).toFixed(2)} s</dd>
+          </div>
+          <div>
+            <dt>The CSS</dt>
+            <dd>{kb(css)} KB</dd>
+          </div>
+          <div>
+            <dt>JavaScript</dt>
+            <dd>0</dd>
+          </div>
+        </dl>
+        <p class="muted">
+          {`The frog from the animation page, without its pond, ${doc.width} × ${doc.height} pixels. What plays here is the CSS Baipix gives for it, nothing else: no script, no image file.`}
+        </p>
+        <pre class="code"><code>{sample}</code></pre>
+      </div>
+    </section>
+
+    <section id="why" class="cards container">
+      <SectionHead label="What you get" />
+      <h2>What's in the CSS.</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Every frame in one SVG</h3>
+          <p class="muted">
+            The frames sit side by side in one SVG, written into the CSS. Nothing to upload, and it stays
+            sharp at any size.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Each frame's own duration</h3>
+          <p class="muted">
+            The keyframes jump from frame to frame with the durations of your timeline, no fade in between.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Less motion, respected</h3>
+          <p class="muted">Someone who asked their system for less motion sees the first frame, still.</p>
+        </article>
+        <article class="card">
+          <h3>A still drawing too</h3>
+          <p class="muted">
+            On a drawing of one frame, the same tab gives a class with the drawing as its background, and its
+            colors as custom properties.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="how" class="steps container">
+      <SectionHead label="How to do it" />
+      <h2>Three steps.</h2>
+      <ol class="step-list">
+        <li>
+          <span class="step-n">1</span>
+          <div>
+            <h3>Animate it</h3>
+            <p class="muted">
+              Draw your frames in Baipix, or open a GIF, an Aseprite or a Piskel file. See{' '}
+              <a href={`${base}pixel-art-animation/`}>Pixel art animation</a>.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">2</span>
+          <div>
+            <h3>Open the code</h3>
+            <p class="muted">
+              Click the &lt;/&gt; button next to Export and pick CSS. Choose the pixel size first, in the
+              Export settings.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span class="step-n">3</span>
+          <div>
+            <h3>Paste it</h3>
+            <p class="muted">
+              Copy the CSS into your stylesheet and add an element with its class, like
+              <code>&lt;div class="frog-jump"&gt;&lt;/div&gt;</code>.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <Faq items={faq} />
+
+    <Cta />
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  /* The exported class has a fixed size: here it fills the frame, and the background follows. */
+  .css-demo {
+    width: min(100%, 520px);
+    height: auto;
+  }
+</style>
