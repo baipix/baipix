@@ -91,6 +91,7 @@ export const uk: Record<MessageKey, string> = {
   'effects.outline': 'Контур',
   'effects.shadow': 'Тінь',
   'effects.glow': 'Світіння',
+  'effects.shading': 'Затінення об’єму',
   'effects.hide': 'Приховати ефект',
   'effects.show': 'Показати ефект',
   'effects.remove': 'Видалити ефект',

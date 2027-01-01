@@ -112,14 +112,15 @@ export function flattenFrame(doc: PixelDoc, f: number, options: FlattenOptions =
 /** Merges the document's layers into a single pixel buffer. Pure: never touches the document. */
 export function flatten(doc: PixelDoc, options: FlattenOptions = {}): Uint32Array {
   const { includeBackground = true, onlyLayer, skipGuides } = options;
+  const palette = doc.palette && doc.palette.key !== 'drawing' ? doc.palette.colors : undefined;
   const out = new Uint32Array(doc.width * doc.height);
   if (onlyLayer) {
-    out.set(withEffects(onlyLayer.pixels, doc.width, doc.height, onlyLayer.effects));
+    out.set(withEffects(onlyLayer.pixels, doc.width, doc.height, onlyLayer.effects, palette));
     return out;
   }
   const background = includeBackground && hasBackground(doc);
   if (background) out.fill(doc.background);
-  composeNodes(layerTree(doc), out, 1, !background, doc.width, doc.height, skipGuides);
+  composeNodes(layerTree(doc), out, 1, !background, doc.width, doc.height, skipGuides, palette);
   return out;
 }
 
@@ -136,6 +137,7 @@ function composeNodes(
   width: number,
   height: number,
   skipGuides?: boolean,
+  palette?: Color[],
 ): boolean {
   for (const node of nodes) {
     if (node.kind === 'layer') {
@@ -144,7 +146,7 @@ function composeNodes(
       const k = layer.opacity * opacity;
       if (!layer.visible || k <= 0) continue;
       const mode = layer.blendMode ?? 'normal';
-      const pixels = withEffects(layer.pixels, width, height, layer.effects);
+      const pixels = withEffects(layer.pixels, width, height, layer.effects, palette);
       // Nothing under it yet: every mode gives the layer as it is.
       if (empty && k === 1) out.set(pixels);
       else layDown(pixels, out, mode, k);
@@ -154,11 +156,11 @@ function composeNodes(
     const group = node.group;
     if (!group.visible || group.opacity <= 0) continue;
     if (!group.blendMode && group.opacity === 1) {
-      empty = composeNodes(node.children, out, opacity, empty, width, height, skipGuides);
+      empty = composeNodes(node.children, out, opacity, empty, width, height, skipGuides, palette);
       continue;
     }
     const own = new Uint32Array(out.length);
-    if (!composeNodes(node.children, own, 1, true, width, height, skipGuides)) {
+    if (!composeNodes(node.children, own, 1, true, width, height, skipGuides, palette)) {
       layDown(own, out, group.blendMode ?? 'normal', group.opacity * opacity);
       empty = false;
     }
@@ -184,11 +186,17 @@ function layDown(pixels: Uint32Array, out: Uint32Array, mode: BlendMode, k: numb
  * Merges `top` into `bottom` in place (used by "merge down"), in `top`'s blend mode. Effects of
  * both are written into the pixels first: the result looks as the two did.
  */
-export function mergeLayerInto(top: Layer, bottom: Layer, width: number, height: number): void {
-  bakeEffects(bottom, width, height);
+export function mergeLayerInto(
+  top: Layer,
+  bottom: Layer,
+  width: number,
+  height: number,
+  palette?: Color[],
+): void {
+  bakeEffects(bottom, width, height, palette);
   // A hidden layer merges too: what it holds isn't lost, it's shown (like merging in Aseprite).
   const mode = top.blendMode ?? 'normal';
-  const pixels = withEffects(top.pixels, width, height, top.effects);
+  const pixels = withEffects(top.pixels, width, height, top.effects, palette);
   for (let i = 0; i < pixels.length; i++) {
     const c = pixels[i];
     if (c >>> 24) bottom.pixels[i] = blendWith(mode, c, bottom.pixels[i], top.opacity);

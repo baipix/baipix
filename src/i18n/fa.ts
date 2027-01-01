@@ -92,6 +92,7 @@ export const fa: Record<MessageKey, string> = {
   'effects.outline': 'خط دور',
   'effects.shadow': 'سایه',
   'effects.glow': 'درخشش',
+  'effects.shading': 'سایه‌زنی حجمی',
   'effects.hide': 'پنهان کردن جلوه',
   'effects.show': 'نمایش جلوه',
   'effects.remove': 'حذف جلوه',

@@ -200,7 +200,9 @@ export function serializeDocument(doc: PixelDoc): BaipixFile {
           y: l.instance.y,
         },
       }),
-      ...(l.effects?.length && { effects: l.effects.map((e) => ({ ...e, color: e.color >>> 0 })) }),
+      ...(l.effects?.length && {
+        effects: l.effects.map((e) => (e.type === 'shading' ? { ...e } : { ...e, color: e.color >>> 0 })),
+      }),
       ...encodePixels(l.pixels),
       ...(l.cels && { cels: l.cels.map((c) => c && encodePixels(c.pixels)) }),
     })),

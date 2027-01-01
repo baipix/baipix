@@ -1,4 +1,10 @@
-import { EFFECT_TYPES, MAX_EFFECT_SIZE, MAX_SHADOW_OFFSET, type LayerEffect } from '../../engine/effects';
+import {
+  EFFECT_TYPES,
+  MAX_EFFECT_SIZE,
+  MAX_SHADING_SIZE,
+  MAX_SHADOW_OFFSET,
+  type LayerEffect,
+} from '../../engine/effects';
 import { useT } from '../../i18n';
 import { useEditor, useEditorState } from '../EditorContext';
 import { Checkbox } from '../components/Checkbox';
@@ -102,11 +108,13 @@ export function EffectsSection() {
               onClick={() => set(k, { visible: !effect.visible })}
             />
             <span className="effect-name truncate">{t(`effects.${effect.type}`)}</span>
-            <PaletteColorButton
-              color={effect.color}
-              label={t('effects.color')}
-              onChange={(color, final) => set(k, { color }, final)}
-            />
+            {effect.type !== 'shading' && (
+              <PaletteColorButton
+                color={effect.color}
+                label={t('effects.color')}
+                onChange={(color, final) => set(k, { color }, final)}
+              />
+            )}
             <IconButton icon="minus" label={t('effects.remove')} onClick={() => editor.removeEffect(k)} />
           </div>
           <div className="two-columns">
@@ -114,6 +122,24 @@ export function EffectsSection() {
               <>
                 {number(k, 'x', effect.x, -MAX_SHADOW_OFFSET, MAX_SHADOW_OFFSET, 'X', t('effects.x'))}
                 {number(k, 'y', effect.y, -MAX_SHADOW_OFFSET, MAX_SHADOW_OFFSET, 'Y', t('effects.y'))}
+              </>
+            ) : effect.type === 'shading' ? (
+              <>
+                {number(k, 'size', effect.size, 1, MAX_SHADING_SIZE, '⇔', t('effects.size'))}
+                <NumberField
+                  value={effect.angle}
+                  min={0}
+                  max={359}
+                  label="∠"
+                  suffix="°"
+                  ariaLabel={t('light.angle')}
+                  scrubHint={t('common.dragToAdjust')}
+                  sensitivity={10}
+                  // Shading turned by hand stops following the light.
+                  onChange={(v, final) =>
+                    set(k, { angle: v, followLight: false } as Partial<LayerEffect>, final)
+                  }
+                />
               </>
             ) : (
               number(k, 'size', effect.size, 1, MAX_EFFECT_SIZE, '⇔', t('effects.size'))
@@ -138,7 +164,7 @@ export function EffectsSection() {
               />
             )}
           </div>
-          {effect.type === 'shadow' && hasLight && (
+          {(effect.type === 'shadow' || effect.type === 'shading') && hasLight && (
             <Checkbox
               checked={!!effect.followLight}
               onChange={(v) => set(k, { followLight: v } as Partial<LayerEffect>)}

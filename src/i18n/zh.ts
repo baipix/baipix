@@ -89,6 +89,7 @@ export const zh: Record<MessageKey, string> = {
   'effects.outline': '描边',
   'effects.shadow': '投影',
   'effects.glow': '发光',
+  'effects.shading': '体积着色',
   'effects.hide': '隐藏效果',
   'effects.show': '显示效果',
   'effects.remove': '移除效果',
