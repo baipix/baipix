@@ -732,6 +732,8 @@ export const fr: Record<MessageKey, string> = {
   'code.hint.svg': 'Le SVG de Copier en SVG : un groupe par calque, un tracé par couleur.',
   'code.hint.css':
     'Le dessin en image de fond, et ses couleurs en propriétés personnalisées. Ajoute la classe à n’importe quel élément.',
+  'code.hint.cssAnimated':
+    'L’animation : toutes les images dans un SVG, jouées par des @keyframes avec la durée de chacune. Sans JavaScript : ajoute la classe à n’importe quel élément.',
   'code.hint.json':
     'La taille, les couleurs avec un nom, et les pixels en lignes de numéros de couleur (0 est vide).',
   'code.hint.ascii': 'Le dessin en caractères, sa légende au-dessus : pour un README ou un commentaire.',

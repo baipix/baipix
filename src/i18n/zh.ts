@@ -707,6 +707,8 @@ export const zh: Record<MessageKey, string> = {
   'code.hint.react': '一个把精灵画成 SVG 的组件。可以传宽度、className 或任意 SVG 属性，当图标用就行。',
   'code.hint.svg': '“复制为 SVG”的 SVG：每个图层一个组，每种颜色一条路径。',
   'code.hint.css': '将画作作为背景图像，其颜色作为自定义属性。将类名添加到任意元素上即可。',
+  'code.hint.cssAnimated':
+    '动画：所有帧放在一个 SVG 中，由 @keyframes 按每帧的时长播放。无需 JavaScript，将类名添加到任意元素上即可。',
   'code.hint.json': '尺寸、带名称的颜色，以及以颜色编号行表示的像素（0 为空白）。',
   'code.hint.ascii': '字符形式的画作，图例在顶部：用于 README 或注释。',
   'export.shrunk': '已缩减为 {size}×（过大）',

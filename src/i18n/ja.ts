@@ -726,6 +726,8 @@ export const ja: Record<MessageKey, string> = {
     'スプライトをSVGで描くコンポーネントです。アイコンのように、幅やclassName、そのほかのSVGプロパティを渡せます。',
   'code.hint.svg': '「SVGとしてコピー」と同じSVGです。レイヤーごとにグループ、色ごとに1つのpathになります。',
   'code.hint.css': '絵を背景画像に、色をカスタムプロパティにします。クラスを任意の要素に付けて使います。',
+  'code.hint.cssAnimated':
+    'アニメーションです。全フレームを1つのSVGにまとめ、@keyframesで各フレームの長さどおりに再生します。JavaScriptは不要で、クラスを任意の要素に付けて使います。',
   'code.hint.json': 'サイズ、名前付きの色、ピクセル（色番号を並べた行、0は空）です。',
   'code.hint.ascii': '絵を文字で表します。凡例は先頭に付きます。READMEやコメントに使えます。',
   'export.shrunk': '{size}×に縮小（大きすぎるため）',

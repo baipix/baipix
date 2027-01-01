@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { CODE_EXTENSIONS, CODE_LANGUAGES, type CodeLanguage } from '../../engine/export/code';
+import { frameCount } from '../../engine/frames';
 import { useT } from '../../i18n';
 import { useActions } from '../ActionsContext';
 import { useEditorState } from '../EditorContext';
@@ -68,7 +69,9 @@ export function CodeDialog() {
         <code>{cut ? lines.slice(0, PREVIEW_LINES).join('\n') : code}</code>
       </pre>
       {cut && <p className="hint">{t('code.cut', { shown: PREVIEW_LINES, total: lines.length })}</p>}
-      <p className="hint">{t(HINTS[language])}</p>
+      <p className="hint">
+        {t(language === 'css' && frameCount(doc) > 1 ? 'code.hint.cssAnimated' : HINTS[language])}
+      </p>
       <div className="code-footer">
         <Checkbox
           checked={onlyLayer}
