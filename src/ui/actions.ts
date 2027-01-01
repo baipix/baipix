@@ -30,6 +30,7 @@ import {
 import { PiskelError, fromPiskel, type PiskelImportErrorCode } from '../engine/import/piskel';
 import { CODE_EXTENSIONS, codeOf, type CodeLanguage } from '../engine/export/code';
 import { MAX_EXPORT_SIZE, renderGeometry, toLayeredSvg, toSvg } from '../engine/export/svg';
+import { cssSpriteStripOf } from '../engine/export/animatedCss';
 import { animatedSvgOf } from '../engine/export/animatedSvg';
 import { frameSpriteSheet } from '../engine/export/frames';
 import { lottieOf } from '../engine/export/lottie';
@@ -400,12 +401,34 @@ export function createActions(editor: Editor) {
     return files;
   }
 
+  function cssAnimationOf(d: PixelDoc, language: CodeLanguage, onlyActiveLayer: boolean) {
+    if (language !== 'css') return undefined;
+
+    const includeBackground = !onlyActiveLayer && uiStore.get().exportBackground && hasBackground(d);
+    const onlyLayer = onlyActiveLayer ? d.layers[d.activeLayer] : undefined;
+
+    return cssSpriteStripOf(d, {
+      includeBackground,
+      ...(onlyLayer && { onlyLayer }),
+    });
+  }
+
   /** The drawing as code: the SVG with its layers, the rest made from the drawing merged. */
   function codeText(language: CodeLanguage, onlyActiveLayer: boolean, quiet = false): string {
     const { d, pixels, geometry, background } = renderInput(onlyActiveLayer, quiet);
     const flatSvg = toSvg(pixels, d.width, d.height, geometry, background);
     const svg = onlyActiveLayer ? flatSvg : toLayeredSvg(d, geometry, background);
-    return codeOf(language, { name: d.name, width: d.width, height: d.height, pixels, svg, flatSvg });
+    const animation = cssAnimationOf(d, language, onlyActiveLayer);
+
+    return codeOf(language, {
+      name: d.name,
+      width: d.width,
+      height: d.height,
+      pixels,
+      svg,
+      flatSvg,
+      ...(animation && { animation }),
+    });
   }
 
   function isAsepriteFile(file: File): boolean {

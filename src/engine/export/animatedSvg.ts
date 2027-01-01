@@ -16,16 +16,16 @@ export interface AnimatedSvgExportOptions {
   onlyLayer?: Layer;
 }
 
-interface FrameTiming {
+export interface FrameTiming {
   startPct: number;
   endPct: number;
 }
 
-function formatNumber(value: number): string {
+export function formatNumber(value: number): string {
   return String(Number(value.toFixed(PRECISION)));
 }
 
-function frameTimings(durations: number[]): { totalMs: number; timings: FrameTiming[] } {
+export function frameTimings(durations: number[]): { totalMs: number; timings: FrameTiming[] } {
   const totalMs = durations.reduce((sum, duration) => sum + duration, 0);
   let elapsed = 0;
 
@@ -73,7 +73,7 @@ function animationStyle(timings: FrameTiming[], totalMs: number): string {
   return lines.join('\n');
 }
 
-function framePaths(
+export function framePaths(
   doc: PixelDoc,
   frame: number,
   geometry: RenderGeometry,

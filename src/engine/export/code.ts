@@ -1,4 +1,9 @@
 import { alpha, blue, green, red, toHex, type Color } from '../color';
+import type { CssAnimationInput } from './animatedCss';
+import { formatNumber, frameTimings } from './animatedSvg';
+
+const MS_PER_SECOND = 1000;
+const PERCENT_SCALE = 100;
 
 /** The languages the drawing can be exported to as code. */
 export type CodeLanguage = 'react' | 'svg' | 'css' | 'json' | 'ascii';
@@ -24,6 +29,8 @@ export interface CodeInput {
   svg: string;
   /** The drawing as flat SVG, one path per color: what React and CSS are made of. */
   flatSvg: string;
+  /** Optional animation strip and timing metadata for animated CSS export. */
+  animation?: CssAnimationInput;
 }
 
 /** A color of the drawing, named for code: `ink`, `light-blue`, `red-2`… */
@@ -82,6 +89,12 @@ function assignColorNames(sortedColors: [Color, number][]): NamedColor[] {
   return named;
 }
 
+/** Names already-counted colors, most used first, without twins. */
+export function namedColorsFromCounts(counts: ReadonlyMap<Color, number>): NamedColor[] {
+  const sortedColors = [...counts].sort((a, b) => b[1] - a[1]);
+  return assignColorNames(sortedColors);
+}
+
 /** The drawing's colors, most used first, each with a name of its own. */
 export function namedColors(pixels: Uint32Array): NamedColor[] {
   const counts = new Map<Color, number>();
@@ -91,8 +104,7 @@ export function namedColors(pixels: Uint32Array): NamedColor[] {
     const count = counts.get(color) ?? 0;
     counts.set(color, count + 1);
   }
-  const sortedColors = [...counts].sort((a, b) => b[1] - a[1]);
-  return assignColorNames(sortedColors);
+  return namedColorsFromCounts(counts);
 }
 
 /** `My knight 2` → `MyKnight2`, for a component's name; `Sprite` when nothing is left. */
@@ -163,8 +175,74 @@ function react(input: CodeInput): string {
   ].join('\n');
 }
 
+/** The drawing as a CSS background-image animation powered by an SVG sprite strip. */
+function animatedCss(input: CodeInput, animation: CssAnimationInput): string {
+  const { width, height, frameCount, durations, stripSvg, colorCounts } = animation;
+
+  const cls = className(input.name);
+  const data = cssDataUri(stripSvg);
+  const colors = namedColorsFromCounts(colorCounts);
+
+  // Timing and sprite strip position
+  const { totalMs, timings } = frameTimings(durations);
+  const totalSeconds = formatNumber(totalMs / MS_PER_SECOND);
+  const stripPct = frameCount * PERCENT_SCALE;
+  const maxIndex = frameCount - 1;
+
+  // One keyframe stop per frame
+  const stops = timings.map((timing, index) => {
+    const startPct = formatNumber(timing.startPct);
+    const positionPct = formatNumber((index / maxIndex) * PERCENT_SCALE);
+
+    return `  ${startPct}% { background-position-x: ${positionPct}%; }`;
+  });
+
+  // The loop ends on the first frame
+  stops.push('  100% { background-position-x: 0%; }');
+
+  return [
+    // The comment shows the drawing size, not the rendered size
+    `/* ${input.name}, ${input.width} × ${input.height} pixels, ${frameCount} frames, drawn in Baipix. */`,
+
+    // Color variables
+    ':root {',
+    ...colors.map(({ name, color }) => `  --${cls}-${name}: ${hex(color)};`),
+    '}',
+    '',
+
+    // Element
+    `.${cls} {`,
+    `  width: ${width}px;`,
+    `  height: ${height}px;`,
+    `  background: url("data:image/svg+xml,${data}") no-repeat 0 0 / ${stripPct}% 100%;`,
+    '  image-rendering: pixelated;',
+    `  animation: ${cls}-play ${totalSeconds}s steps(1, end) infinite;`,
+    '}',
+    '',
+
+    // Animation
+    `@keyframes ${cls}-play {`,
+    ...stops,
+    '}',
+    '',
+
+    // Reduced motion
+    '@media (prefers-reduced-motion: reduce) {',
+    `  .${cls} {`,
+    '    animation: none;',
+    '    background-position-x: 0%;',
+    '  }',
+    '}',
+    '',
+  ].join('\n');
+}
+
 /** The drawing as a background image, and its colors as custom properties. */
 function css(input: CodeInput): string {
+  if (input.animation && input.animation.frameCount > 1) {
+    return animatedCss(input, input.animation);
+  }
+
   const cls = className(input.name);
   const size = input.flatSvg.match(/width="(\d+)" height="(\d+)"/);
   const [w, h] = size ? [size[1], size[2]] : [String(input.width), String(input.height)];

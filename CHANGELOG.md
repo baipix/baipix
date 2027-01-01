@@ -6,6 +6,7 @@ Notable changes to Baipix, newest first. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Export an animation as animated CSS from the code dialog's CSS tab: every frame is placed side by side in an inlined SVG sprite strip, played in a loop with `@keyframes` and `steps(1, end)` using each frame's duration, with a `prefers-reduced-motion` rule that keeps the first frame. ([#747](https://github.com/baipix/baipix/issues/747))
 - Export PNGs at several square sizes at once: choose 16, 32, 180 or 512 px and download the selected sizes together in one ZIP. ([#88](https://github.com/baipix/baipix/issues/88))
 - `Help › Baipix on X` opens Baipix's new account on X, and the GitHub, Bluesky and X items show their marks. ([#1057](https://github.com/baipix/baipix/pull/1057))
 - Send a drawing to the community gallery without a GitHub account: `File › Send to the gallery` (and the **Send to the gallery** button on the website's gallery section) downloads the `.baipix` file and opens a Tally submission form in a dialog with the drawing's name and size filled in. If the download fails or is cancelled, the form is not opened. ([#1020](https://github.com/baipix/baipix/pull/1020))
