@@ -1044,4 +1044,5 @@ export const es: Record<MessageKey, string> = {
   'toast.updateReady': 'Hay una nueva versión de Baipix disponible.',
   'toast.reload': 'Recargar',
   'toast.offlineOpenFailed': 'Este ejemplo no se puede abrir sin conexión.',
+  'storage.newerVersion': 'Hay un Baipix más reciente abierto. Recarga la página.',
 };

@@ -1035,4 +1035,5 @@ export const uk: Record<MessageKey, string> = {
   'toast.updateReady': 'Доступна нова версія Baipix.',
   'toast.reload': 'Перезавантажити',
   'toast.offlineOpenFailed': 'Цей приклад неможливо відкрити без підключення.',
+  'storage.newerVersion': 'Відкрито новішу версію Baipix. Перезавантажте сторінку.',
 };

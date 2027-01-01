@@ -68,3 +68,40 @@ test('restores Undo and Redo history after reloading the page', async ({ page, c
   await toolButton(redoPage, 'Redo').click();
   await expect.poll(() => activeLayerThumbnailHasPixels(redoPage)).toBe(true);
 });
+
+test('shows a reload message when the database is newer than the app', async ({ page }) => {
+  // Open a same-origin static file without starting the app.
+  await page.goto('/pwa-192.png');
+
+  // Create a database with a newer version.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('baipix', 4);
+
+        request.onsuccess = () => {
+          request.result.close();
+          resolve();
+        };
+
+        request.onerror = () => reject(request.error);
+      }),
+  );
+
+  // Start the older app version.
+  await page.goto('/');
+
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('A newer Baipix is open. Reload the page.');
+  await expect(alert.getByRole('button', { name: 'Reload', exact: true })).toBeVisible();
+
+  // The app must not start an empty workspace.
+  await expect(page.locator('.home')).toHaveCount(0);
+
+  // Wait longer than the autosave debounce.
+  await page.waitForTimeout(700);
+
+  await expect(
+    page.getByText('Unable to save in this browser: remember to download your files.'),
+  ).toHaveCount(0);
+});

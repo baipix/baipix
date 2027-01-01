@@ -3086,6 +3086,24 @@ body.is-dragging-swatch * {
   background: var(--panel);
 }
 
+.boot-cover-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text);
+}
+
+.boot-cover-message p {
+  margin: 0;
+  max-width: 360px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 /* ---------- Home screen ---------- */
 .home {
   position: fixed;

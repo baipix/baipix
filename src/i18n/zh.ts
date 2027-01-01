@@ -997,4 +997,5 @@ export const zh: Record<MessageKey, string> = {
   'toast.updateReady': 'Baipix 有新版本可用。',
   'toast.reload': '重新加载',
   'toast.offlineOpenFailed': '没有网络连接，无法打开此示例。',
+  'storage.newerVersion': '已打开更新版本的 Baipix。请重新加载页面。',
 };

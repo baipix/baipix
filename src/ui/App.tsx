@@ -6,6 +6,7 @@ import type { Editor } from '../engine/editor';
 import { ONION } from '../engine/frames';
 import { resolveLocaleSelection, setLocale, subscribeLocale, t, tPlain, useT } from '../i18n';
 import { importLegacyWorkspace } from '../io/legacy';
+import { isVersionError } from '../storage/indexedDb';
 import type { StorageAdapter } from '../storage/workspace';
 import { ActionsContext } from './ActionsContext';
 import { createActions, EXPORT_FORMATS, type ExportFormat } from './actions';
@@ -96,9 +97,13 @@ function onionSkin(o: unknown): UiState['onion'] {
 }
 
 /** Restores the saved workspace (or imports the prototype's drawings) before enabling autosave. */
-function useRestore(editor: Editor, storage: StorageAdapter): { ready: boolean; pwaReady: boolean } {
+function useRestore(
+  editor: Editor,
+  storage: StorageAdapter,
+): { ready: boolean; pwaReady: boolean; dbOutdated: boolean } {
   const [ready, setReady] = useState(false);
   const [pwaReady, setPwaReady] = useState(false);
+  const [dbOutdated, setDbOutdated] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -210,7 +215,14 @@ function useRestore(editor: Editor, storage: StorageAdapter): { ready: boolean; 
             toast(t('toast.legacyImported', { count: legacy.length }));
           }
         }
-      } catch {
+      } catch (error) {
+        if (isVersionError(error)) {
+          // The database was created by a newer version of the app
+          if (!localeResolved) applyLocaleSelection();
+
+          setDbOutdated(true);
+          return;
+        }
         /* first run or storage unavailable: start fresh */
       }
       if (cancelled) return;
@@ -242,13 +254,13 @@ function useRestore(editor: Editor, storage: StorageAdapter): { ready: boolean; 
       cancelled = true;
     };
   }, [editor, storage]);
-  return { ready, pwaReady };
+  return { ready, pwaReady, dbOutdated };
 }
 
 export function App({ editor, storage }: { editor: Editor; storage: StorageAdapter }) {
   useT();
   const actions = useMemo(() => createActions(editor), [editor]);
-  const { ready, pwaReady } = useRestore(editor, storage);
+  const { ready, pwaReady, dbOutdated } = useRestore(editor, storage);
   const isPhone = useMediaQuery(PHONE_QUERY);
   const isTablet = useMediaQuery(TABLET_QUERY);
   const uiHidden = uiStore.use((s) => s.uiHidden);
@@ -316,7 +328,15 @@ export function App({ editor, storage }: { editor: Editor; storage: StorageAdapt
           {__PWA_ENABLED__ && pwaReady && <PwaLifecycle flushAutosave={flushAutosave} />}
           {/* Until the saved files are read, nothing says whether the editor or the home screen opens:
               a plain cover, so the editor doesn't flash before the home screen. */}
-          {!ready && <div className="boot-cover" aria-hidden="true" />}
+          {dbOutdated && (
+            <div className="boot-cover boot-cover-message" role="alert">
+              <p>{t('storage.newerVersion')}</p>
+              <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+                {t('toast.reload')}
+              </button>
+            </div>
+          )}
+          {!ready && !dbOutdated && <div className="boot-cover" aria-hidden="true" />}
           {home && <HomeScreen />}
           <ColorPicker />
           <ColorAdjustPanel />

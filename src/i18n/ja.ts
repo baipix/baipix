@@ -1035,4 +1035,5 @@ export const ja: Record<MessageKey, string> = {
   'toast.updateReady': 'Baipix の新しいバージョンがあります。',
   'toast.reload': '再読み込み',
   'toast.offlineOpenFailed': 'このサンプルは接続なしでは開けません。',
+  'storage.newerVersion': '新しいバージョンの Baipix が開かれています。ページを再読み込みしてください。',
 };

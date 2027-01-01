@@ -1116,4 +1116,5 @@ export const ko: Record<MessageKey, string> = {
   'toast.updateReady': 'Baipix의 새 버전을 사용할 수 있습니다.',
   'toast.reload': '새로 고침',
   'toast.offlineOpenFailed': '연결 없이는 이 예제를 열 수 없습니다.',
+  'storage.newerVersion': '더 새로운 Baipix가 열려 있습니다. 페이지를 새로 고치세요.',
 };

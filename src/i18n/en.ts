@@ -1025,6 +1025,7 @@ export const en = {
   'toast.updateReady': 'A new version of Baipix is ready.',
   'toast.reload': 'Reload',
   'toast.offlineOpenFailed': 'This example cannot be opened without a connection.',
+  'storage.newerVersion': 'A newer Baipix is open. Reload the page.',
 } as const;
 
 export type MessageKey = keyof typeof en;

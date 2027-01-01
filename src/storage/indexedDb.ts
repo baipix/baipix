@@ -42,15 +42,37 @@ interface Meta {
   ui: Workspace['ui'];
 }
 
-function openDb(factory: IDBFactory): Promise<IDBDatabase> {
+/** True when IndexedDB rejected opening because the stored database has a newer version. */
+export function isVersionError(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && 'name' in error && error.name === 'VersionError';
+}
+
+function openDb(factory: IDBFactory, onVersionChange?: () => void): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const req = factory.open(DB_NAME, DB_VERSION);
+
     req.onupgradeneeded = () => {
       const db = req.result;
-      for (const store of [LEGACY_STORE, FILES, META, HISTORIES, TRASH])
-        if (!db.objectStoreNames.contains(store)) db.createObjectStore(store);
+
+      for (const store of [LEGACY_STORE, FILES, META, HISTORIES, TRASH]) {
+        if (!db.objectStoreNames.contains(store)) {
+          db.createObjectStore(store);
+        }
+      }
     };
-    req.onsuccess = () => resolve(req.result);
+
+    req.onsuccess = () => {
+      const db = req.result;
+
+      // Close the old connection right away so another tab's upgrade is not blocked.
+      db.onversionchange = () => {
+        db.close();
+        onVersionChange?.();
+      };
+
+      resolve(db);
+    };
+
     req.onerror = () => reject(req.error);
   });
 }
@@ -90,8 +112,22 @@ export class IndexedDbStorage implements StorageAdapter {
   constructor(private readonly factory: IDBFactory = indexedDB) {}
 
   private connect(): Promise<IDBDatabase> {
-    this.db ??= openDb(this.factory);
-    return this.db;
+    // Reuse the current connection
+    if (this.db) return this.db;
+
+    // Forget this connection, unless a newer one has already replaced it
+    const reset = () => {
+      if (this.db === opened) {
+        this.db = null;
+      }
+    };
+
+    const opened = openDb(this.factory, reset);
+    // If opening fails, the next call will try again
+    opened.catch(reset);
+    this.db = opened;
+
+    return opened;
   }
 
   async load(): Promise<Workspace | null> {
