@@ -46,26 +46,35 @@ const COLUMNS: { title: string; links: Link[] }[] = [
       [`${base}pixel-art-for-figma/`, 'Pixel art for Figma'],
       [`${base}isometric-pixel-art/`, 'Isometric pixel art'],
       [`${base}pixel-art-animation/`, 'Pixel art animation'],
-      [`${base}piskel-alternative/`, 'Baipix and Piskel'],
-      [`${base}aseprite-alternative/`, 'Baipix and Aseprite'],
-      [`${base}pixilart-alternative/`, 'Baipix and Pixilart'],
-      [`${base}pixelorama-alternative/`, 'Baipix and Pixelorama'],
-      [`${base}lospec-pixel-editor-alternative/`, 'Baipix and Lospec'],
       [`${base}pixel-art-on-ipad/`, 'Pixel art on an iPad'],
     ],
   },
   {
-    title: 'Project',
+    title: 'Compare',
+    links: [
+      [`${base}aseprite-alternative/`, 'Baipix and Aseprite'],
+      [`${base}piskel-alternative/`, 'Baipix and Piskel'],
+      [`${base}pixilart-alternative/`, 'Baipix and Pixilart'],
+      [`${base}pixelorama-alternative/`, 'Baipix and Pixelorama'],
+      [`${base}lospec-pixel-editor-alternative/`, 'Baipix and Lospec'],
+    ],
+  },
+  {
+    title: 'Follow',
     links: [
       [REPO_URL, 'GitHub', 'GitHub'],
       [BLUESKY_URL, 'Bluesky', 'Bluesky'],
       [X_URL, 'X', 'X'],
       [YOUTUBE_URL, 'YouTube', 'YouTube'],
-      [DESIGN_URL, 'Design system'],
-      [`${DESIGN_URL}#logo`, 'Logo'],
-      [LICENSE_URL, 'MIT License'],
     ],
   },
+];
+
+/** The project's small print, in a line under the columns. */
+const SMALL: [string, string][] = [
+  [DESIGN_URL, 'Design system'],
+  [`${DESIGN_URL}#logo`, 'Logo'],
+  [LICENSE_URL, 'MIT License'],
 ];
 ---
 
@@ -81,7 +90,7 @@ const COLUMNS: { title: string; links: Link[] }[] = [
       <ThemeToggle />
     </div>
   </div>
-  {/* The links in columns: the product, the guides, the project. */}
+  {/* The links in columns: the product, the guides, the comparisons, the networks. */}
   <nav class="footer-columns" aria-label="Site">
     {COLUMNS.map((column) => (
       <div class="footer-column">
@@ -103,6 +112,13 @@ const COLUMNS: { title: string; links: Link[] }[] = [
       </div>
     ))}
   </nav>
+  <ul class="footer-small">
+    {SMALL.map(([href, text]) => (
+      <li>
+        <a href={href}>{text}</a>
+      </li>
+    ))}
+  </ul>
   <div class="wordmark" aria-hidden="true">
     <PixelIcon rows={WORDMARK} size={370} />
   </div>
@@ -111,7 +127,7 @@ const COLUMNS: { title: string; links: Link[] }[] = [
 <style>
   .footer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
     gap: 40px;
     margin-top: 96px;
     padding: 40px 0;
@@ -135,8 +151,26 @@ const COLUMNS: { title: string; links: Link[] }[] = [
   }
   .footer-columns {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 24px;
+  }
+  /* Design system, Logo, License: one line across the footer, under the columns, smaller. */
+  .footer-small {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+    font-size: 13px;
+  }
+  .footer-small a {
+    color: var(--muted);
+  }
+  .footer-small a:hover {
+    color: var(--text);
   }
   /* The column titles in the site's pixel typeface, like the section labels. */
   .footer-title {
@@ -176,12 +210,12 @@ const COLUMNS: { title: string; links: Link[] }[] = [
     width: 100%;
     height: auto;
   }
-  @media (max-width: 720px) {
+  @media (max-width: 960px) {
     .footer {
       grid-template-columns: minmax(0, 1fr);
     }
   }
-  @media (max-width: 480px) {
+  @media (max-width: 640px) {
     .footer-columns {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
