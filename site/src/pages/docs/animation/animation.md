@@ -1,7 +1,7 @@
 ---
 layout: ../../../layouts/DocsLayout.astro
 title: Animation
-description: 'Animate pixel art in Baipix: a timeline of frames under the canvas, a duration for each, onion skin, playback, and export as GIF, Animated SVG, Lottie, PNG sequence, sprite sheet or Aseprite.'
+description: 'Animate pixel art in Baipix: a timeline of frames under the canvas, a duration for each, onion skin, playback, and export as GIF, Animated SVG, CSS, Lottie, PNG sequence, sprite sheet or Aseprite.'
 ---
 
 <figure class="shot">
@@ -57,6 +57,8 @@ The ghost button in the timeline turns on the **onion skin**: the frames around 
 - **Before** and **After** set how many frames show on each side, up to five; the farther ones fade more.
 - The **opacity** sets how strong the nearest ones are.
 - **Loop**, the arrows next to it, is for an animation that plays in a loop: on the first frame, the last ones show before it, and on the last frame, the first ones show after it.
+- **Active layer only** ghosts just the layers you're drawing on, so the rest of the drawing doesn't clutter the view.
+- **Tint** colors the ghosts red and blue. Turn it off to see them in their own colors.
 - A background painted on its own layer, like a sky, stays under the onion skin when it's the same on every frame.
 
 The onion skin never ends up in an export: it's only there to draw by.
@@ -79,6 +81,10 @@ Pick **Animated SVG** to export the animation as one crisp `.svg` file powered b
 ## Export as Lottie
 
 Pick **Lottie** to export the animation as a vector `.json` file. Each frame becomes a shape layer, with its duration rounded to the nearest 10 ms. The export uses the selected pixel size and gap, with or without the background. See [Export](../../export/export/).
+
+## Animated CSS
+
+On an animated board, the **CSS** tab of the Code dialog gives the animation as CSS: all the frames side by side in one SVG, and `@keyframes` that step through them with each frame's duration. Paste it, add the class to a `<div>`, and it plays with no JavaScript. See [Code](../../export/code/).
 
 ## Keep working in Aseprite
 

@@ -1,7 +1,7 @@
 ---
 layout: ../../../layouts/DocsLayout.astro
 title: Code
-description: 'Get pixel art as code in Baipix: a React component, the SVG, CSS with the colors as custom properties, JSON with named colors and the pixels, or ASCII.'
+description: 'Get pixel art as code in Baipix: a React component, the SVG, CSS with the colors as custom properties (animated for an animation), JSON with named colors and the pixels, or ASCII.'
 ---
 
 <figure class="shot">
@@ -15,7 +15,7 @@ The **&lt;/&gt;** button next to Export, or **File › Code…**, gives the draw
 
 - **React**: a component named after the board, drawing the sprite as SVG. Give it a width, a className or any SVG prop, like an icon.
 - **SVG**: the same as Copy as SVG, layers kept.
-- **CSS**: a class with the drawing as a background image, and its colors as custom properties (`--sunset-ink: #2b2848`). Add the class to any element.
+- **CSS**: a class with the drawing as a background image, and its colors as custom properties (`--sunset-ink: #2b2848`). Add the class to any element. On an animated board, it's the animation: every frame side by side in one SVG, and `@keyframes` that step through them with each frame's duration, no JavaScript needed. Someone who asked their system for less motion sees the first frame.
 - **JSON**: the name, the size, the colors with a name, and the pixels as rows of color numbers (0 is empty). For a game or a script.
 - **ASCII**: the drawing in characters, its legend on top. For a README or a comment.
 
