@@ -11,6 +11,32 @@ import {
   drawAtCanvasCenter,
 } from './helpers';
 
+function readStoredZipEntries(archive: Buffer): Map<string, Buffer> {
+  const entries = new Map<string, Buffer>();
+  let offset = 0;
+
+  while (offset + 30 <= archive.length && archive.readUInt32LE(offset) === 0x04034b50) {
+    const method = archive.readUInt16LE(offset + 8);
+
+    if (method !== 0) {
+      throw new Error(`Unexpected ZIP compression method: ${method}`);
+    }
+
+    const size = archive.readUInt32LE(offset + 18);
+    const nameLength = archive.readUInt16LE(offset + 26);
+    const extraLength = archive.readUInt16LE(offset + 28);
+
+    const nameStart = offset + 30;
+    const dataStart = nameStart + nameLength + extraLength;
+    const name = archive.toString('utf8', nameStart, nameStart + nameLength);
+
+    entries.set(name, archive.subarray(dataStart, dataStart + size));
+    offset = dataStart + size;
+  }
+
+  return entries;
+}
+
 test('opens a saved .baipix file with the same layers', async ({ page, browser }) => {
   await createNewFile(page);
 
@@ -121,6 +147,52 @@ test('exports PNG and Aseprite files', async ({ page }) => {
 
   // Aseprite file header magic.
   expect(aseprite.readUInt16LE(4)).toBe(0xa5e0);
+});
+
+test('exports several PNG sizes in one ZIP', async ({ page }) => {
+  await createNewFile(page);
+  await drawAtCanvasCenter(page);
+
+  await page.locator('.menubar-export').click();
+
+  const dialog = page.locator('dialog.export-dialog');
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByLabel('Format').click();
+  await page.getByRole('menuitem', { name: /PNG$/ }).click();
+
+  await dialog.getByLabel('Several sizes').check();
+
+  const drawingName = await page.locator('.menubar-file input').inputValue();
+
+  const downloadPromise = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click();
+
+  const download = await downloadPromise;
+
+  expect(download.suggestedFilename()).toBe(`${drawingName}.zip`);
+
+  const archive = await readFile(await download.path());
+  const entries = readStoredZipEntries(archive);
+
+  const sizes = [16, 32, 180, 512];
+
+  expect([...entries.keys()]).toEqual(sizes.map((size) => `${drawingName}-${size}.png`));
+
+  for (const size of sizes) {
+    const png = entries.get(`${drawingName}-${size}.png`);
+
+    expect(png).toBeDefined();
+
+    if (!png) {
+      throw new Error(`Missing PNG with size ${size}`);
+    }
+
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+
+    expect(png.readUInt32BE(16)).toBe(size);
+    expect(png.readUInt32BE(20)).toBe(size);
+  }
 });
 
 test('opens an Aseprite file', async ({ page }) => {

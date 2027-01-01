@@ -659,6 +659,8 @@ export const zh: Record<MessageKey, string> = {
   'display.isoVertical': '竖线',
 
   'export.button': '导出',
+  'export.multipleSizes': '多个尺寸',
+  'export.multipleSizesHint': '每个选定尺寸都会导出一张正方形 PNG，并打包到同一个 ZIP 文件中。',
   'export.format': '格式',
   'export.asepriteHint': '图层、组、混合模式、调色板，以及每一帧及其时长。',
   'export.sequence': 'PNG 序列（ZIP）',

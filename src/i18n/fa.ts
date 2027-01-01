@@ -676,6 +676,9 @@ export const fa: Record<MessageKey, string> = {
   'display.isoVertical': 'خط‌های عمودی',
 
   'export.button': 'خروجی',
+  'export.multipleSizes': 'چند اندازه',
+  'export.multipleSizesHint':
+    'برای هر اندازهٔ انتخاب‌شده، یک PNG مربعی صادر می‌شود و همهٔ فایل‌ها در یک فایل ZIP قرار می‌گیرند.',
   'export.format': 'قالب',
   'export.asepriteHint': 'لایه‌ها، گروه‌ها، حالت‌های ترکیب، پالت و هر فریم با مدتش.',
   'export.sequence': 'دنباله PNG (ZIP)',

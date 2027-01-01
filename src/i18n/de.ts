@@ -662,6 +662,9 @@ export const de: Record<MessageKey, string> = {
   'display.isoCell': 'Zelle',
   'display.isoVertical': 'Senkrechte Linien',
   'export.button': 'Exportieren',
+  'export.multipleSizes': 'Mehrere Größen',
+  'export.multipleSizesHint':
+    'Für jede ausgewählte Größe wird ein quadratisches PNG exportiert und in einer ZIP-Datei gebündelt.',
   'export.format': 'Format',
   'export.asepriteHint': 'Ebenen, Gruppen, Mischmodi, die Palette und jeden Frame mit seiner Dauer.',
   'export.sequence': 'PNG-Sequenz (ZIP)',
